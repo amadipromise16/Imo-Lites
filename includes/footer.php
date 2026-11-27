@@ -47,13 +47,27 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 </div>
 
 <script>
-document.querySelector('.hamb')?.addEventListener('click', function() {
-  let n = document.querySelector('.navlinks');
-  n.classList.toggle('open');
-  this.setAttribute('aria-expanded', n.classList.contains('open'));
-});
-document.querySelectorAll('.navlinks a').forEach(a => a.addEventListener('click', () => document.querySelector('.navlinks')?.classList.remove('open')));
-document.querySelector('#yr').textContent = new Date().getFullYear();
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (btn && nav && !btn.dataset.navBound) {
+    btn.dataset.navBound = '1';
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var isOpen = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    nav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+  var yr = document.querySelector('#yr');
+  if (yr) yr.textContent = new Date().getFullYear();
+})();
 
 // Induction Celebration Audio Controller
 (function() {

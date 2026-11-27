@@ -71,20 +71,6 @@ require __DIR__ . '/includes/header.php';
           </div>
         <?php endforeach; ?>
       </div>
-
-      <!-- Member Guarantee Banner -->
-      <div style="background:#f4efe4; border:1px solid rgba(212,175,55,0.4); border-radius:12px; padding:24px; margin-top:40px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
-        <div style="display:flex; align-items:center; gap:16px;">
-          <img src="assets/crest-logo.png" alt="Crest" style="width:54px; height:54px;"/>
-          <div>
-            <h4 style="margin:0 0 4px; color:var(--green); font-size:18px;">Official Member Verification</h4>
-            <p style="margin:0; font-size:13.5px; color:#556c60;">All proceeds from official swag sales go directly to supporting Imolites community outreach programs and the 2026 Charity Wall initiative.</p>
-          </div>
-        </div>
-        <div>
-          <a href="members<?= $ext ?>" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px 20px; font-size:13.5px;">Members Back Office ↗</a>
-        </div>
-      </div>
     </div>
   </section>
 </main>

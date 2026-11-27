@@ -7,7 +7,7 @@
   <meta content="Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos, varsity jackets, official caps, ceramic mugs, and travel accessories." name="description"/>
   <title>Official Swag Store | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261114_v2" rel="stylesheet"/>
+  <link href="style.css?v=20261127_v3" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -32,6 +32,32 @@
     </nav>
   </div>
 </header>
+<script>
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (!btn || !nav || btn.dataset.navBound) return;
+  btn.dataset.navBound = '1';
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var isOpen = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  nav.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', function(e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
 
 <main>
   <section class="pagehead" style="background: radial-gradient(circle at 50% 20%, #0d4a34 0%, #032417 80%); color:#ffffff; padding: 50px 0 35px; text-align:center;">
@@ -217,20 +243,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Member Guarantee Banner -->
-      <div style="background:#f4efe4; border:1px solid rgba(212,175,55,0.4); border-radius:12px; padding:24px; margin-top:40px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
-        <div style="display:flex; align-items:center; gap:16px;">
-          <img src="assets/crest-logo.png" alt="Crest" style="width:54px; height:54px;"/>
-          <div>
-            <h4 style="margin:0 0 4px; color:var(--green); font-size:18px;">Official Member Verification</h4>
-            <p style="margin:0; font-size:13.5px; color:#556c60;">All proceeds from official swag sales go directly to supporting Imolites community outreach programs and the 2026 Charity Wall initiative.</p>
-          </div>
-        </div>
-        <div>
-          <a href="members.html" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px 20px; font-size:13.5px;">Members Back Office ↗</a>
-        </div>
-      </div>
     </div>
   </section>
 </main>
@@ -343,12 +355,7 @@
 </footer>
 
 <script>
-document.querySelector('.hamb')?.addEventListener('click', function() {
-  let n = document.querySelector('.navlinks');
-  n.classList.toggle('open');
-  this.setAttribute('aria-expanded', n.classList.contains('open'));
-});
-document.querySelectorAll('.navlinks a').forEach(a => a.addEventListener('click', () => document.querySelector('.navlinks')?.classList.remove('open')));
+/* header nav bound in header */
 document.querySelector('#yr').textContent = new Date().getFullYear();
 
 // Filter Swag items using exact gallery-style filter

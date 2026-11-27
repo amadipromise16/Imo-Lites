@@ -25,6 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             exit;
         }
 
+        if ($email === 'imolitesusa2@gmail' || $email === 'imolitesusa2@gmail.com') {
+            echo json_encode(['success' => false, 'message' => 'This email is reserved for Club Administration. Please Sign In instead.']);
+            exit;
+        }
+
         // Check if email already registered
         foreach ($members as $m) {
             if (strtolower($m['email']) === $email) {
@@ -65,6 +70,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
         $email = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
 
+        // Support official Club Admin login credentials (same as Admin Portal)
+        if (($email === 'imolitesusa2@gmail' || $email === 'imolitesusa2@gmail.com') && $password === 'imolitesusa450') {
+            $admin_member = null;
+            foreach ($members as $m) {
+                if (($m['id'] ?? '') === 'IMO-ADMIN' || strtolower($m['email'] ?? '') === $email) {
+                    $admin_member = $m;
+                    break;
+                }
+            }
+            if (!$admin_member) {
+                $admin_member = [
+                    'id' => 'IMO-ADMIN',
+                    'name' => 'Imolites Admin',
+                    'email' => $email,
+                    'role' => 'Club Administrator',
+                    'title' => 'Administrator • Imolites in Diaspora Social Club USA',
+                    'phone' => '',
+                    'lga' => 'Imo State',
+                    'chapter' => 'USA Chapter',
+                    'photo' => 'assets/crest-logo.png',
+                    'join_date' => date('Y-m-d'),
+                    'dues_status' => 'Active Admin',
+                    'business' => null
+                ];
+            } else {
+                unset($admin_member['password']);
+            }
+            $admin_member['is_admin'] = true;
+            echo json_encode([
+                'success' => true,
+                'member' => $admin_member,
+                'all_members' => array_values(array_map(function($x) { unset($x['password']); return $x; }, $members))
+            ]);
+            exit;
+        }
+
         foreach ($members as $m) {
             if (strtolower($m['email']) === $email) {
                 // Verify password (or allow if plain match or hash match)
@@ -85,6 +126,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
 
     if ($action === 'forgot_password') {
         $email = strtolower(trim($_POST['email'] ?? ''));
+        if ($email === 'imolitesusa2@gmail' || $email === 'imolitesusa2@gmail.com') {
+            echo json_encode(['success' => false, 'message' => 'Administrator credentials cannot be reset via member self-service.']);
+            exit;
+        }
         $found = false;
 
         foreach ($members as $m) {
@@ -180,6 +225,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
                 exit;
             }
         }
+        if ($id === 'IMO-ADMIN') {
+            $admin_entry = [
+                'id' => 'IMO-ADMIN',
+                'name' => $name ?: 'Imolites Admin',
+                'email' => 'imolitesusa2@gmail.com',
+                'role' => 'Club Administrator',
+                'title' => 'Administrator • Imolites in Diaspora Social Club USA',
+                'phone' => $phone,
+                'lga' => $lga,
+                'chapter' => $chapter,
+                'address' => $address,
+                'photo' => 'assets/crest-logo.png',
+                'join_date' => date('Y-m-d'),
+                'dues_status' => 'Active Admin',
+                'business' => null
+            ];
+            $members[] = $admin_entry;
+            file_put_contents($members_file, json_encode($members, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            echo json_encode(['success' => true, 'member' => $admin_entry]);
+            exit;
+        }
         echo json_encode(['success' => false, 'message' => 'Member not found.']);
         exit;
     }
@@ -205,6 +271,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
                 echo json_encode(['success' => true, 'member' => $m, 'all_members' => array_map(function($x) { unset($x['password']); return $x; }, $members)]);
                 exit;
             }
+        }
+        if ($id === 'IMO-ADMIN') {
+            $admin_entry = [
+                'id' => 'IMO-ADMIN',
+                'name' => 'Imolites Admin',
+                'email' => 'imolitesusa2@gmail.com',
+                'role' => 'Club Administrator',
+                'title' => 'Administrator • Imolites in Diaspora Social Club USA',
+                'phone' => '',
+                'lga' => 'Imo State',
+                'chapter' => 'USA Chapter',
+                'photo' => 'assets/crest-logo.png',
+                'join_date' => date('Y-m-d'),
+                'dues_status' => 'Active Admin',
+                'business' => $biz
+            ];
+            $members[] = $admin_entry;
+            file_put_contents($members_file, json_encode($members, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            echo json_encode(['success' => true, 'member' => $admin_entry, 'all_members' => array_map(function($x) { unset($x['password']); return $x; }, $members)]);
+            exit;
         }
         echo json_encode(['success' => false, 'message' => 'Member not found.']);
         exit;
@@ -258,7 +344,7 @@ require __DIR__ . '/includes/header.php';
           <form id="form-login" onsubmit="handleLoginSubmit(event)">
             <div style="margin-bottom:14px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
-              <input type="email" id="login-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <input type="text" inputmode="email" id="login-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
             </div>
             <div style="margin-bottom:8px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Password</label>
@@ -792,6 +878,41 @@ try {
 let currentMember = null;
 let currentTargetStatusId = null;
 
+function isReservedAdminEmail(email) {
+  const e = (email || '').trim().toLowerCase();
+  return e === 'imolitesusa2@gmail' || e === 'imolitesusa2@gmail.com';
+}
+
+function getLocalPasswords() {
+  try {
+    return JSON.parse(localStorage.getItem('imolites_local_passwords') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function setLocalPassword(email, pass) {
+  try {
+    const map = getLocalPasswords();
+    map[(email || '').toLowerCase()] = pass;
+    localStorage.setItem('imolites_local_passwords', JSON.stringify(map));
+  } catch (e) {}
+}
+
+async function postMembersApi(formData) {
+  if (window.location.protocol === 'file:' || window.location.hostname.includes('github.io')) {
+    return null;
+  }
+  try {
+    const res = await fetch('members.php', { method: 'POST', body: formData });
+    const ctype = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok || !ctype.includes('application/json')) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
 // On Page Load
 document.addEventListener('DOMContentLoaded', () => {
   const savedMember = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
@@ -845,6 +966,13 @@ function handleSignupSubmit(e) {
     return;
   }
 
+  if (isReservedAdminEmail(email)) {
+    alert('This email is reserved for Club Administration. Please Sign In instead.');
+    showAuthView('login');
+    document.getElementById('login-email').value = email;
+    return;
+  }
+
   // Check client-side if email already exists
   const existing = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
   if (existing) {
@@ -861,10 +989,7 @@ function handleSignupSubmit(e) {
   formData.append('email', email);
   formData.append('password', pass);
 
-  fetch('members.php', { method: 'POST', body: formData })
-    .then(r => r.json())
-    .catch(() => null)
-    .then(res => {
+  postMembersApi(formData).then(res => {
       let newMem = null;
       if (res && res.success && res.member) {
         newMem = res.member;
@@ -890,6 +1015,7 @@ function handleSignupSubmit(e) {
           business: null
         };
         ALL_MEMBERS.push(newMem);
+        setLocalPassword(email, pass);
       }
 
       try {
@@ -914,10 +1040,7 @@ function handleLoginSubmit(e) {
   formData.append('email', email);
   formData.append('password', pass);
 
-  fetch('members.php', { method: 'POST', body: formData })
-    .then(r => r.json())
-    .catch(() => null)
-    .then(res => {
+  postMembersApi(formData).then(res => {
       if (res && res.success && res.member) {
         currentMember = res.member;
         if (res.all_members) ALL_MEMBERS = res.all_members;
@@ -926,9 +1049,41 @@ function handleLoginSubmit(e) {
       } else if (res && !res.success) {
         alert(res.message);
       } else {
-        // Fallback for static HTML
+        // Admin credential check for static hosting / offline preview
+        if (isReservedAdminEmail(email) && pass === 'imolitesusa450') {
+          const existingAdmin = ALL_MEMBERS.find(m => m.id === 'IMO-ADMIN' || isReservedAdminEmail(m.email));
+          currentMember = existingAdmin || {
+            id: 'IMO-ADMIN',
+            name: 'Imolites Admin',
+            email: email,
+            role: 'Club Administrator',
+            title: 'Administrator • Imolites in Diaspora Social Club USA',
+            phone: '',
+            lga: 'Imo State',
+            chapter: 'USA Chapter',
+            photo: 'assets/crest-logo.png',
+            join_date: new Date().toISOString().split('T')[0],
+            dues_status: 'Active Admin',
+            business: null,
+            is_admin: true
+          };
+          localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+          showDashboard();
+          return;
+        }
+        if (isReservedAdminEmail(email)) {
+          alert('Incorrect Administrator password.');
+          return;
+        }
+
+        // Regular member fallback check for static HTML
         const found = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
         if (found) {
+          const passMap = getLocalPasswords();
+          if (passMap[email] && passMap[email] !== pass) {
+            alert('Incorrect password. If you forgot your password, please use the Forgot Password link.');
+            return;
+          }
           currentMember = found;
           localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
           showDashboard();
@@ -947,14 +1102,16 @@ function handleForgotEmailSubmit(e) {
   e.preventDefault();
   resetTargetEmail = document.getElementById('forgot-email').value.trim().toLowerCase();
 
+  if (isReservedAdminEmail(resetTargetEmail)) {
+    alert('Administrator credentials cannot be reset via member self-service.');
+    return;
+  }
+
   const formData = new FormData();
   formData.append('api_action', 'forgot_password');
   formData.append('email', resetTargetEmail);
 
-  fetch('members.php', { method: 'POST', body: formData })
-    .then(r => r.json())
-    .catch(() => null)
-    .then(res => {
+  postMembersApi(formData).then(res => {
       let code = '';
       if (res && res.success && res.code) {
         code = res.code;
@@ -1003,10 +1160,8 @@ function handleResetPasswordSubmit(e) {
   formData.append('code', enteredCode);
   formData.append('new_password', newPass);
 
-  fetch('members.php', { method: 'POST', body: formData })
-    .then(r => r.json())
-    .catch(() => null)
-    .then(res => {
+  postMembersApi(formData).then(res => {
+      setLocalPassword(resetTargetEmail, newPass);
       alert('✅ Password reset successfully! You can now log in with your new password.');
       showAuthView('login');
       document.getElementById('login-email').value = resetTargetEmail;
@@ -1110,12 +1265,12 @@ function saveProfile(e) {
   currentMember.chapter = document.getElementById('edit-chapter').value.trim();
   currentMember.address = document.getElementById('edit-address').value.trim();
 
-  // Update in ALL_MEMBERS
-  for (let i = 0; i < ALL_MEMBERS.length; i++) {
-    if (ALL_MEMBERS[i].id === currentMember.id) {
-      ALL_MEMBERS[i] = currentMember;
-      break;
-    }
+  // Update or upsert in ALL_MEMBERS
+  let foundIdx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
+  if (foundIdx >= 0) {
+    ALL_MEMBERS[foundIdx] = currentMember;
+  } else {
+    ALL_MEMBERS.push(currentMember);
   }
 
   localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
@@ -1130,7 +1285,7 @@ function saveProfile(e) {
   fd.append('lga', currentMember.lga);
   fd.append('chapter', currentMember.chapter);
   fd.append('address', currentMember.address);
-  fetch('members.php', { method: 'POST', body: fd }).catch(() => null);
+  postMembersApi(fd);
 
   populateUserData();
   populateDirectory(ALL_MEMBERS);
@@ -1153,11 +1308,11 @@ function saveBusinessInfo(e) {
 
   currentMember.business = biz;
 
-  for (let i = 0; i < ALL_MEMBERS.length; i++) {
-    if (ALL_MEMBERS[i].id === currentMember.id) {
-      ALL_MEMBERS[i].business = biz;
-      break;
-    }
+  let bizIdx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
+  if (bizIdx >= 0) {
+    ALL_MEMBERS[bizIdx].business = biz;
+  } else {
+    ALL_MEMBERS.push(currentMember);
   }
 
   localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
@@ -1173,7 +1328,7 @@ function saveBusinessInfo(e) {
   fd.append('biz_website', biz.website);
   fd.append('biz_address', biz.address);
   fd.append('biz_desc', biz.desc);
-  fetch('members.php', { method: 'POST', body: fd }).catch(() => null);
+  postMembersApi(fd);
 
   showActiveBusinessPreview(biz);
   populateDirectory(ALL_MEMBERS);

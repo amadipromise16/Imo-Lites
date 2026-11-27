@@ -7,7 +7,7 @@
   <meta content="Imolites club gallery featuring community photo snaps, induction art, Imo State-inspired imagery, and merchandise mockups." name="description"/>
   <title>Gallery | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261114_v2" rel="stylesheet"/>
+  <link href="style.css?v=20261127_v3" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -32,6 +32,32 @@
     </nav>
   </div>
 </header>
+<script>
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (!btn || !nav || btn.dataset.navBound) return;
+  btn.dataset.navBound = '1';
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var isOpen = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  nav.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', function(e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
 
 <main>
   <section class="pagehead">
@@ -1287,6 +1313,45 @@ photoUploadForm.addEventListener('submit', async function(e) {
   // Step 6: Show gorgeous celebration modal with "View Gallery" button!
   openSuccessModal(newPhoto);
 });
+</script>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footgrid">
+      <div>
+        <div class="eyebrow">IMOLITES IN DIASPORA SOCIAL CLUB USA</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:28px;color:#ffffff;margin:8px 0 14px">Progress &amp; Hospitality.</h2>
+        <p>Preserving our heritage, celebrating our community, and building connections across generations.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="about.html">Our Club &amp; Story</a>
+        <a href="values.html">Our Purpose &amp; Values</a>
+        <a href="event.html">2026 Induction &amp; Gala</a>
+        <a href="gallery.html">Cultural Gallery</a>
+        <a href="videos.html">Video Library</a>
+        <a href="shop.html">Official Swag Store</a>
+        <a href="members.html">Members Back Office</a>
+      </div>
+      <div>
+        <h4>Get connected</h4>
+        <a href="connect.html">Social Media &amp; Community</a>
+        <a href="https://www.facebook.com/share/1KKe8uVxz8/?mibextid=wwXIfr" rel="noopener" target="_blank">Official Facebook ↗</a>
+        <a href="https://www.tiktok.com/@imolitesusa1?_r=1&amp;_t=ZP-9BIUJp5vLWY" rel="noopener" target="_blank">TikTok @imolitesusa1 ↗</a>
+        <a href="https://youtu.be/hvrJDQLKgBE?is=4Zr8S_kOlLJ7ViS8" rel="noopener" target="_blank">Official YouTube ↗</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=3338+Broadway+Blvd+Garland+TX+75043" rel="noopener" target="_blank">Event location ↗</a>
+        <a href="admin.html" style="color:var(--gold,#d4af37); font-weight:600;">🔒 Admin Portal</a>
+      </div>
+    </div>
+    <div class="copyright">© <span id="yr">2026</span> Imolites in Diaspora Social Club USA · Powered by <strong>Digimadi media</strong> · Official crest retained without redesign.</div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  var yr = document.querySelector('#yr');
+  if (yr) yr.textContent = new Date().getFullYear();
+})();
 </script>
 </body>
 </html>
