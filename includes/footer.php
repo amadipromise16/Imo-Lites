@@ -16,6 +16,8 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
         <a href="event<?= $ext ?>">2026 Induction &amp; Gala</a>
         <a href="gallery<?= $ext ?>">Cultural Gallery</a>
         <a href="videos<?= $ext ?>">Video Library</a>
+        <a href="shop<?= $ext ?>">Official Swag Store</a>
+        <a href="members<?= $ext ?>">Members Back Office</a>
       </div>
       <div>
         <h4>Get connected</h4>

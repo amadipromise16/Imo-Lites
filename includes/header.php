@@ -37,6 +37,8 @@ if (!isset($active_page)) {
       <a class="<?= $active_page === 'event' ? 'active' : '' ?>" href="event<?= $ext ?>">2026 Induction</a>
       <a class="<?= $active_page === 'videos' ? 'active' : '' ?>" href="videos<?= $ext ?>">Videos</a>
       <a class="<?= $active_page === 'gallery' ? 'active' : '' ?>" href="gallery<?= $ext ?>">Gallery</a>
+      <a class="<?= $active_page === 'shop' ? 'active' : '' ?>" href="shop<?= $ext ?>">Shop</a>
+      <a class="<?= $active_page === 'members' ? 'active' : '' ?>" href="members<?= $ext ?>">Members</a>
       <a class="<?= $active_page === 'connect' ? 'active' : '' ?>" href="connect<?= $ext ?>">Connect</a>
       <a class="navcta" href="event<?= $ext ?>">Event Details</a>
     </nav>

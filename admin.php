@@ -558,7 +558,7 @@ if ($is_logged_in) {
         <div class="stat-icon">🎖️</div>
         <div class="stat-info">
           <b id="stat-induction">0</b>
-          <span>2026 Induction Honorees</span>
+          <span>2026 Induction Media</span>
         </div>
       </div>
       <div class="stat-card">
