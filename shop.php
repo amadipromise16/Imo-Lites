@@ -151,21 +151,38 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-// Filter Swag items using exact gallery-style filter
+// Filter Swag items using exact gallery-style filter + URL query support
+function applyShopFilter(filter, shouldScroll) {
+  const f = (filter || 'all').toLowerCase();
+  document.querySelectorAll('.filterbar .filter').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-filter') === f);
+  });
+  document.querySelectorAll('.shop-card').forEach(card => {
+    if (f === 'all' || card.getAttribute('data-category') === f) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  if (shouldScroll) {
+    const grid = document.getElementById('swag-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 document.querySelectorAll('.filterbar .filter').forEach(btn => {
   btn.addEventListener('click', function() {
-    document.querySelectorAll('.filterbar .filter').forEach(b => b.classList.remove('active'));
-    this.classList.add('active');
-    const filter = this.getAttribute('data-filter');
-    document.querySelectorAll('.shop-card').forEach(card => {
-      if (filter === 'all' || card.getAttribute('data-category') === filter) {
-        card.style.display = 'flex';
-      } else {
-        card.style.display = 'none';
-      }
-    });
+    applyShopFilter(this.getAttribute('data-filter'), false);
   });
 });
+
+(function() {
+  const shopParams = new URLSearchParams(window.location.search);
+  const urlCat = shopParams.get('category') || shopParams.get('section') || (window.location.hash ? window.location.hash.replace('#', '') : null);
+  if (urlCat) {
+    applyShopFilter(urlCat, true);
+  }
+})();
 
 // Order Modal Handler
 const modal = document.getElementById('order-modal');

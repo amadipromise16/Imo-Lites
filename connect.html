@@ -7,7 +7,7 @@
   <meta content="Connect with Imolites in Diaspora Social Club USA across social media channels, event locations, and community gatherings." name="description"/>
   <title>Stay Connected | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261127_v3" rel="stylesheet"/>
+  <link href="style.css?v=20261127_v4" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -24,9 +24,32 @@
       <a class="" href="values.html">Our Purpose</a>
       <a class="" href="event.html">2026 Induction</a>
       <a class="" href="videos.html">Videos</a>
-      <a class="" href="gallery.html">Gallery</a>
-      <a href="shop.html">Shop</a>
-      <a href="members.html">Members</a>
+      <div class="nav-dropdown" data-dropdown="gallery">
+        <button type="button" class="nav-drop-btn " aria-expanded="false" aria-haspopup="true">
+          <span>Gallery</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="gallery.html?category=executive">Executive Committee</a>
+          <a href="gallery.html?category=trustees">Board of Trustees &amp; Founder</a>
+          <a href="gallery.html?category=induction_committee">Induction Committee</a>
+          <a href="gallery.html?category=induction">🎖️ 2026 Induction</a>
+          <a href="gallery.html?category=charity">❤️ Charity Outreach</a>
+          <a href="gallery.html?category=community">Community Snaps</a>
+          <a href="gallery.html?category=heritage">Imo State Artwork</a>
+          <a href="gallery.html?category=branding">Official Crest &amp; Swag</a>
+        </div>
+      </div>
+      <div class="nav-dropdown" data-dropdown="shop">
+        <button type="button" class="nav-drop-btn " aria-expanded="false" aria-haspopup="true">
+          <span>Shop</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="shop.html?category=all">🛍️ All Products</a>
+          <a href="shop.html?category=apparel">👕 Club Apparel</a>
+          <a href="shop.html?category=accessories">👑 Accessories &amp; Keepsakes</a>
+        </div>
+      </div>
+      <a class="" href="members.html">Members</a>
       <a class="active" href="connect.html">Connect</a>
       <a class="navcta" href="event.html">Event Details</a>
     </nav>
@@ -38,22 +61,53 @@
   var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
   if (!btn || !nav || btn.dataset.navBound) return;
   btn.dataset.navBound = '1';
+
+  function closeAllDropdowns(except) {
+    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+      if (dd !== except) {
+        dd.classList.remove('open');
+        var b = dd.querySelector('.nav-drop-btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   btn.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
     var isOpen = nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (!isOpen) closeAllDropdowns(null);
   });
+
+  nav.querySelectorAll('.nav-drop-btn').forEach(function(dropBtn) {
+    dropBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var dd = dropBtn.closest('.nav-dropdown');
+      if (!dd) return;
+      var willOpen = !dd.classList.contains('open');
+      closeAllDropdowns(dd);
+      dd.classList.toggle('open', willOpen);
+      dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+
   nav.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', function() {
       nav.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns(null);
     });
   });
+
   document.addEventListener('click', function(e) {
     if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
       nav.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+    }
+    if (!nav.contains(e.target)) {
+      closeAllDropdowns(null);
     }
   });
 })();

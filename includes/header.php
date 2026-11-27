@@ -19,7 +19,7 @@ if (!isset($active_page)) {
   <meta content="<?= htmlspecialchars($meta_description, ENT_QUOTES, 'UTF-8') ?>" name="description"/>
   <title><?= $page_title ?></title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261127_v3" rel="stylesheet"/>
+  <link href="style.css?v=20261127_v4" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -36,8 +36,31 @@ if (!isset($active_page)) {
       <a class="<?= $active_page === 'values' ? 'active' : '' ?>" href="values<?= $ext ?>">Our Purpose</a>
       <a class="<?= $active_page === 'event' ? 'active' : '' ?>" href="event<?= $ext ?>">2026 Induction</a>
       <a class="<?= $active_page === 'videos' ? 'active' : '' ?>" href="videos<?= $ext ?>">Videos</a>
-      <a class="<?= $active_page === 'gallery' ? 'active' : '' ?>" href="gallery<?= $ext ?>">Gallery</a>
-      <a class="<?= $active_page === 'shop' ? 'active' : '' ?>" href="shop<?= $ext ?>">Shop</a>
+      <div class="nav-dropdown" data-dropdown="gallery">
+        <button type="button" class="nav-drop-btn <?= $active_page === 'gallery' ? 'active' : '' ?>" aria-expanded="false" aria-haspopup="true">
+          <span>Gallery</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="gallery<?= $ext ?>?category=executive">Executive Committee</a>
+          <a href="gallery<?= $ext ?>?category=trustees">Board of Trustees &amp; Founder</a>
+          <a href="gallery<?= $ext ?>?category=induction_committee">Induction Committee</a>
+          <a href="gallery<?= $ext ?>?category=induction">🎖️ 2026 Induction</a>
+          <a href="gallery<?= $ext ?>?category=charity">❤️ Charity Outreach</a>
+          <a href="gallery<?= $ext ?>?category=community">Community Snaps</a>
+          <a href="gallery<?= $ext ?>?category=heritage">Imo State Artwork</a>
+          <a href="gallery<?= $ext ?>?category=branding">Official Crest &amp; Swag</a>
+        </div>
+      </div>
+      <div class="nav-dropdown" data-dropdown="shop">
+        <button type="button" class="nav-drop-btn <?= $active_page === 'shop' ? 'active' : '' ?>" aria-expanded="false" aria-haspopup="true">
+          <span>Shop</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="shop<?= $ext ?>?category=all">🛍️ All Products</a>
+          <a href="shop<?= $ext ?>?category=apparel">👕 Club Apparel</a>
+          <a href="shop<?= $ext ?>?category=accessories">👑 Accessories &amp; Keepsakes</a>
+        </div>
+      </div>
       <a class="<?= $active_page === 'members' ? 'active' : '' ?>" href="members<?= $ext ?>">Members</a>
       <a class="<?= $active_page === 'connect' ? 'active' : '' ?>" href="connect<?= $ext ?>">Connect</a>
       <a class="navcta" href="event<?= $ext ?>">Event Details</a>
@@ -50,22 +73,53 @@ if (!isset($active_page)) {
   var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
   if (!btn || !nav || btn.dataset.navBound) return;
   btn.dataset.navBound = '1';
+
+  function closeAllDropdowns(except) {
+    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+      if (dd !== except) {
+        dd.classList.remove('open');
+        var b = dd.querySelector('.nav-drop-btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   btn.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
     var isOpen = nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (!isOpen) closeAllDropdowns(null);
   });
+
+  nav.querySelectorAll('.nav-drop-btn').forEach(function(dropBtn) {
+    dropBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var dd = dropBtn.closest('.nav-dropdown');
+      if (!dd) return;
+      var willOpen = !dd.classList.contains('open');
+      closeAllDropdowns(dd);
+      dd.classList.toggle('open', willOpen);
+      dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+
   nav.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', function() {
       nav.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns(null);
     });
   });
+
   document.addEventListener('click', function(e) {
     if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
       nav.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+    }
+    if (!nav.contains(e.target)) {
+      closeAllDropdowns(null);
     }
   });
 })();
