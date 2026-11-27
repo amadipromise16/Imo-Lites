@@ -1,6 +1,6 @@
 <?php
 $page_title = "Official Swag Store | Imolites in Diaspora Social Club USA";
-$meta_description = "Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos and official diaspora apparel.";
+$meta_description = "Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos, varsity jackets, official caps, ceramic mugs, and travel accessories.";
 $active_page = 'shop';
 $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 
@@ -19,7 +19,7 @@ require __DIR__ . '/includes/header.php';
       <div class="eyebrow" style="color:var(--gold-light)">Official Club Regalia &amp; Merchandise</div>
       <h1 class="title" style="color:#ffffff">Imolites Diaspora Swag Store</h1>
       <p class="lead" style="color:#e0ece6; max-width:760px; margin:12px auto 0">
-        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official club apparel for members and diaspora supporters worldwide.
+        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official club apparel and memorabilia for members and diaspora supporters worldwide.
       </p>
     </div>
   </section>
@@ -28,16 +28,17 @@ require __DIR__ . '/includes/header.php';
     <div class="wrap">
       <!-- Filter Bar (matching Gallery Page design & colors) -->
       <div class="filterbar" style="justify-content:center; margin: 15px 0 30px;">
-        <button type="button" class="filter active" data-filter="all">🛍️ All Products</button>
-        <button type="button" class="filter" data-filter="apparel">👕 Club Apparel &amp; Clothes</button>
+        <button type="button" class="filter active" data-filter="all">🛍️ All Products (6)</button>
+        <button type="button" class="filter" data-filter="apparel">👕 Club Apparel</button>
+        <button type="button" class="filter" data-filter="accessories">👑 Accessories &amp; Keepsakes</button>
       </div>
 
       <!-- Swag Products Grid -->
-      <div class="shop-grid" id="swag-grid" style="max-width:420px; margin:0 auto;">
+      <div class="shop-grid" id="swag-grid">
         <?php foreach ($swag_items as $item): ?>
           <div class="shop-card" data-category="<?= htmlspecialchars($item['category']) ?>">
-            <div class="shop-card-img-wrap" style="height:280px;">
-              <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="shop-card-img" loading="lazy"/>
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
               <?php if (!empty($item['badge'])): ?>
                 <span class="shop-card-badge"><?= htmlspecialchars($item['badge']) ?></span>
               <?php endif; ?>
@@ -69,11 +70,6 @@ require __DIR__ . '/includes/header.php';
             </div>
           </div>
         <?php endforeach; ?>
-      </div>
-
-      <!-- More Swag Coming Notice -->
-      <div style="text-align:center; margin-top:35px; color:#556c60; font-size:14px;">
-        <span>✨ Additional official club apparel photos and colors will be added here shortly.</span>
       </div>
 
       <!-- Member Guarantee Banner -->

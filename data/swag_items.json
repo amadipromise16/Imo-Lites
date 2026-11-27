@@ -1,14 +1,74 @@
 [
   {
-    "id": "swag-polo",
-    "name": "Official Imolites Embroidered Club Polo",
+    "id": "swag-man-polo",
+    "name": "Official Imolites Embroidered Club Polo (Men's)",
     "category": "apparel",
     "price": 45.00,
-    "image": "assets/merchandise.webp",
+    "image": "assets/swag_man_polo.webp",
     "badge": "Official Issue",
-    "description": "Premium 100% breathable pique cotton polo featuring the official Imolites gold-threaded embroidered crest on chest, contrast collar tipping, and ribbed sleeve cuffs.",
+    "description": "Premium 100% breathable pique cotton polo in deep emerald green, featuring the official Imolites gold-threaded embroidered crest on the chest, gold collar tipping, and ribbed sleeve cuffs.",
     "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
-    "colors": ["Forest Green", "Obsidian Black", "Pure White"],
+    "colors": ["Forest Green"],
+    "in_stock": true
+  },
+  {
+    "id": "swag-varsity-jacket",
+    "name": "Imolites Heritage Varsity Bomber Jacket",
+    "category": "apparel",
+    "price": 85.00,
+    "image": "assets/swag_varsity_jacket.webp",
+    "badge": "Premium Regalia",
+    "description": "Premium wool-blend varsity jacket in dark green with genuine leather sleeves, custom striped ribbing, embroidered club crest on the chest, and heritage flags on the sleeves.",
+    "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+    "colors": ["Emerald & Black Leather"],
+    "in_stock": true
+  },
+  {
+    "id": "swag-embroidered-cap",
+    "name": "Official Imolites 3D Embroidered Club Cap",
+    "category": "accessories",
+    "price": 30.00,
+    "image": "assets/swag_embroidered_cap.webp",
+    "badge": "Best Seller",
+    "description": "Structured 6-panel twill cap in forest green featuring 3D raised embroidery of the official Imolites crest with gold brim piping and brass buckle adjustment strap.",
+    "sizes": ["One Size Fits All (Adjustable)"],
+    "colors": ["Forest Green & Gold"],
+    "in_stock": true
+  },
+  {
+    "id": "swag-lady-polo",
+    "name": "Official Imolites Embroidered Club Polo (Women's)",
+    "category": "apparel",
+    "price": 45.00,
+    "image": "assets/swag_lady_polo.webp",
+    "badge": "New Arrival",
+    "description": "Tailored women's silhouette polo crafted from soft stretch-pique cotton in pure white, accented with green and gold collar trim and the official Imolites embroidered crest.",
+    "sizes": ["XS", "S", "M", "L", "XL", "2XL"],
+    "colors": ["Pure White & Gold"],
+    "in_stock": true
+  },
+  {
+    "id": "swag-ceramic-mug",
+    "name": "Executive Ceramic Club Coffee Mug",
+    "category": "accessories",
+    "price": 20.00,
+    "image": "assets/swag_ceramic_mug.webp",
+    "badge": "Keepsake",
+    "description": "Heavyweight 15 oz ceramic mug in gloss emerald green with metallic 24k gold electroplated rim and handle, featuring the high-definition Imolites emblem.",
+    "sizes": ["15 oz Large"],
+    "colors": ["Emerald & Gold"],
+    "in_stock": true
+  },
+  {
+    "id": "swag-leather-tag",
+    "name": "Handcrafted Leather Travel Tag & Purse Pouch",
+    "category": "accessories",
+    "price": 25.00,
+    "image": "assets/swag_leather_tag.webp",
+    "badge": "Travel Regalia",
+    "description": "Luxury stitched green leather luggage tag and travel purse pouch with antique brass buckle and embossed gold-inlaid Imolites diaspora crest.",
+    "sizes": ["Standard Luggage Tag"],
+    "colors": ["Hand-Stitched Green Leather"],
     "in_stock": true
   }
 ]
