@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#032417" name="theme-color"/>
-  <meta content="Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos, ceremonial attire, hoodies, lapel pins, car frames, and keepsakes." name="description"/>
+  <meta content="Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos and official diaspora apparel." name="description"/>
   <title>Official Swag Store | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
   <link href="style.css?v=20261114_v2" rel="stylesheet"/>
@@ -39,25 +39,23 @@
       <div class="eyebrow" style="color:var(--gold-light)">Official Club Regalia &amp; Merchandise</div>
       <h1 class="title" style="color:#ffffff">Imolites Diaspora Swag Store</h1>
       <p class="lead" style="color:#e0ece6; max-width:760px; margin:12px auto 0">
-        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official apparel, ceremonial attire, and premium keepsakes for members and diaspora supporters worldwide.
+        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official club apparel for members and diaspora supporters worldwide.
       </p>
     </div>
   </section>
 
-  <section class="section" style="padding-top:20px;">
+  <section class="section" style="padding-top:25px;">
     <div class="wrap">
-      <!-- Category Filter Pills -->
-      <div class="shop-filters">
-        <button type="button" class="shop-filter-btn active" data-filter="all">🛍️ All Products</button>
-        <button type="button" class="shop-filter-btn" data-filter="apparel">👕 Club Apparel</button>
-        <button type="button" class="shop-filter-btn" data-filter="accessories">👑 Regalia &amp; Accessories</button>
-        <button type="button" class="shop-filter-btn" data-filter="keepsakes">🏆 Gifts &amp; Keepsakes</button>
+      <!-- Filter Bar (matching Gallery Page design & colors) -->
+      <div class="filterbar" style="justify-content:center; margin: 15px 0 30px;">
+        <button type="button" class="filter active" data-filter="all">🛍️ All Products</button>
+        <button type="button" class="filter" data-filter="apparel">👕 Club Apparel &amp; Clothes</button>
       </div>
 
       <!-- Swag Products Grid -->
-      <div class="shop-grid" id="swag-grid">
+      <div class="shop-grid" id="swag-grid" style="max-width:420px; margin:0 auto;">
         <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap">
+          <div class="shop-card-img-wrap" style="height:280px;">
             <img src="assets/merchandise.webp" alt="Official Imolites Embroidered Club Polo" class="shop-card-img" loading="lazy"/>
             <span class="shop-card-badge">Official Issue</span>
           </div>
@@ -81,188 +79,11 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap">
-            <img src="assets/merchandise.webp" alt="Imolites Heritage Heavyweight Hoodie" class="shop-card-img" loading="lazy"/>
-            <span class="shop-card-badge">Top Seller</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Imolites Heritage Heavyweight Hoodie</h3>
-            <p class="shop-card-desc">Heavyweight 450GSM ultra-soft fleece hoodie with metallic gold foil crest on the front and 'Progress &amp; Hospitality' Igbo motto on the sleeve.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 S, M, L, XL, 2XL, 3XL</span>
-              <span class="shop-pill">🎨 Deep Emerald, Midnight Black</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$65.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-hoodie"
-                data-name="Imolites Heritage Heavyweight Hoodie"
-                data-price="65.00"
-                data-sizes='["S", "M", "L", "XL", "2XL", "3XL"]'
-                data-colors='["Deep Emerald", "Midnight Black"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="accessories">
-          <div class="shop-card-img-wrap">
-            <img src="assets/merchandise.webp" alt="Traditional Heritage Cap & Ceremonial Velvet Sash" class="shop-card-img" loading="lazy"/>
-            <span class="shop-card-badge">Ceremonial Attire</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Traditional Heritage Cap &amp; Ceremonial Velvet Sash</h3>
-            <p class="shop-card-desc">Authentic hand-crafted traditional Igbo ceremonial cap with gold eagle feather ornament and a premium gold-fringed velvet member sash for galas and cultural events.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 One Size (Adjustable)</span>
-              <span class="shop-pill">🎨 Red &amp; Gold, Green &amp; Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$60.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-cap-sash"
-                data-name="Traditional Heritage Cap &amp; Ceremonial Velvet Sash"
-                data-price="60.00"
-                data-sizes='["One Size (Adjustable)"]'
-                data-colors='["Red & Gold", "Green & Gold"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="accessories">
-          <div class="shop-card-img-wrap">
-            <img src="assets/crest-logo.png" alt="Die-Cast Gold Lapel Pin & Member Badge" class="shop-card-img" loading="lazy" style="object-fit:contain; padding:20px;"/>
-            <span class="shop-card-badge">Official Regalia</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Die-Cast Gold Lapel Pin &amp; Member Badge</h3>
-            <p class="shop-card-desc">3D die-cast brass lapel pin finished in 24k electroplated gold with fine enamel inlay of the official Imolites crest. Comes in a luxury velvet presentation case.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 Standard (1.25 in)</span>
-              <span class="shop-pill">🎨 Polished Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$18.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-badge-pin"
-                data-name="Die-Cast Gold Lapel Pin &amp; Member Badge"
-                data-price="18.00"
-                data-sizes='["Standard (1.25 in)"]'
-                data-colors='["Polished Gold"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="keepsakes">
-          <div class="shop-card-img-wrap">
-            <img src="assets/crest-logo.png" alt="Executive Ceramic Club Coffee Mug" class="shop-card-img" loading="lazy" style="object-fit:contain; padding:20px;"/>
-            <span class="shop-card-badge">Member Favorite</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Executive Ceramic Club Coffee Mug (15 oz)</h3>
-            <p class="shop-card-desc">Heavy ceramic mug in deep gloss emerald green with brilliant metallic gold crest print. Microwave and dishwasher safe.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 15 oz Large</span>
-              <span class="shop-pill">🎨 Emerald &amp; Gold, Matte Black &amp; Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$20.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-mug"
-                data-name="Executive Ceramic Club Coffee Mug (15 oz)"
-                data-price="20.00"
-                data-sizes='["15 oz Large"]'
-                data-colors='["Emerald & Gold", "Matte Black & Gold"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap">
-            <img src="assets/merchandise.webp" alt="Official Imolites 3D Embroidered Twill Cap" class="shop-card-img" loading="lazy"/>
-            <span class="shop-card-badge">Casual Swag</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Official Imolites 3D Embroidered Twill Cap</h3>
-            <p class="shop-card-desc">Structured 6-panel twill cap with 3D raised embroidery of the Imolites crest and an antique brass buckle adjustment strap.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 One Size Fits All</span>
-              <span class="shop-pill">🎨 Forest Green, Classic Black, Khaki Tan</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$30.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-dad-hat"
-                data-name="Official Imolites 3D Embroidered Twill Cap"
-                data-price="30.00"
-                data-sizes='["One Size Fits All"]'
-                data-colors='["Forest Green", "Classic Black", "Khaki Tan"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="keepsakes">
-          <div class="shop-card-img-wrap">
-            <img src="assets/crest-logo.png" alt="Imolites Diaspora Car License Frame & Decal" class="shop-card-img" loading="lazy" style="object-fit:contain; padding:20px;"/>
-            <span class="shop-card-badge">Diaspora Pride</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Imolites Diaspora Car License Frame &amp; Decal</h3>
-            <p class="shop-card-desc">Heavy-duty chrome metal car plate frame with laser-engraved 'IMOLITES IN DIASPORA • PROGRESS &amp; HOSPITALITY' lettering plus high-durability reflective crest decal.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 Standard US Auto Frame</span>
-              <span class="shop-pill">🎨 Polished Chrome, Matte Black</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$25.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-car-plate"
-                data-name="Imolites Diaspora Car License Frame &amp; Decal"
-                data-price="25.00"
-                data-sizes='["Standard US Auto Frame"]'
-                data-colors='["Polished Chrome", "Matte Black"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="shop-card" data-category="keepsakes">
-          <div class="shop-card-img-wrap">
-            <img src="assets/crest-logo.png" alt="Executive Leather Journal & Gold Ballpoint Pen" class="shop-card-img" loading="lazy" style="object-fit:contain; padding:20px;"/>
-            <span class="shop-card-badge">Executive Gift</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Executive Leather Journal &amp; Gold Ballpoint Pen</h3>
-            <p class="shop-card-desc">Debossed faux-leather A5 club journal with gold-edged pages, ribbon bookmark, magnetic clasp, and matching twist-action gold pen.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 A5 Notebook (192 pages)</span>
-              <span class="shop-pill">🎨 Emerald Green, Royal Gold Brown</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$40.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-journal-set"
-                data-name="Executive Leather Journal &amp; Gold Ballpoint Pen"
-                data-price="40.00"
-                data-sizes='["A5 Notebook (192 pages)"]'
-                data-colors='["Emerald Green", "Royal Gold Brown"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
+      <!-- More Swag Coming Notice -->
+      <div style="text-align:center; margin-top:35px; color:#556c60; font-size:14px;">
+        <span>✨ Additional official club apparel photos and colors will be added here shortly.</span>
       </div>
 
       <!-- Member Guarantee Banner -->
@@ -390,7 +211,6 @@
 </footer>
 
 <script>
-// Mobile nav toggle
 document.querySelector('.hamb')?.addEventListener('click', function() {
   let n = document.querySelector('.navlinks');
   n.classList.toggle('open');
@@ -399,10 +219,10 @@ document.querySelector('.hamb')?.addEventListener('click', function() {
 document.querySelectorAll('.navlinks a').forEach(a => a.addEventListener('click', () => document.querySelector('.navlinks')?.classList.remove('open')));
 document.querySelector('#yr').textContent = new Date().getFullYear();
 
-// Filter Swag items
-document.querySelectorAll('.shop-filter-btn').forEach(btn => {
+// Filter Swag items using exact gallery-style filter
+document.querySelectorAll('.filterbar .filter').forEach(btn => {
   btn.addEventListener('click', function() {
-    document.querySelectorAll('.shop-filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filterbar .filter').forEach(b => b.classList.remove('active'));
     this.classList.add('active');
     const filter = this.getAttribute('data-filter');
     document.querySelectorAll('.shop-card').forEach(card => {

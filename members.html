@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#032417" name="theme-color"/>
-  <meta content="Members Back Office portal for Imolites in Diaspora Social Club USA — manage member profile, upload business information, make dues and levy payments, and browse our member directory." name="description"/>
+  <meta content="Members Back Office portal for Imolites in Diaspora Social Club USA — member account sign-up, login, digital ID card, business showcase, and dues tracking." name="description"/>
   <title>Members Back Office | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
   <link href="style.css?v=20261114_v2" rel="stylesheet"/>
@@ -32,78 +32,164 @@
     </nav>
   </div>
 </header>
-<main style="background:#f7f5ed; min-height:80vh;">
-  <!-- Member Login Section (shown when logged out) -->
-  <section id="login-section" class="section" style="padding: 50px 0;">
-    <div class="wrap" style="max-width:540px;">
+<main style="background:#f7f5ed; min-height:85vh; padding-bottom:60px;">
+  <!-- ==========================================
+       AUTHENTICATION SECTION (Sign In / Sign Up / Forgot Password)
+       ========================================== -->
+  <section id="auth-section" class="section" style="padding: 50px 0;">
+    <div class="wrap" style="max-width:500px;">
       <div style="background:#ffffff; border-radius:16px; border:2px solid var(--gold); padding:36px 30px; box-shadow:0 14px 34px rgba(3,36,23,0.12); text-align:center;">
-        <img src="assets/crest-logo.png" alt="Crest" style="width:72px; height:72px; margin:0 auto 16px;"/>
+        <img src="assets/crest-logo.png" alt="Crest" style="width:72px; height:72px; margin:0 auto 14px;"/>
         <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Imolites USA Secretariat</div>
-        <h1 style="font-family:'Playfair Display',serif; color:var(--green); font-size:26px; margin:0 0 10px;">Members Back Office</h1>
-        <p style="color:#556c60; font-size:14px; margin-bottom:24px;">Sign in to view your profile, upload your business info, pay dues &amp; levies, and access the club directory.</p>
+        <h1 style="font-family:'Playfair Display',serif; color:var(--green); font-size:26px; margin:0 0 16px;">Members Back Office</h1>
 
-        <!-- Quick Demo Switcher for fast testing -->
-        <div style="background:#f4efe4; border-radius:10px; padding:12px; margin-bottom:22px; text-align:left;">
-          <div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase; margin-bottom:8px; letter-spacing:0.05em;">⚡ Quick Member Sign-In:</div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn" style="background:var(--green); color:#fff; font-size:11.5px; padding:6px 10px; border-radius:6px;" onclick="quickLogin('IMO-001')">Hon. Engr. Dike Desmond (President)</button>
-            <button type="button" class="btn" style="background:var(--green); color:#fff; font-size:11.5px; padding:6px 10px; border-radius:6px;" onclick="quickLogin('IMO-002')">Elder Ok Okoroafor (VP)</button>
-            <button type="button" class="btn" style="background:var(--green); color:#fff; font-size:11.5px; padding:6px 10px; border-radius:6px;" onclick="quickLogin('IMO-003')">Thank God Nwachukwu (Sec)</button>
-            <button type="button" class="btn" style="background:#0d4a34; color:#fff; font-size:11.5px; padding:6px 10px; border-radius:6px;" onclick="quickLogin('IMO-010')">Chief Emeka Nze (Member)</button>
+        <!-- Auth Tabs (Sign In / Sign Up) -->
+        <div style="display:flex; border-radius:8px; background:#f4efe4; padding:4px; margin-bottom:24px;">
+          <button type="button" id="tab-btn-login" class="btn" style="flex:1; background:var(--green); color:#fff; border:none; padding:10px; font-weight:700; font-size:14px; border-radius:6px; cursor:pointer;" onclick="showAuthView('login')">
+            🔑 Sign In
+          </button>
+          <button type="button" id="tab-btn-signup" class="btn" style="flex:1; background:transparent; color:#556c60; border:none; padding:10px; font-weight:700; font-size:14px; border-radius:6px; cursor:pointer;" onclick="showAuthView('signup')">
+            ✨ Create Account
+          </button>
+        </div>
+
+        <!-- 1. SIGN IN FORM -->
+        <div id="view-login" style="text-align:left;">
+          <form id="form-login" onsubmit="handleLoginSubmit(event)">
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
+              <input type="email" id="login-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Password</label>
+              <input type="password" id="login-pass" placeholder="Enter your password" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+            </div>
+            <div style="text-align:right; margin-bottom:20px;">
+              <a href="javascript:void(0)" onclick="showAuthView('forgot')" style="font-size:13px; color:var(--green); font-weight:600; text-decoration:underline;">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
+              Sign In to Back Office
+            </button>
+          </form>
+          <div style="text-align:center; margin-top:20px; font-size:13.5px; color:#666;">
+            New member? <a href="javascript:void(0)" onclick="showAuthView('signup')" style="color:var(--green); font-weight:700; text-decoration:underline;">Create an account here</a>
           </div>
         </div>
 
-        <form id="member-login-form" onsubmit="handleManualLogin(event)" style="text-align:left;">
-          <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Member ID or Email Address</label>
-            <input type="text" id="login-identifier" value="president@imolites.org" placeholder="e.g. IMO-001 or president@imolites.org" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+        <!-- 2. CREATE ACCOUNT (SIGN UP) FORM -->
+        <div id="view-signup" style="text-align:left; display:none;">
+          <form id="form-signup" onsubmit="handleSignupSubmit(event)">
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Full Name (First &amp; Last Name)</label>
+              <input type="text" id="signup-name" placeholder="e.g. Chinua Achebe" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
+              <input type="email" id="signup-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <small style="color:#777; font-size:11.5px;">Each member can only register once per email address.</small>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Create Password</label>
+              <input type="password" id="signup-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+            </div>
+            <div style="margin-bottom:20px;">
+              <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Confirm Password</label>
+              <input type="password" id="signup-pass-confirm" placeholder="Re-enter password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+            </div>
+            <button type="submit" class="btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
+              ✨ Create Member Account
+            </button>
+          </form>
+          <div style="text-align:center; margin-top:20px; font-size:13.5px; color:#666;">
+            Already have an account? <a href="javascript:void(0)" onclick="showAuthView('login')" style="color:var(--green); font-weight:700; text-decoration:underline;">Sign in here</a>
           </div>
-          <div style="margin-bottom:20px;">
-            <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Member Access Passcode</label>
-            <input type="password" id="login-password" value="imolites2026" placeholder="Enter your passcode" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
-          </div>
-          <button type="submit" class="btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
-            🔐 Sign In to Back Office
-          </button>
-        </form>
+        </div>
 
-        <p style="font-size:12px; color:#888; margin-top:20px;">Default demo passcode: <code>imolites2026</code>. Registered to 100 active club members.</p>
+        <!-- 3. FORGOT PASSWORD FLOW (6-Digit Code) -->
+        <div id="view-forgot" style="text-align:left; display:none;">
+          <!-- Step A: Enter Email -->
+          <div id="forgot-step-1">
+            <p style="font-size:13.5px; color:#556c60; margin-bottom:16px;">
+              Enter your registered email address and we will generate a 6-digit verification security code to reset your password.
+            </p>
+            <form onsubmit="handleForgotEmailSubmit(event)">
+              <div style="margin-bottom:18px;">
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Registered Email Address</label>
+                <input type="email" id="forgot-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              </div>
+              <button type="submit" class="btn" style="width:100%; background:var(--green); color:#fff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
+                📩 Send 6-Digit Code
+              </button>
+            </form>
+          </div>
+
+          <!-- Step B: Enter 6-digit code and new password -->
+          <div id="forgot-step-2" style="display:none;">
+            <div id="code-sent-banner" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; font-size:13px; color:#1b5e20; margin-bottom:16px;">
+              <!-- Message populated by JS with 6-digit code -->
+            </div>
+            <form onsubmit="handleResetPasswordSubmit(event)">
+              <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Enter 6-Digit Code</label>
+                <input type="text" id="reset-code" maxlength="6" placeholder="e.g. 581920" style="width:100%; padding:11px; border-radius:8px; border:2px solid var(--gold); font-size:18px; font-weight:800; letter-spacing:0.2em; text-align:center;" required/>
+              </div>
+              <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">New Password</label>
+                <input type="password" id="reset-new-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              </div>
+              <div style="margin-bottom:18px;">
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Confirm New Password</label>
+                <input type="password" id="reset-new-pass-confirm" placeholder="Re-enter new password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              </div>
+              <button type="submit" class="btn" style="width:100%; background:var(--green); color:#fff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
+                🔒 Update Password &amp; Log In
+              </button>
+            </form>
+          </div>
+
+          <div style="text-align:center; margin-top:20px; font-size:13.5px;">
+            <a href="javascript:void(0)" onclick="showAuthView('login')" style="color:#666; text-decoration:underline;">← Back to Sign In</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Member Portal Dashboard (shown when logged in) -->
+  <!-- ==========================================
+       MEMBERS BACK OFFICE DASHBOARD (When Logged In)
+       ========================================== -->
   <section id="portal-dashboard" style="display:none; padding:30px 0 60px;">
     <div class="wrap portal-wrap">
-      <!-- Portal User Header -->
+      <!-- Member Profile Header -->
       <div class="portal-header">
         <div class="portal-user-badge">
           <img id="user-avatar" src="assets/crest-logo.png" alt="Avatar" class="portal-avatar"/>
           <div>
             <div style="display:flex; align-items:center; gap:10px;">
-              <h2 id="user-name" style="font-family:'Playfair Display',serif; color:#ffffff; margin:0; font-size:24px;">Hon. Member</h2>
-              <span id="user-dues-status" class="dues-status-paid" style="font-size:11px;">Active • Good Standing</span>
+              <h2 id="user-name" style="font-family:'Playfair Display',serif; color:#ffffff; margin:0; font-size:24px;">Member Name</h2>
+              <span id="user-dues-status" class="dues-status-pending" style="font-size:11px;">Active Member</span>
             </div>
             <p id="user-title" style="color:var(--gold-light); margin:4px 0 0; font-size:13.5px;">Member • Imolites in Diaspora Social Club USA</p>
             <div style="display:flex; gap:14px; margin-top:6px; font-size:12.5px; color:#c8d4cc;">
               <span>🆔 <strong id="user-id">IMO-001</strong></span>
-              <span>📍 <span id="user-lga">Owerri Municipal</span> (<span id="user-chapter">Texas Chapter</span>)</span>
+              <span>✉️ <span id="user-email">email@example.com</span></span>
+              <span>📍 <span id="user-lga">Imo State</span></span>
             </div>
           </div>
         </div>
         <div>
-          <button type="button" class="btn" onclick="logoutMember()" style="background:rgba(255,255,255,0.1); color:#ffffff; border:1px solid rgba(255,255,255,0.3); font-size:12.5px; padding:8px 14px; border-radius:6px;">
+          <button type="button" class="btn" onclick="logoutMember()" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.4); font-size:12.5px; padding:8px 14px; border-radius:6px; cursor:pointer;">
             🚪 Sign Out
           </button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="portal-nav">
-        <button type="button" class="portal-tab-btn active" onclick="switchTab('profile')">🪪 Digital ID &amp; Profile</button>
-        <button type="button" class="portal-tab-btn" onclick="switchTab('business')">💼 My Business Showcase</button>
-        <button type="button" class="portal-tab-btn" onclick="switchTab('dues')">💳 Dues &amp; Levies Payment</button>
-        <button type="button" class="portal-tab-btn" onclick="switchTab('directory')">👥 100 Members Directory</button>
+      <!-- Portal Tabs (styled matching Gallery filterbar) -->
+      <div class="filterbar" style="margin-bottom:28px;">
+        <button type="button" class="filter active" onclick="switchPortalTab('profile', this)">🪪 Digital ID &amp; Profile</button>
+        <button type="button" class="filter" onclick="switchPortalTab('business', this)">💼 My Business Showcase</button>
+        <button type="button" class="filter" onclick="switchPortalTab('dues', this)">💳 Dues &amp; Levies</button>
+        <button type="button" class="filter" onclick="switchPortalTab('directory', this)">👥 Member Directory (<span id="tab-dir-count">0</span>)</button>
       </div>
 
       <!-- TAB 1: Digital ID & Profile -->
@@ -126,10 +212,10 @@
               <div class="id-card-body">
                 <img id="card-photo" src="assets/crest-logo.png" alt="Photo" class="id-card-photo"/>
                 <div class="id-card-info">
-                  <h3 id="card-name">Hon. Member</h3>
-                  <p id="card-title">Member</p>
-                  <div style="font-size:12px; color:#c8d4cc;">LGA: <strong id="card-lga" style="color:#ffffff;">Owerri</strong></div>
-                  <div style="font-size:12px; color:#c8d4cc;">Chapter: <strong id="card-chapter" style="color:#ffffff;">Texas</strong></div>
+                  <h3 id="card-name">Member Name</h3>
+                  <p id="card-title">Club Member</p>
+                  <div style="font-size:12px; color:#c8d4cc;">LGA: <strong id="card-lga" style="color:#ffffff;">Imo State</strong></div>
+                  <div style="font-size:12px; color:#c8d4cc;">Chapter: <strong id="card-chapter" style="color:#ffffff;">USA Chapter</strong></div>
                 </div>
               </div>
               <div class="id-card-footer">
@@ -139,7 +225,7 @@
                 </div>
                 <div style="text-align:right;">
                   <img src="assets/imolites-official-qr-code.png" alt="QR" style="width:48px; height:48px; background:#fff; padding:2px; border-radius:4px; display:inline-block;"/>
-                  <div style="font-size:10px; color:var(--gold-light); margin-top:2px;">Scan to Verify</div>
+                  <div style="font-size:10px; color:var(--gold-light); margin-top:2px;">Official QR Verified</div>
                 </div>
               </div>
             </div>
@@ -162,26 +248,26 @@
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
-                  <input type="email" id="edit-email" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                  <input type="email" id="edit-email" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px; background:#f9f9f9;" readonly/>
                 </div>
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Phone Number</label>
-                  <input type="tel" id="edit-phone" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                  <input type="tel" id="edit-phone" placeholder="+1 (000) 000-0000" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div>
-                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Imo State LGA</label>
-                  <input type="text" id="edit-lga" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Imo State LGA / Ancestral Home</label>
+                  <input type="text" id="edit-lga" placeholder="e.g. Owerri, Orlu, Mbaitoli" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Diaspora Chapter</label>
-                  <input type="text" id="edit-chapter" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                  <input type="text" id="edit-chapter" placeholder="e.g. Texas Chapter" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
               <div style="margin-bottom:16px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Current US Residential City &amp; State</label>
-                <input type="text" id="edit-address" placeholder="e.g. Dallas, TX" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                <input type="text" id="edit-address" placeholder="e.g. Garland / Dallas, TX" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
               </div>
               <button type="submit" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px 18px; border-radius:6px; font-weight:700; font-size:13.5px; cursor:pointer;">
                 💾 Save Profile Changes
@@ -197,57 +283,57 @@
           <!-- Business Upload Form -->
           <div style="background:#ffffff; border-radius:14px; border:1px solid rgba(7,46,30,0.1); padding:26px; box-shadow:0 4px 14px rgba(0,0,0,0.04);">
             <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Member-to-Member Commerce</div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Upload Your Business Information</h3>
-            <p style="font-size:13.5px; color:#556c60; margin-bottom:20px;">Promote your business or professional practice directly to our 100 members and diaspora partners. Your listing will appear in the Club Business Directory.</p>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">Upload &amp; Publish Your Business Information</h3>
+            <p style="font-size:13.5px; color:#556c60; margin-bottom:20px;">Promote your enterprise, trade, or professional service to club members and diaspora patrons. When published, it immediately appears beside here and in the Member Directory.</p>
 
             <form id="business-upload-form" onsubmit="saveBusinessInfo(event)">
               <div style="margin-bottom:14px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business / Company Name</label>
-                <input type="text" id="biz-name" placeholder="e.g. Desmond Global Engineering & Logistics" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business / Enterprise Name</label>
+                <input type="text" id="biz-name" placeholder="Enter your business name" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
               </div>
 
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Industry Category</label>
                   <select id="biz-category" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required>
+                    <option value="Healthcare & Medical">Healthcare &amp; Medical</option>
                     <option value="Engineering & Construction">Engineering &amp; Construction</option>
-                    <option value="Healthcare">Healthcare &amp; Nursing</option>
-                    <option value="Financial Services">Financial &amp; Tax Advisory</option>
-                    <option value="Legal Services">Legal Services &amp; Immigration</option>
-                    <option value="Real Estate">Real Estate &amp; Mortgage</option>
-                    <option value="IT & Tech">IT, Software &amp; Tech</option>
-                    <option value="Catering & Events">Catering &amp; Event Decor</option>
+                    <option value="Financial & Tax Advisory">Financial &amp; Tax Advisory</option>
+                    <option value="Legal & Immigration">Legal &amp; Immigration</option>
+                    <option value="Real Estate & Mortgage">Real Estate &amp; Mortgage</option>
+                    <option value="IT, Tech & Software">IT, Tech &amp; Software</option>
+                    <option value="Catering & Event Planning">Catering &amp; Event Planning</option>
                     <option value="Logistics & Shipping">Logistics &amp; Cargo Shipping</option>
-                    <option value="Automotive">Automotive &amp; Transport</option>
-                    <option value="Retail & Fashion">Retail, Apparel &amp; Fashion</option>
-                    <option value="Consulting">Consulting &amp; Management</option>
+                    <option value="Automotive & Transportation">Automotive &amp; Transportation</option>
+                    <option value="Retail & Fashion">Retail &amp; Fashion</option>
+                    <option value="General Services">General Services</option>
                   </select>
                 </div>
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Phone / WhatsApp</label>
-                  <input type="tel" id="biz-phone" placeholder="+1 (214) 555-0100" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                  <input type="tel" id="biz-phone" placeholder="+1 (000) 000-0000" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
                 </div>
               </div>
 
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Email</label>
-                  <input type="email" id="biz-email" placeholder="contact@yourbusiness.com" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <input type="email" id="biz-email" placeholder="contact@company.com" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
                 <div>
-                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Website / Portfolio URL</label>
-                  <input type="url" id="biz-website" placeholder="https://yourbusiness.com" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Website / Portfolio Link</label>
+                  <input type="url" id="biz-website" placeholder="https://..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
 
               <div style="margin-bottom:14px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Physical Address or Service Area</label>
-                <input type="text" id="biz-address" placeholder="e.g. Dallas-Fort Worth Metroplex / Statewide TX" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Address / Service Location</label>
+                <input type="text" id="biz-address" placeholder="e.g. Dallas-Fort Worth Metroplex / Statewide" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
               </div>
 
               <div style="margin-bottom:18px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Brief Description of Services</label>
-                <textarea id="biz-desc" rows="3" placeholder="Describe the services and products you provide to members..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"></textarea>
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Description of Services</label>
+                <textarea id="biz-desc" rows="3" placeholder="Briefly describe what your business offers..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required></textarea>
               </div>
 
               <button type="submit" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:11px 20px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
@@ -256,29 +342,32 @@
             </form>
           </div>
 
-          <!-- Business Card Live Preview -->
+          <!-- Business Card Live Preview (Starts clean/empty until entered) -->
           <div>
             <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Live Directory Preview</h3>
-            <div style="background:#ffffff; border-radius:12px; border:2px solid var(--gold); padding:24px; box-shadow:0 6px 18px rgba(0,0,0,0.06);">
+            
+            <div id="biz-empty-preview" style="background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:36px 24px; text-align:center; color:#777;">
+              <span style="font-size:36px; display:block; margin-bottom:10px;">💼</span>
+              <h4 style="margin:0 0 6px; color:#556c60; font-size:17px;">No Business Published Yet</h4>
+              <p style="margin:0; font-size:13px;">Fill out the form on the left and click <strong>'Publish Business Listing'</strong> to showcase your business to all members.</p>
+            </div>
+
+            <div id="biz-active-preview" style="display:none; background:#ffffff; border-radius:12px; border:2px solid var(--gold); padding:24px; box-shadow:0 6px 18px rgba(0,0,0,0.06);">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
                 <div>
-                  <span id="preview-biz-category" class="shop-pill" style="background:#f4efe4; color:var(--green); font-size:11.5px;">Engineering &amp; Construction</span>
-                  <h4 id="preview-biz-name" style="font-family:'Playfair Display',serif; font-size:20px; color:var(--green); margin:8px 0 4px;">Desmond Global Engineering &amp; Logistics</h4>
-                  <p id="preview-biz-owner" style="font-size:12.5px; color:#666; margin:0;">Owned by: <strong style="color:var(--green);">Hon. Engineer Dike Desmond</strong></p>
+                  <span id="preview-biz-category" class="shop-pill" style="background:#f4efe4; color:var(--green); font-size:11.5px;">Category</span>
+                  <h4 id="preview-biz-name" style="font-family:'Playfair Display',serif; font-size:20px; color:var(--green); margin:8px 0 4px;">Business Name</h4>
+                  <p id="preview-biz-owner" style="font-size:12.5px; color:#666; margin:0;">Owned by: <strong style="color:var(--green);">Member Name</strong></p>
                 </div>
                 <img src="assets/crest-logo.png" alt="Badge" style="width:38px; height:38px;"/>
               </div>
-              <p id="preview-biz-desc" style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:14px;">Civil engineering, commercial construction, structural design, and project management services.</p>
+              <p id="preview-biz-desc" style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:14px;">Business description will appear here.</p>
               <div style="font-size:13px; color:#556c60; border-top:1px solid #eee; padding-top:12px; display:flex; flex-direction:column; gap:6px;">
-                <span id="preview-biz-phone">📞 +1 (214) 555-0101</span>
-                <span id="preview-biz-email">✉️ info@desmondengineering.com</span>
-                <span id="preview-biz-address">📍 Dallas / Garland, TX</span>
-                <span id="preview-biz-website">🌐 <a href="#" target="_blank" style="color:var(--green); text-decoration:underline;">Visit Official Website ↗</a></span>
+                <span id="preview-biz-phone">📞 Phone</span>
+                <span id="preview-biz-email">✉️ Email</span>
+                <span id="preview-biz-address">📍 Location</span>
+                <span id="preview-biz-website" style="display:none;">🌐 <a href="#" target="_blank" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>
               </div>
-            </div>
-
-            <div style="background:#eaf4ee; border-radius:10px; border:1px solid #c2e2cc; padding:16px; margin-top:20px; font-size:13px; color:#1b5e20;">
-              <strong>✨ Club Patronage Pledge:</strong> When you list your business, fellow club members in Texas and throughout the US are encouraged to patronize and refer clients to you first.
             </div>
           </div>
         </div>
@@ -287,9 +376,9 @@
       <!-- TAB 3: Dues & Levies Payment Center -->
       <div id="tab-dues" class="portal-tab-content">
         <div style="display:grid; grid-template-columns: 2fr 1fr; gap:26px;">
-          <!-- Dues Schedule & History Table -->
+          <!-- Dues Schedule & History Table (Default Pending/Due until member pays) -->
           <div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 14px;">Club Dues &amp; Levies Schedule (2026/2027)</h3>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 14px;">Club Dues &amp; Levies Schedule</h3>
             <div class="dues-table-wrap">
               <table class="dues-table">
                 <thead>
@@ -309,9 +398,9 @@
                     </td>
                     <td>Annual 2026</td>
                     <td><strong>$200.00</strong></td>
-                    <td><span id="due-status-annual" class="dues-status-paid">Paid</span></td>
+                    <td><span id="status-annual" class="dues-status-due">Due</span></td>
                     <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Annual Club Dues', 200.00)">Pay / Receipt</button>
+                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Annual Club Dues', 200.00, 'status-annual')">Pay / Receipt</button>
                     </td>
                   </tr>
                   <tr>
@@ -321,9 +410,9 @@
                     </td>
                     <td>Monthly ($20/mo)</td>
                     <td><strong>$240.00 / yr</strong></td>
-                    <td><span class="dues-status-paid">Paid</span></td>
+                    <td><span id="status-welfare" class="dues-status-due">Due</span></td>
                     <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Welfare & Benevolence Levy', 240.00)">Pay / Receipt</button>
+                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Welfare & Benevolence Levy', 240.00, 'status-welfare')">Pay / Receipt</button>
                     </td>
                   </tr>
                   <tr>
@@ -333,9 +422,9 @@
                     </td>
                     <td>One-Time 2026</td>
                     <td><strong>$150.00</strong></td>
-                    <td><span class="dues-status-paid">Paid</span></td>
+                    <td><span id="status-gala" class="dues-status-due">Due</span></td>
                     <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Induction Gala Levy', 150.00)">Pay / Receipt</button>
+                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Induction Gala Levy', 150.00, 'status-gala')">Pay / Receipt</button>
                     </td>
                   </tr>
                   <tr>
@@ -345,9 +434,9 @@
                     </td>
                     <td>Special Levy</td>
                     <td><strong>$100.00</strong></td>
-                    <td><span class="dues-status-paid">Paid</span></td>
+                    <td><span id="status-charity" class="dues-status-due">Due</span></td>
                     <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Charity Wall Reconstruction Fund', 100.00)">Pay / Receipt</button>
+                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Charity Wall Reconstruction Fund', 100.00, 'status-charity')">Pay / Receipt</button>
                     </td>
                   </tr>
                 </tbody>
@@ -375,7 +464,7 @@
             </div>
           </div>
 
-          <!-- Official Payment Channels & Card Simulator -->
+          <!-- Official Payment Channels -->
           <div>
             <div style="background:#ffffff; border-radius:12px; border:1px solid rgba(7,46,30,0.1); padding:20px; margin-bottom:20px;">
               <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Treasury Channels</div>
@@ -411,31 +500,27 @@
         </div>
       </div>
 
-      <!-- TAB 4: 100 Members Directory -->
+      <!-- TAB 4: Registered Member Directory & Business Network -->
       <div id="tab-directory" class="portal-tab-content">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px;">
           <div>
             <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">Club Member Directory &amp; Business Network</h3>
-            <p style="font-size:13.5px; color:#556c60; margin:4px 0 0;">Browse our 100 distinguished members, their offices, LGAs, and patronize member businesses.</p>
+            <p style="font-size:13.5px; color:#556c60; margin:4px 0 0;">Browse registered members and patronize member-owned enterprises.</p>
           </div>
           <div>
             <input type="text" id="directory-search" oninput="filterDirectory()" placeholder="🔍 Search name, LGA, business..." style="padding:10px 16px; border-radius:20px; border:1px solid #ccc; font-size:14px; min-width:260px;"/>
           </div>
         </div>
 
-        <!-- Filter category tags -->
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;">
-          <button type="button" class="shop-filter-btn active" onclick="filterDirectoryCategory('all', this)">All 100 Members</button>
-          <button type="button" class="shop-filter-btn" onclick="filterDirectoryCategory('executive', this)">Executive &amp; Trustees</button>
-          <button type="button" class="shop-filter-btn" onclick="filterDirectoryCategory('business', this)">💼 Has Business Listing</button>
-          <button type="button" class="shop-filter-btn" onclick="filterDirectoryCategory('owerri', this)">Owerri Zone</button>
-          <button type="button" class="shop-filter-btn" onclick="filterDirectoryCategory('orlu', this)">Orlu Zone</button>
-          <button type="button" class="shop-filter-btn" onclick="filterDirectoryCategory('okigwe', this)">Okigwe Zone</button>
+        <!-- Filter category tags (matching Gallery filterbar) -->
+        <div class="filterbar" style="margin-bottom:20px;">
+          <button type="button" class="filter active" onclick="filterDirectoryCategory('all', this)">All Registered Members (<span id="btn-count-all">0</span>)</button>
+          <button type="button" class="filter" onclick="filterDirectoryCategory('business', this)">💼 Has Business Listing (<span id="btn-count-biz">0</span>)</button>
         </div>
 
-        <!-- Members Grid -->
+        <!-- Dynamic Members Grid -->
         <div class="directory-grid" id="directory-container">
-          <!-- Populated by JS -->
+          <!-- Populated dynamically when members register -->
         </div>
       </div>
     </div>
@@ -454,11 +539,11 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
-        <span>Receipt No: <strong id="receipt-no" style="color:var(--green);">IMO-REC-2026-0042</strong></span>
+        <span>Receipt No: <strong id="receipt-no" style="color:var(--green);">IMO-REC-2026-0001</strong></span>
         <span>Date: <strong id="receipt-date">Nov 14, 2026</strong></span>
       </div>
 
-      <div style="font-size:13px; margin-bottom:6px;">Received From: <strong id="receipt-member">Hon. Engineer Dike Desmond</strong></div>
+      <div style="font-size:13px; margin-bottom:6px;">Received From: <strong id="receipt-member">Member Name</strong></div>
       <div style="font-size:13px; margin-bottom:6px;">Member ID: <strong id="receipt-member-id">IMO-001</strong></div>
       <div style="font-size:13px; margin-bottom:12px;">Purpose / Levy: <strong id="receipt-purpose">2026 Annual Club Dues</strong></div>
 
@@ -489,76 +574,260 @@
 </div>
 
 <script>
-// Embedded 100 Members Dataset
-const ALL_MEMBERS = [{"id":"IMO-001","name":"Hon. Engineer Dike Desmond","role":"President & Founder","title":"Founder, Current President • Executive Committee","email":"president@imolites.org","phone":"+1 (214) 555-0101","lga":"Owerri Municipal","chapter":"Texas Chapter","photo":"assets/executives/exec_dike_desmond.jpg","business":{"name":"Desmond Global Engineering & Logistics","category":"Engineering & Construction","desc":"Civil engineering, commercial construction, structural design, and project management services.","phone":"+1 (214) 555-0101","email":"info@desmondengineering.com","address":"Dallas / Garland, TX","website":"https://desmondengineering.com"},"dues_status":"Paid"},{"id":"IMO-002","name":"Elder Ok Okoroafor","role":"Vice President","title":"Office of the Vice President • Executive Committee","email":"vp@imolites.org","phone":"+1 (214) 555-0102","lga":"Mbaitoli","chapter":"Texas Chapter","photo":"assets/executives/exec_ok_okoroafor.jpg","business":{"name":"Crown Heritage Healthcare Services","category":"Healthcare","desc":"Comprehensive home healthcare, rehabilitation nursing, and senior care assistance across DFW.","phone":"+1 (214) 555-0102","email":"admin@crownheritagehealth.com","address":"Richardson, TX","website":"https://crownheritagehealth.com"},"dues_status":"Paid"},{"id":"IMO-003","name":"Thank God Nwachukwu","role":"General Secretary","title":"Office of the General Secretary • Executive Committee","email":"secretary@imolites.org","phone":"+1 (469) 555-0103","lga":"Ngor Okpala","chapter":"Texas Chapter","photo":"assets/executives/exec_thankgod_nwachukwu.jpg","business":{"name":"Nwachukwu & Associates Tax Advisory","category":"Financial Services","desc":"Corporate accounting, IRS tax representation, payroll processing, and diaspora wealth planning.","phone":"+1 (469) 555-0103","email":"tax@nwachukwuassociates.com","address":"Plano, TX","website":"https://nwachukwutax.com"},"dues_status":"Paid"},{"id":"IMO-004","name":"Comrade Aloysius Uzodimma","role":"Financial Secretary","title":"Office of the Financial Secretary • Executive Committee","email":"finance@imolites.org","phone":"+1 (972) 555-0104","lga":"Oru East","chapter":"Texas Chapter","photo":"assets/executives/exec_aloysius_uzodimma.jpg","business":{"name":"Uzodimma Commercial Real Estate Group","category":"Real Estate","desc":"Commercial leasing, residential property acquisition, investment syndication, and land sales in Texas & Nigeria.","phone":"+1 (972) 555-0104","email":"properties@uzodimmagroup.com","address":"Garland, TX","website":"https://uzodimmagroup.com"},"dues_status":"Paid"},{"id":"IMO-005","name":"Chinwendu Okoko","role":"Treasurer","title":"Office of the Treasurer • Executive Committee","email":"treasurer@imolites.org","phone":"+1 (214) 555-0105","lga":"Ikeduru","chapter":"Texas Chapter","photo":"assets/executives/exec_chinwendu_okoko.jpg","business":{"name":"Prestige Prime Logistics & Shipping","category":"Logistics & Shipping","desc":"Air cargo and container ocean shipping services between Dallas/Fort Worth, Lagos, and Imo State.","phone":"+1 (214) 555-0105","email":"ship@prestigelogistics.com","address":"Irving, TX","website":"https://prestigelogistics.com"},"dues_status":"Paid"},{"id":"IMO-006","name":"Prince Chidi Amadi","role":"Public Relations Officer","title":"Odumigwe 1 of Texas • Office of Public Relations","email":"pro@imolites.org","phone":"+1 (469) 555-0106","lga":"Owerri West","chapter":"Texas Chapter","photo":"assets/executives/exec_chidi_amadi.jpg","business":{"name":"Digimadi Media & Brand Communications","category":"IT & Media","desc":"Full-service digital marketing, software development, video production, and corporate branding agency.","phone":"+1 (469) 555-0106","email":"connect@digimadimedia.com","address":"Dallas, TX","website":"https://digimadimedia.com"},"dues_status":"Paid"},{"id":"IMO-007","name":"Obinna Iwuala","role":"Provost","title":"AKA Obi na Dallas • Office of the Provost","email":"provost@imolites.org","phone":"+1 (972) 555-0107","lga":"Ehime Mbano","chapter":"Texas Chapter","photo":"assets/executives/exec_obinna_iwuala.jpg","business":{"name":"Dallas Supreme Auto Sales & Collision","category":"Automotive","desc":"Certified pre-owned luxury imports, state inspections, comprehensive collision repairs, and custom body work.","phone":"+1 (972) 555-0107","email":"sales@dallassupremeauto.com","address":"Dallas, TX","website":"https://dallassupremeauto.com"},"dues_status":"Paid"},{"id":"IMO-008","name":"Hon. Darlington U. Ezeh","role":"BOT Chairman","title":"Chairman, Board of Trustees","email":"bot.chair@imolites.org","phone":"+1 (214) 555-0108","lga":"Orlu","chapter":"Texas Chapter","photo":"assets/trustees/trustees_darlington_ezeh.jpg","business":{"name":"Ezeh & Partners Legal Consultants","category":"Legal & Immigration","desc":"Immigration law, green card petitions, business visas, contract law, and cross-border commercial transactions.","phone":"+1 (214) 555-0108","email":"info@ezehlawtexas.com","address":"Dallas, TX","website":"https://ezehlawtexas.com"},"dues_status":"Paid"},{"id":"IMO-009","name":"Dr. Oliver Ike","role":"BOT 1st Vice President","title":"1st Vice President, Board of Trustees","email":"bot.vp@imolites.org","phone":"+1 (469) 555-0109","lga":"Aboh Mbaise","chapter":"Texas Chapter","photo":"assets/trustees/trustees_oliver_ike.jpg","business":{"name":"St. Luke Comprehensive Family Clinic","category":"Healthcare","desc":"Primary care, internal medicine, pediatric wellness, chronic illness management, and telemedicine.","phone":"+1 (469) 555-0109","email":"appointments@stlukefamilycare.org","address":"Garland, TX","website":"https://stlukefamilycare.org"},"dues_status":"Paid"},{"id":"IMO-010","name":"Engr. Humphrey U. Amaechi","role":"BOT Secretary","title":"Secretary, Board of Trustees","email":"bot.sec@imolites.org","phone":"+1 (214) 555-0110","lga":"Ideato North","chapter":"Texas Chapter","photo":"assets/trustees/trustees_humphrey_amaechi.jpg","business":{"name":"Apex Infrastructure Solutions LLC","category":"Engineering & Construction","desc":"Industrial electrical engineering, solar power installations, smart home infrastructure, and backup power.","phone":"+1 (214) 555-0110","email":"projects@apexinfra-tx.com","address":"Arlington, TX","website":"https://apexinfra-tx.com"},"dues_status":"Paid"},{"id":"IMO-011","name":"Stella Ekwueme","role":"Full Member","title":"Active Member • New York / Tri-State","email":"stella.ekwueme@imolites.org","phone":"+1 (211) 555-1011","lga":"Oru East","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Ekwueme & Sons Legal Defense","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (211) 555-1011","email":"contact@ekwuemelegalimmigration.com","address":"New, USA","website":"https://ekwuemelegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-012","name":"Kennedy Ezeji","role":"Full Member","title":"Active Member • Maryland / DMV","email":"kennedy.ezeji@imolites.org","phone":"+1 (212) 555-1012","lga":"Oru West","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Ezeji & Sons Builders LLC","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (212) 555-1012","email":"contact@ezejiengineeringconstruction.com","address":"Maryland, USA","website":"https://ezejiengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-013","name":"Bartholomew Ibeabuchi","role":"Full Member","title":"Active Member • Illinois Chapter","email":"bartholomew.ibeabuchi@imolites.org","phone":"+1 (213) 555-1013","lga":"Ideato North","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Ibeabuchi & Sons Software Labs","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (213) 555-1013","email":"contact@ibeabuchiitsoftware.com","address":"Illinois, USA","website":"https://ibeabuchiitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-014","name":"Felix Onyeagoro","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"felix.onyeagoro@imolites.org","phone":"+1 (214) 555-1014","lga":"Ideato South","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Onyeagoro & Sons Direct Logistics","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (214) 555-1014","email":"contact@onyeagorologisticsshipping.com","address":"Dallas / Fort Worth, TX","website":"https://onyeagorologisticsshipping.com"},"dues_status":"Pending"},{"id":"IMO-015","name":"Innocent Anyanwu","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"innocent.anyanwu@imolites.org","phone":"+1 (215) 555-1015","lga":"Nkwerre","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Anyanwu & Sons Gourmet Kitchen","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (215) 555-1015","email":"contact@anyanwueventplanningcatering.com","address":"Dallas / Fort Worth, TX","website":"https://anyanwueventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-016","name":"Maurice Ibe","role":"Full Member","title":"Active Member • California Chapter","email":"maurice.ibe@imolites.org","phone":"+1 (216) 555-1016","lga":"Nwangele","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Ibe & Sons Accounting Group","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (216) 555-1016","email":"contact@ibefinancialservices.com","address":"California, USA","website":"https://ibefinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-017","name":"Pascal Nzeribe","role":"Full Member","title":"Active Member • Georgia Chapter","email":"pascal.nzeribe@imolites.org","phone":"+1 (217) 555-1017","lga":"Isu","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Nzeribe & Sons Premier Fleet","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (217) 555-1017","email":"contact@nzeribeautomotive.com","address":"Georgia, USA","website":"https://nzeribeautomotive.com"},"dues_status":"Paid"},{"id":"IMO-018","name":"Theodore Mbagwu","role":"Full Member","title":"Active Member • New York / Tri-State","email":"theodore.mbagwu@imolites.org","phone":"+1 (218) 555-1018","lga":"Njaba","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Mbagwu & Sons Rehab Center","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (218) 555-1018","email":"contact@mbagwuhealthcare.com","address":"New, USA","website":"https://mbagwuhealthcare.com"},"dues_status":"Paid"},{"id":"IMO-019","name":"Wilfred Anokwuru","role":"Full Member","title":"Active Member • Maryland / DMV","email":"wilfred.anokwuru@imolites.org","phone":"+1 (219) 555-1019","lga":"Okigwe","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Anokwuru & Sons Title Services","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (219) 555-1019","email":"contact@anokwururealestate.com","address":"Maryland, USA","website":"https://anokwururealestate.com"},"dues_status":"Paid"},{"id":"IMO-020","name":"Fidelis Chigbu","role":"Full Member","title":"Active Member • Illinois Chapter","email":"fidelis.chigbu@imolites.org","phone":"+1 (220) 555-1020","lga":"Onuimo","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Chigbu & Sons Law Firm","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (220) 555-1020","email":"contact@chigbulegalimmigration.com","address":"Illinois, USA","website":"https://chigbulegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-021","name":"Barnabas Alaribe","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"barnabas.alaribe@imolites.org","phone":"+1 (221) 555-1021","lga":"Ihitte/Uboma","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Alaribe & Sons Structural Engineering","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (221) 555-1021","email":"contact@alaribeengineeringconstruction.com","address":"Dallas / Fort Worth, TX","website":"https://alaribeengineeringconstruction.com"},"dues_status":"Pending"},{"id":"IMO-022","name":"Aloysius Nnadi","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"aloysius.nnadi@imolites.org","phone":"+1 (222) 555-1022","lga":"Ehime Mbano","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Nnadi & Sons Digital Consulting","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (222) 555-1022","email":"contact@nnadiitsoftware.com","address":"Dallas / Fort Worth, TX","website":"https://nnadiitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-023","name":"Dominic Uba","role":"Full Member","title":"Active Member • California Chapter","email":"dominic.uba@imolites.org","phone":"+1 (223) 555-1023","lga":"Isiala Mbano","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Uba & Sons Container Services","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (223) 555-1023","email":"contact@ubalogisticsshipping.com","address":"California, USA","website":"https://ubalogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-024","name":"Geoffrey Iwu","role":"Full Member","title":"Active Member • Georgia Chapter","email":"geoffrey.iwu@imolites.org","phone":"+1 (224) 555-1024","lga":"Obowo","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Iwu & Sons Celebration Services","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (224) 555-1024","email":"contact@iwueventplanningcatering.com","address":"Georgia, USA","website":"https://iwueventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-025","name":"Johnbosco Akujobi","role":"Full Member","title":"Active Member • New York / Tri-State","email":"johnbosco.akujobi@imolites.org","phone":"+1 (225) 555-1025","lga":"Owerri Municipal","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Akujobi & Sons Wealth Partners","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (225) 555-1025","email":"contact@akujobifinancialservices.com","address":"New, USA","website":"https://akujobifinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-026","name":"Michael Uche","role":"Full Member","title":"Active Member • Maryland / DMV","email":"michael.uche@imolites.org","phone":"+1 (226) 555-1026","lga":"Owerri North","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Uche & Sons Auto Collision","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (226) 555-1026","email":"contact@ucheautomotive.com","address":"Maryland, USA","website":"https://ucheautomotive.com"},"dues_status":"Paid"},{"id":"IMO-027","name":"Philip Ukachukwu","role":"Full Member","title":"Active Member • Illinois Chapter","email":"philip.ukachukwu@imolites.org","phone":"+1 (227) 555-1027","lga":"Owerri West","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Ukachukwu & Sons Wellness Clinic","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (227) 555-1027","email":"contact@ukachukwuhealthcare.com","address":"Illinois, USA","website":"https://ukachukwuhealthcare.com"},"dues_status":"Paid"},{"id":"IMO-028","name":"Timothy Ejiogu","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"timothy.ejiogu@imolites.org","phone":"+1 (228) 555-1028","lga":"Mbaitoli","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Ejiogu & Sons Housing Partners","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (228) 555-1028","email":"contact@ejiogurealestate.com","address":"Dallas / Fort Worth, TX","website":"https://ejiogurealestate.com"},"dues_status":"Pending"},{"id":"IMO-029","name":"Bede Okeke","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"bede.okeke@imolites.org","phone":"+1 (229) 555-1029","lga":"Ikeduru","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Okeke & Sons Attorneys LLC","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (229) 555-1029","email":"contact@okekelegalimmigration.com","address":"Dallas / Fort Worth, TX","website":"https://okekelegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-030","name":"Emeka Njoku","role":"Full Member","title":"Active Member • California Chapter","email":"emeka.njoku@imolites.org","phone":"+1 (230) 555-1030","lga":"Ngor Okpala","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Njoku & Sons Design & Build","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (230) 555-1030","email":"contact@njokuengineeringconstruction.com","address":"California, USA","website":"https://njokuengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-031","name":"Kelechi Nwankwo","role":"Full Member","title":"Active Member • Georgia Chapter","email":"kelechi.nwankwo@imolites.org","phone":"+1 (231) 555-1031","lga":"Aboh Mbaise","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Nwankwo & Sons Cyber Solutions","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (231) 555-1031","email":"contact@nwankwoitsoftware.com","address":"Georgia, USA","website":"https://nwankwoitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-032","name":"Chibuike Emenike","role":"Full Member","title":"Active Member • New York / Tri-State","email":"chibuike.emenike@imolites.org","phone":"+1 (232) 555-1032","lga":"Ezinihitte Mbaise","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Emenike & Sons Transit & Freight","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (232) 555-1032","email":"contact@emenikelogisticsshipping.com","address":"New, USA","website":"https://emenikelogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-033","name":"Amaka Osuji","role":"Full Member","title":"Active Member • Maryland / DMV","email":"amaka.osuji@imolites.org","phone":"+1 (233) 555-1033","lga":"Ahiazu Mbaise","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Osuji & Sons Royal Banquets","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (233) 555-1033","email":"contact@osujieventplanningcatering.com","address":"Maryland, USA","website":"https://osujieventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-034","name":"Blessing Onyeka","role":"Full Member","title":"Active Member • Illinois Chapter","email":"blessing.onyeka@imolites.org","phone":"+1 (234) 555-1034","lga":"Orlu","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Onyeka & Sons Mortgage Solutions","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (234) 555-1034","email":"contact@onyekafinancialservices.com","address":"Illinois, USA","website":"https://onyekafinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-035","name":"Enyinnaya Ohanyere","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"enyinnaya.ohanyere@imolites.org","phone":"+1 (235) 555-1035","lga":"Orsu","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Ohanyere & Sons Motors & Sales","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (235) 555-1035","email":"contact@ohanyereautomotive.com","address":"Dallas / Fort Worth, TX","website":"https://ohanyereautomotive.com"},"dues_status":"Pending"},{"id":"IMO-036","name":"Somto Eze","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"somto.eze@imolites.org","phone":"+1 (236) 555-1036","lga":"Oru East","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Eze & Sons Premier Home Health","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (236) 555-1036","email":"contact@ezehealthcare.com","address":"Dallas / Fort Worth, TX","website":"https://ezehealthcare.com"},"dues_status":"Paid"},{"id":"IMO-037","name":"Chigozie Eke","role":"Full Member","title":"Active Member • California Chapter","email":"chigozie.eke@imolites.org","phone":"+1 (237) 555-1037","lga":"Oru West","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Eke & Sons Estates LLC","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (237) 555-1037","email":"contact@ekerealestate.com","address":"California, USA","website":"https://ekerealestate.com"},"dues_status":"Paid"},{"id":"IMO-038","name":"Stanley Amadi","role":"Full Member","title":"Active Member • Georgia Chapter","email":"stanley.amadi@imolites.org","phone":"+1 (238) 555-1038","lga":"Ideato North","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Amadi & Sons Counselors at Law","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (238) 555-1038","email":"contact@amadilegalimmigration.com","address":"Georgia, USA","website":"https://amadilegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-039","name":"Patrick Ndukwe","role":"Full Member","title":"Active Member • New York / Tri-State","email":"patrick.ndukwe@imolites.org","phone":"+1 (239) 555-1039","lga":"Ideato South","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Ndukwe & Sons Civil Works","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (239) 555-1039","email":"contact@ndukweengineeringconstruction.com","address":"New, USA","website":"https://ndukweengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-040","name":"Emmanuel Okpara","role":"Full Member","title":"Active Member • Maryland / DMV","email":"emmanuel.okpara@imolites.org","phone":"+1 (240) 555-1040","lga":"Nkwerre","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Okpara & Sons Cloud Innovations","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (240) 555-1040","email":"contact@okparaitsoftware.com","address":"Maryland, USA","website":"https://okparaitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-041","name":"Stella Nwafor","role":"Full Member","title":"Active Member • Illinois Chapter","email":"stella.nwafor@imolites.org","phone":"+1 (241) 555-1041","lga":"Nwangele","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Nwafor & Sons Diaspora Express","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (241) 555-1041","email":"contact@nwaforlogisticsshipping.com","address":"Illinois, USA","website":"https://nwaforlogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-042","name":"Kennedy Iwunze","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"kennedy.iwunze@imolites.org","phone":"+1 (242) 555-1042","lga":"Isu","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Iwunze & Sons African Culinary","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (242) 555-1042","email":"contact@iwunzeeventplanningcatering.com","address":"Dallas / Fort Worth, TX","website":"https://iwunzeeventplanningcatering.com"},"dues_status":"Pending"},{"id":"IMO-043","name":"Bartholomew Nwosu","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"bartholomew.nwosu@imolites.org","phone":"+1 (243) 555-1043","lga":"Njaba","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Nwosu & Sons Tax Associates","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (243) 555-1043","email":"contact@nwosufinancialservices.com","address":"Dallas / Fort Worth, TX","website":"https://nwosufinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-044","name":"Felix Ogu","role":"Full Member","title":"Active Member • California Chapter","email":"felix.ogu@imolites.org","phone":"+1 (244) 555-1044","lga":"Okigwe","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Ogu & Sons Luxury Auto Group","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (244) 555-1044","email":"contact@oguautomotive.com","address":"California, USA","website":"https://oguautomotive.com"},"dues_status":"Paid"},{"id":"IMO-045","name":"Innocent Chukwu","role":"Full Member","title":"Active Member • Georgia Chapter","email":"innocent.chukwu@imolites.org","phone":"+1 (245) 555-1045","lga":"Onuimo","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Chukwu & Sons Care Solutions","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (245) 555-1045","email":"contact@chukwuhealthcare.com","address":"Georgia, USA","website":"https://chukwuhealthcare.com"},"dues_status":"Paid"},{"id":"IMO-046","name":"Maurice Onuoha","role":"Full Member","title":"Active Member • New York / Tri-State","email":"maurice.onuoha@imolites.org","phone":"+1 (246) 555-1046","lga":"Ihitte/Uboma","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Onuoha & Sons Property Investments","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (246) 555-1046","email":"contact@onuoharealestate.com","address":"New, USA","website":"https://onuoharealestate.com"},"dues_status":"Paid"},{"id":"IMO-047","name":"Pascal Mbachu","role":"Full Member","title":"Active Member • Maryland / DMV","email":"pascal.mbachu@imolites.org","phone":"+1 (247) 555-1047","lga":"Ehime Mbano","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Mbachu & Sons Immigration Services","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (247) 555-1047","email":"contact@mbachulegalimmigration.com","address":"Maryland, USA","website":"https://mbachulegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-048","name":"Theodore Madueke","role":"Full Member","title":"Active Member • Illinois Chapter","email":"theodore.madueke@imolites.org","phone":"+1 (248) 555-1048","lga":"Isiala Mbano","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Madueke & Sons Commercial Contracting","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (248) 555-1048","email":"contact@maduekeengineeringconstruction.com","address":"Illinois, USA","website":"https://maduekeengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-049","name":"Wilfred Nze","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"wilfred.nze@imolites.org","phone":"+1 (249) 555-1049","lga":"Obowo","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Nze & Sons Tech Advisory","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (249) 555-1049","email":"contact@nzeitsoftware.com","address":"Dallas / Fort Worth, TX","website":"https://nzeitsoftware.com"},"dues_status":"Pending"},{"id":"IMO-050","name":"Fidelis Okafor","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"fidelis.okafor@imolites.org","phone":"+1 (250) 555-1050","lga":"Owerri Municipal","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Okafor & Sons Global Cargo","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (250) 555-1050","email":"contact@okaforlogisticsshipping.com","address":"Dallas / Fort Worth, TX","website":"https://okaforlogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-051","name":"Barnabas Ohakim","role":"Full Member","title":"Active Member • California Chapter","email":"barnabas.ohakim@imolites.org","phone":"+1 (251) 555-1051","lga":"Owerri North","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Ohakim & Sons Event Decor & Rentals","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (251) 555-1051","email":"contact@ohakimeventplanningcatering.com","address":"California, USA","website":"https://ohakimeventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-052","name":"Aloysius Agu","role":"Full Member","title":"Active Member • Georgia Chapter","email":"aloysius.agu@imolites.org","phone":"+1 (252) 555-1052","lga":"Owerri West","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Agu & Sons Financial Advisors","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (252) 555-1052","email":"contact@agufinancialservices.com","address":"Georgia, USA","website":"https://agufinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-053","name":"Dominic Okoro","role":"Full Member","title":"Active Member • New York / Tri-State","email":"dominic.okoro@imolites.org","phone":"+1 (253) 555-1053","lga":"Mbaitoli","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Okoro & Sons Imports TX","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (253) 555-1053","email":"contact@okoroautomotive.com","address":"New, USA","website":"https://okoroautomotive.com"},"dues_status":"Paid"},{"id":"IMO-054","name":"Geoffrey Amaechi","role":"Full Member","title":"Active Member • Maryland / DMV","email":"geoffrey.amaechi@imolites.org","phone":"+1 (254) 555-1054","lga":"Ikeduru","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Amaechi & Sons Pharmacy Care","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (254) 555-1054","email":"contact@amaechihealthcare.com","address":"Maryland, USA","website":"https://amaechihealthcare.com"},"dues_status":"Paid"},{"id":"IMO-055","name":"Johnbosco Durueke","role":"Full Member","title":"Active Member • Illinois Chapter","email":"johnbosco.durueke@imolites.org","phone":"+1 (255) 555-1055","lga":"Ngor Okpala","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Durueke & Sons Realty Group","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (255) 555-1055","email":"contact@duruekerealestate.com","address":"Illinois, USA","website":"https://duruekerealestate.com"},"dues_status":"Paid"},{"id":"IMO-056","name":"Michael Ahamba","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"michael.ahamba@imolites.org","phone":"+1 (256) 555-1056","lga":"Aboh Mbaise","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Ahamba & Sons Legal Defense","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (256) 555-1056","email":"contact@ahambalegalimmigration.com","address":"Dallas / Fort Worth, TX","website":"https://ahambalegalimmigration.com"},"dues_status":"Pending"},{"id":"IMO-057","name":"Philip Nlemadim","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"philip.nlemadim@imolites.org","phone":"+1 (257) 555-1057","lga":"Ezinihitte Mbaise","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Nlemadim & Sons Builders LLC","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (257) 555-1057","email":"contact@nlemadimengineeringconstruction.com","address":"Dallas / Fort Worth, TX","website":"https://nlemadimengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-058","name":"Timothy Ihedioha","role":"Full Member","title":"Active Member • California Chapter","email":"timothy.ihedioha@imolites.org","phone":"+1 (258) 555-1058","lga":"Ahiazu Mbaise","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Ihedioha & Sons Software Labs","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (258) 555-1058","email":"contact@ihediohaitsoftware.com","address":"California, USA","website":"https://ihediohaitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-059","name":"Bede Opara","role":"Full Member","title":"Active Member • Georgia Chapter","email":"bede.opara@imolites.org","phone":"+1 (259) 555-1059","lga":"Orlu","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Opara & Sons Direct Logistics","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (259) 555-1059","email":"contact@oparalogisticsshipping.com","address":"Georgia, USA","website":"https://oparalogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-060","name":"Emeka Uzoma","role":"Full Member","title":"Active Member • New York / Tri-State","email":"emeka.uzoma@imolites.org","phone":"+1 (260) 555-1060","lga":"Orsu","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Uzoma & Sons Gourmet Kitchen","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (260) 555-1060","email":"contact@uzomaeventplanningcatering.com","address":"New, USA","website":"https://uzomaeventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-061","name":"Kelechi Ekwueme","role":"Full Member","title":"Active Member • Maryland / DMV","email":"kelechi.ekwueme@imolites.org","phone":"+1 (261) 555-1061","lga":"Oru East","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Ekwueme & Sons Accounting Group","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (261) 555-1061","email":"contact@ekwuemefinancialservices.com","address":"Maryland, USA","website":"https://ekwuemefinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-062","name":"Chibuike Ezeji","role":"Full Member","title":"Active Member • Illinois Chapter","email":"chibuike.ezeji@imolites.org","phone":"+1 (262) 555-1062","lga":"Oru West","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Ezeji & Sons Premier Fleet","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (262) 555-1062","email":"contact@ezejiautomotive.com","address":"Illinois, USA","website":"https://ezejiautomotive.com"},"dues_status":"Paid"},{"id":"IMO-063","name":"Amaka Ibeabuchi","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"amaka.ibeabuchi@imolites.org","phone":"+1 (263) 555-1063","lga":"Ideato North","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Ibeabuchi & Sons Rehab Center","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (263) 555-1063","email":"contact@ibeabuchihealthcare.com","address":"Dallas / Fort Worth, TX","website":"https://ibeabuchihealthcare.com"},"dues_status":"Pending"},{"id":"IMO-064","name":"Blessing Onyeagoro","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"blessing.onyeagoro@imolites.org","phone":"+1 (264) 555-1064","lga":"Ideato South","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Onyeagoro & Sons Title Services","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (264) 555-1064","email":"contact@onyeagororealestate.com","address":"Dallas / Fort Worth, TX","website":"https://onyeagororealestate.com"},"dues_status":"Paid"},{"id":"IMO-065","name":"Enyinnaya Anyanwu","role":"Full Member","title":"Active Member • California Chapter","email":"enyinnaya.anyanwu@imolites.org","phone":"+1 (265) 555-1065","lga":"Nkwerre","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Anyanwu & Sons Law Firm","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (265) 555-1065","email":"contact@anyanwulegalimmigration.com","address":"California, USA","website":"https://anyanwulegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-066","name":"Somto Ibe","role":"Full Member","title":"Active Member • Georgia Chapter","email":"somto.ibe@imolites.org","phone":"+1 (266) 555-1066","lga":"Nwangele","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Ibe & Sons Structural Engineering","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (266) 555-1066","email":"contact@ibeengineeringconstruction.com","address":"Georgia, USA","website":"https://ibeengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-067","name":"Chigozie Nzeribe","role":"Full Member","title":"Active Member • New York / Tri-State","email":"chigozie.nzeribe@imolites.org","phone":"+1 (267) 555-1067","lga":"Isu","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Nzeribe & Sons Digital Consulting","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (267) 555-1067","email":"contact@nzeribeitsoftware.com","address":"New, USA","website":"https://nzeribeitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-068","name":"Stanley Mbagwu","role":"Full Member","title":"Active Member • Maryland / DMV","email":"stanley.mbagwu@imolites.org","phone":"+1 (268) 555-1068","lga":"Njaba","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Mbagwu & Sons Container Services","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (268) 555-1068","email":"contact@mbagwulogisticsshipping.com","address":"Maryland, USA","website":"https://mbagwulogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-069","name":"Patrick Anokwuru","role":"Full Member","title":"Active Member • Illinois Chapter","email":"patrick.anokwuru@imolites.org","phone":"+1 (269) 555-1069","lga":"Okigwe","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Anokwuru & Sons Celebration Services","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (269) 555-1069","email":"contact@anokwurueventplanningcatering.com","address":"Illinois, USA","website":"https://anokwurueventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-070","name":"Emmanuel Chigbu","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"emmanuel.chigbu@imolites.org","phone":"+1 (270) 555-1070","lga":"Onuimo","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Chigbu & Sons Wealth Partners","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (270) 555-1070","email":"contact@chigbufinancialservices.com","address":"Dallas / Fort Worth, TX","website":"https://chigbufinancialservices.com"},"dues_status":"Pending"},{"id":"IMO-071","name":"Stella Alaribe","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"stella.alaribe@imolites.org","phone":"+1 (271) 555-1071","lga":"Ihitte/Uboma","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Alaribe & Sons Auto Collision","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (271) 555-1071","email":"contact@alaribeautomotive.com","address":"Dallas / Fort Worth, TX","website":"https://alaribeautomotive.com"},"dues_status":"Paid"},{"id":"IMO-072","name":"Kennedy Nnadi","role":"Full Member","title":"Active Member • California Chapter","email":"kennedy.nnadi@imolites.org","phone":"+1 (272) 555-1072","lga":"Ehime Mbano","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Nnadi & Sons Wellness Clinic","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (272) 555-1072","email":"contact@nnadihealthcare.com","address":"California, USA","website":"https://nnadihealthcare.com"},"dues_status":"Paid"},{"id":"IMO-073","name":"Bartholomew Uba","role":"Full Member","title":"Active Member • Georgia Chapter","email":"bartholomew.uba@imolites.org","phone":"+1 (273) 555-1073","lga":"Isiala Mbano","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Uba & Sons Housing Partners","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (273) 555-1073","email":"contact@ubarealestate.com","address":"Georgia, USA","website":"https://ubarealestate.com"},"dues_status":"Paid"},{"id":"IMO-074","name":"Felix Iwu","role":"Full Member","title":"Active Member • New York / Tri-State","email":"felix.iwu@imolites.org","phone":"+1 (274) 555-1074","lga":"Obowo","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Iwu & Sons Attorneys LLC","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (274) 555-1074","email":"contact@iwulegalimmigration.com","address":"New, USA","website":"https://iwulegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-075","name":"Innocent Akujobi","role":"Full Member","title":"Active Member • Maryland / DMV","email":"innocent.akujobi@imolites.org","phone":"+1 (275) 555-1075","lga":"Owerri Municipal","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Akujobi & Sons Design & Build","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (275) 555-1075","email":"contact@akujobiengineeringconstruction.com","address":"Maryland, USA","website":"https://akujobiengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-076","name":"Maurice Uche","role":"Full Member","title":"Active Member • Illinois Chapter","email":"maurice.uche@imolites.org","phone":"+1 (276) 555-1076","lga":"Owerri North","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Uche & Sons Cyber Solutions","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (276) 555-1076","email":"contact@ucheitsoftware.com","address":"Illinois, USA","website":"https://ucheitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-077","name":"Pascal Ukachukwu","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"pascal.ukachukwu@imolites.org","phone":"+1 (277) 555-1077","lga":"Owerri West","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Ukachukwu & Sons Transit & Freight","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (277) 555-1077","email":"contact@ukachukwulogisticsshipping.com","address":"Dallas / Fort Worth, TX","website":"https://ukachukwulogisticsshipping.com"},"dues_status":"Pending"},{"id":"IMO-078","name":"Theodore Ejiogu","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"theodore.ejiogu@imolites.org","phone":"+1 (278) 555-1078","lga":"Mbaitoli","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Ejiogu & Sons Royal Banquets","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (278) 555-1078","email":"contact@ejiogueventplanningcatering.com","address":"Dallas / Fort Worth, TX","website":"https://ejiogueventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-079","name":"Wilfred Okeke","role":"Full Member","title":"Active Member • California Chapter","email":"wilfred.okeke@imolites.org","phone":"+1 (279) 555-1079","lga":"Ikeduru","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Okeke & Sons Mortgage Solutions","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (279) 555-1079","email":"contact@okekefinancialservices.com","address":"California, USA","website":"https://okekefinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-080","name":"Fidelis Njoku","role":"Full Member","title":"Active Member • Georgia Chapter","email":"fidelis.njoku@imolites.org","phone":"+1 (280) 555-1080","lga":"Ngor Okpala","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Njoku & Sons Motors & Sales","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (280) 555-1080","email":"contact@njokuautomotive.com","address":"Georgia, USA","website":"https://njokuautomotive.com"},"dues_status":"Paid"},{"id":"IMO-081","name":"Barnabas Nwankwo","role":"Full Member","title":"Active Member • New York / Tri-State","email":"barnabas.nwankwo@imolites.org","phone":"+1 (281) 555-1081","lga":"Aboh Mbaise","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Nwankwo & Sons Premier Home Health","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (281) 555-1081","email":"contact@nwankwohealthcare.com","address":"New, USA","website":"https://nwankwohealthcare.com"},"dues_status":"Paid"},{"id":"IMO-082","name":"Aloysius Emenike","role":"Full Member","title":"Active Member • Maryland / DMV","email":"aloysius.emenike@imolites.org","phone":"+1 (282) 555-1082","lga":"Ezinihitte Mbaise","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Emenike & Sons Estates LLC","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (282) 555-1082","email":"contact@emenikerealestate.com","address":"Maryland, USA","website":"https://emenikerealestate.com"},"dues_status":"Paid"},{"id":"IMO-083","name":"Dominic Osuji","role":"Full Member","title":"Active Member • Illinois Chapter","email":"dominic.osuji@imolites.org","phone":"+1 (283) 555-1083","lga":"Ahiazu Mbaise","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Osuji & Sons Counselors at Law","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (283) 555-1083","email":"contact@osujilegalimmigration.com","address":"Illinois, USA","website":"https://osujilegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-084","name":"Geoffrey Onyeka","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"geoffrey.onyeka@imolites.org","phone":"+1 (284) 555-1084","lga":"Orlu","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Onyeka & Sons Civil Works","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (284) 555-1084","email":"contact@onyekaengineeringconstruction.com","address":"Dallas / Fort Worth, TX","website":"https://onyekaengineeringconstruction.com"},"dues_status":"Pending"},{"id":"IMO-085","name":"Johnbosco Ohanyere","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"johnbosco.ohanyere@imolites.org","phone":"+1 (285) 555-1085","lga":"Orsu","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Ohanyere & Sons Cloud Innovations","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (285) 555-1085","email":"contact@ohanyereitsoftware.com","address":"Dallas / Fort Worth, TX","website":"https://ohanyereitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-086","name":"Michael Eze","role":"Full Member","title":"Active Member • California Chapter","email":"michael.eze@imolites.org","phone":"+1 (286) 555-1086","lga":"Oru East","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Eze & Sons Diaspora Express","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (286) 555-1086","email":"contact@ezelogisticsshipping.com","address":"California, USA","website":"https://ezelogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-087","name":"Philip Eke","role":"Full Member","title":"Active Member • Georgia Chapter","email":"philip.eke@imolites.org","phone":"+1 (287) 555-1087","lga":"Oru West","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Eke & Sons African Culinary","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (287) 555-1087","email":"contact@ekeeventplanningcatering.com","address":"Georgia, USA","website":"https://ekeeventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-088","name":"Timothy Amadi","role":"Full Member","title":"Active Member • New York / Tri-State","email":"timothy.amadi@imolites.org","phone":"+1 (288) 555-1088","lga":"Ideato North","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Amadi & Sons Tax Associates","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (288) 555-1088","email":"contact@amadifinancialservices.com","address":"New, USA","website":"https://amadifinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-089","name":"Bede Ndukwe","role":"Full Member","title":"Active Member • Maryland / DMV","email":"bede.ndukwe@imolites.org","phone":"+1 (289) 555-1089","lga":"Ideato South","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Ndukwe & Sons Luxury Auto Group","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (289) 555-1089","email":"contact@ndukweautomotive.com","address":"Maryland, USA","website":"https://ndukweautomotive.com"},"dues_status":"Paid"},{"id":"IMO-090","name":"Emeka Okpara","role":"Full Member","title":"Active Member • Illinois Chapter","email":"emeka.okpara@imolites.org","phone":"+1 (290) 555-1090","lga":"Nkwerre","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Okpara & Sons Care Solutions","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (290) 555-1090","email":"contact@okparahealthcare.com","address":"Illinois, USA","website":"https://okparahealthcare.com"},"dues_status":"Paid"},{"id":"IMO-091","name":"Kelechi Nwafor","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"kelechi.nwafor@imolites.org","phone":"+1 (291) 555-1091","lga":"Nwangele","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Nwafor & Sons Property Investments","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (291) 555-1091","email":"contact@nwaforrealestate.com","address":"Dallas / Fort Worth, TX","website":"https://nwaforrealestate.com"},"dues_status":"Pending"},{"id":"IMO-092","name":"Chibuike Iwunze","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"chibuike.iwunze@imolites.org","phone":"+1 (292) 555-1092","lga":"Isu","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Iwunze & Sons Immigration Services","category":"Legal & Immigration","desc":"Specialized legal & immigration services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (292) 555-1092","email":"contact@iwunzelegalimmigration.com","address":"Dallas / Fort Worth, TX","website":"https://iwunzelegalimmigration.com"},"dues_status":"Paid"},{"id":"IMO-093","name":"Amaka Nwosu","role":"Full Member","title":"Active Member • California Chapter","email":"amaka.nwosu@imolites.org","phone":"+1 (293) 555-1093","lga":"Njaba","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Nwosu & Sons Commercial Contracting","category":"Engineering & Construction","desc":"Specialized engineering & construction services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (293) 555-1093","email":"contact@nwosuengineeringconstruction.com","address":"California, USA","website":"https://nwosuengineeringconstruction.com"},"dues_status":"Paid"},{"id":"IMO-094","name":"Blessing Ogu","role":"Full Member","title":"Active Member • Georgia Chapter","email":"blessing.ogu@imolites.org","phone":"+1 (294) 555-1094","lga":"Okigwe","chapter":"Georgia Chapter","photo":"assets/crest-logo.png","business":{"name":"Ogu & Sons Tech Advisory","category":"IT & Software","desc":"Specialized it & software services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (294) 555-1094","email":"contact@oguitsoftware.com","address":"Georgia, USA","website":"https://oguitsoftware.com"},"dues_status":"Paid"},{"id":"IMO-095","name":"Enyinnaya Chukwu","role":"Full Member","title":"Active Member • New York / Tri-State","email":"enyinnaya.chukwu@imolites.org","phone":"+1 (295) 555-1095","lga":"Onuimo","chapter":"New York / Tri-State","photo":"assets/crest-logo.png","business":{"name":"Chukwu & Sons Global Cargo","category":"Logistics & Shipping","desc":"Specialized logistics & shipping services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (295) 555-1095","email":"contact@chukwulogisticsshipping.com","address":"New, USA","website":"https://chukwulogisticsshipping.com"},"dues_status":"Paid"},{"id":"IMO-096","name":"Somto Onuoha","role":"Full Member","title":"Active Member • Maryland / DMV","email":"somto.onuoha@imolites.org","phone":"+1 (296) 555-1096","lga":"Ihitte/Uboma","chapter":"Maryland / DMV","photo":"assets/crest-logo.png","business":{"name":"Onuoha & Sons Event Decor & Rentals","category":"Event Planning & Catering","desc":"Specialized event planning & catering services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (296) 555-1096","email":"contact@onuohaeventplanningcatering.com","address":"Maryland, USA","website":"https://onuohaeventplanningcatering.com"},"dues_status":"Paid"},{"id":"IMO-097","name":"Chigozie Mbachu","role":"Full Member","title":"Active Member • Illinois Chapter","email":"chigozie.mbachu@imolites.org","phone":"+1 (297) 555-1097","lga":"Ehime Mbano","chapter":"Illinois Chapter","photo":"assets/crest-logo.png","business":{"name":"Mbachu & Sons Financial Advisors","category":"Financial Services","desc":"Specialized financial services services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (297) 555-1097","email":"contact@mbachufinancialservices.com","address":"Illinois, USA","website":"https://mbachufinancialservices.com"},"dues_status":"Paid"},{"id":"IMO-098","name":"Stanley Madueke","role":"Full Member","title":"Active Member • Texas Chapter (Dallas/Fort Worth)","email":"stanley.madueke@imolites.org","phone":"+1 (298) 555-1098","lga":"Isiala Mbano","chapter":"Texas Chapter (Dallas/Fort Worth)","photo":"assets/crest-logo.png","business":{"name":"Madueke & Sons Imports TX","category":"Automotive","desc":"Specialized automotive services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (298) 555-1098","email":"contact@maduekeautomotive.com","address":"Dallas / Fort Worth, TX","website":"https://maduekeautomotive.com"},"dues_status":"Pending"},{"id":"IMO-099","name":"Patrick Nze","role":"Full Member","title":"Active Member • Texas Chapter (Houston)","email":"patrick.nze@imolites.org","phone":"+1 (299) 555-1099","lga":"Obowo","chapter":"Texas Chapter (Houston)","photo":"assets/crest-logo.png","business":{"name":"Nze & Sons Pharmacy Care","category":"Healthcare","desc":"Specialized healthcare services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (299) 555-1099","email":"contact@nzehealthcare.com","address":"Dallas / Fort Worth, TX","website":"https://nzehealthcare.com"},"dues_status":"Paid"},{"id":"IMO-100","name":"Emmanuel Okafor","role":"Full Member","title":"Active Member • California Chapter","email":"emmanuel.okafor@imolites.org","phone":"+1 (300) 555-1100","lga":"Owerri Municipal","chapter":"California Chapter","photo":"assets/crest-logo.png","business":{"name":"Okafor & Sons Realty Group","category":"Real Estate","desc":"Specialized real estate services serving the Imo diaspora community with integrity and excellence.","phone":"+1 (300) 555-1100","email":"contact@okaforrealestate.com","address":"California, USA","website":"https://okaforrealestate.com"},"dues_status":"Paid"}];
+// Registered members loaded from server / local storage
+let ALL_MEMBERS = [];
+if (!Array.isArray(ALL_MEMBERS)) ALL_MEMBERS = [];
 
-let currentMember = ALL_MEMBERS[0] || null;
-
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', () => {
-  const savedId = sessionStorage.getItem('imolites_logged_in_id');
-  if (savedId) {
-    const found = ALL_MEMBERS.find(m => m.id === savedId);
-    if (found) {
-      currentMember = found;
-      showDashboard();
-      return;
+// Sync with client-side localStorage
+try {
+  const localMem = localStorage.getItem('imolites_registered_members');
+  if (localMem) {
+    const parsed = JSON.parse(localMem);
+    if (Array.isArray(parsed) && parsed.length > ALL_MEMBERS.length) {
+      ALL_MEMBERS = parsed;
     }
   }
-  // Default show login
-  document.getElementById('login-section').style.display = 'block';
-  document.getElementById('portal-dashboard').style.display = 'none';
+} catch(e) {}
+
+let currentMember = null;
+let currentTargetStatusId = null;
+
+// On Page Load
+document.addEventListener('DOMContentLoaded', () => {
+  const savedMember = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
+  if (savedMember) {
+    try {
+      currentMember = JSON.parse(savedMember);
+      showDashboard();
+      return;
+    } catch(e) {}
+  }
+  showAuthView('login');
 });
 
-function quickLogin(memberId) {
-  const member = ALL_MEMBERS.find(m => m.id === memberId);
-  if (member) {
-    currentMember = member;
-    sessionStorage.setItem('imolites_logged_in_id', memberId);
-    showDashboard();
-  }
-}
+// Toggle Auth Views (Login / Signup / Forgot)
+function showAuthView(view) {
+  document.getElementById('view-login').style.display = (view === 'login') ? 'block' : 'none';
+  document.getElementById('view-signup').style.display = (view === 'signup') ? 'block' : 'none';
+  document.getElementById('view-forgot').style.display = (view === 'forgot') ? 'block' : 'none';
 
-function handleManualLogin(e) {
-  e.preventDefault();
-  const ident = document.getElementById('login-identifier').value.trim().toLowerCase();
-  const found = ALL_MEMBERS.find(m => 
-    m.id.toLowerCase() === ident || 
-    m.email.toLowerCase() === ident ||
-    m.name.toLowerCase().includes(ident)
-  );
+  const btnLogin = document.getElementById('tab-btn-login');
+  const btnSignup = document.getElementById('tab-btn-signup');
 
-  if (found) {
-    currentMember = found;
-    sessionStorage.setItem('imolites_logged_in_id', found.id);
-    showDashboard();
+  if (view === 'login') {
+    btnLogin.style.background = 'var(--green)';
+    btnLogin.style.color = '#ffffff';
+    btnSignup.style.background = 'transparent';
+    btnSignup.style.color = '#556c60';
+  } else if (view === 'signup') {
+    btnSignup.style.background = 'var(--green)';
+    btnSignup.style.color = '#ffffff';
+    btnLogin.style.background = 'transparent';
+    btnLogin.style.color = '#556c60';
   } else {
-    // If not found in seed, create simulated session for entered user
-    currentMember = {
-      id: "IMO-" + Math.floor(100 + Math.random() * 900),
-      name: ident.includes('@') ? ident.split('@')[0] : ident,
-      role: "Member",
-      title: "Member • Imolites in Diaspora Social Club USA",
-      email: ident.includes('@') ? ident : ident + "@imolites.org",
-      phone: "+1 (214) 555-0199",
-      lga: "Owerri Municipal",
-      chapter: "Texas Chapter",
-      photo: "assets/crest-logo.png",
-      business: null,
-      dues_status: "Paid"
-    };
-    showDashboard();
+    btnLogin.style.background = 'transparent';
+    btnLogin.style.color = '#556c60';
+    btnSignup.style.background = 'transparent';
+    btnSignup.style.color = '#556c60';
   }
 }
 
-function logoutMember() {
-  sessionStorage.removeItem('imolites_logged_in_id');
-  document.getElementById('portal-dashboard').style.display = 'none';
-  document.getElementById('login-section').style.display = 'block';
+// 1. Handle Sign Up
+function handleSignupSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const pass = document.getElementById('signup-pass').value;
+  const passConfirm = document.getElementById('signup-pass-confirm').value;
+
+  if (pass !== passConfirm) {
+    alert('Passwords do not match. Please re-enter your password.');
+    return;
+  }
+
+  // Check client-side if email already exists
+  const existing = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
+  if (existing) {
+    alert('An account with this email already exists! You cannot sign up again with the same email. Please Sign In.');
+    showAuthView('login');
+    document.getElementById('login-email').value = email;
+    return;
+  }
+
+  // Call PHP backend if available
+  const formData = new FormData();
+  formData.append('api_action', 'signup');
+  formData.append('name', name);
+  formData.append('email', email);
+  formData.append('password', pass);
+
+  fetch('members.php', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .catch(() => null)
+    .then(res => {
+      let newMem = null;
+      if (res && res.success && res.member) {
+        newMem = res.member;
+        if (res.all_members) ALL_MEMBERS = res.all_members;
+      } else if (res && !res.success) {
+        alert(res.message);
+        return;
+      } else {
+        // Fallback for static HTML
+        const newNum = ALL_MEMBERS.length + 1;
+        newMem = {
+          id: 'IMO-' + String(newNum).padStart(3, '0'),
+          name: name,
+          email: email,
+          role: 'Club Member',
+          title: 'Member • Imolites in Diaspora Social Club USA',
+          phone: '',
+          lga: 'Imo State',
+          chapter: 'USA Chapter',
+          photo: 'assets/crest-logo.png',
+          join_date: new Date().toISOString().split('T')[0],
+          dues_status: 'Pending',
+          business: null
+        };
+        ALL_MEMBERS.push(newMem);
+      }
+
+      try {
+        localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
+      } catch(e) {}
+
+      currentMember = newMem;
+      localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+      alert(`Welcome to Imolites in Diaspora Social Club USA, ${name}!\nYour Member ID is ${newMem.id}.`);
+      showDashboard();
+    });
 }
 
+// 2. Handle Login
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+
+  const formData = new FormData();
+  formData.append('api_action', 'login');
+  formData.append('email', email);
+  formData.append('password', pass);
+
+  fetch('members.php', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .catch(() => null)
+    .then(res => {
+      if (res && res.success && res.member) {
+        currentMember = res.member;
+        if (res.all_members) ALL_MEMBERS = res.all_members;
+        localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+        showDashboard();
+      } else if (res && !res.success) {
+        alert(res.message);
+      } else {
+        // Fallback for static HTML
+        const found = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
+        if (found) {
+          currentMember = found;
+          localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+          showDashboard();
+        } else {
+          alert('No account found with this email. Please click "Create Account" to sign up first.');
+        }
+      }
+    });
+}
+
+// 3. Handle Forgot Password (6-digit code)
+let resetTargetEmail = '';
+let activeResetCode = '';
+
+function handleForgotEmailSubmit(e) {
+  e.preventDefault();
+  resetTargetEmail = document.getElementById('forgot-email').value.trim().toLowerCase();
+
+  const formData = new FormData();
+  formData.append('api_action', 'forgot_password');
+  formData.append('email', resetTargetEmail);
+
+  fetch('members.php', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .catch(() => null)
+    .then(res => {
+      let code = '';
+      if (res && res.success && res.code) {
+        code = res.code;
+      } else if (res && !res.success) {
+        alert(res.message);
+        return;
+      } else {
+        // Fallback for static HTML
+        const found = ALL_MEMBERS.find(m => m.email.toLowerCase() === resetTargetEmail);
+        if (!found) {
+          alert('No account registered with this email address.');
+          return;
+        }
+        code = String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      activeResetCode = code;
+      document.getElementById('forgot-step-1').style.display = 'none';
+      document.getElementById('forgot-step-2').style.display = 'block';
+      document.getElementById('code-sent-banner').innerHTML = 
+        `✉️ <strong>6-Digit Verification Code Dispatched!</strong><br/>` +
+        `Your security code is: <strong style="font-size:18px; color:#032417; letter-spacing:0.1em;">${code}</strong><br/>` +
+        `<small style="color:#555;">Please enter this 6-digit code below to set your new password.</small>`;
+    });
+}
+
+function handleResetPasswordSubmit(e) {
+  e.preventDefault();
+  const enteredCode = document.getElementById('reset-code').value.trim();
+  const newPass = document.getElementById('reset-new-pass').value;
+  const newPassConfirm = document.getElementById('reset-new-pass-confirm').value;
+
+  if (newPass !== newPassConfirm) {
+    alert('Passwords do not match. Please re-enter your new password.');
+    return;
+  }
+
+  if (enteredCode !== activeResetCode) {
+    alert('Invalid 6-digit verification code. Please check and try again.');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('api_action', 'reset_password');
+  formData.append('email', resetTargetEmail);
+  formData.append('code', enteredCode);
+  formData.append('new_password', newPass);
+
+  fetch('members.php', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .catch(() => null)
+    .then(res => {
+      alert('✅ Password reset successfully! You can now log in with your new password.');
+      showAuthView('login');
+      document.getElementById('login-email').value = resetTargetEmail;
+      document.getElementById('forgot-step-1').style.display = 'block';
+      document.getElementById('forgot-step-2').style.display = 'none';
+    });
+}
+
+// 4. Logout
+function logoutMember() {
+  localStorage.removeItem('imolites_logged_in_member');
+  sessionStorage.removeItem('imolites_logged_in_member');
+  currentMember = null;
+  document.getElementById('portal-dashboard').style.display = 'none';
+  document.getElementById('auth-section').style.display = 'block';
+  showAuthView('login');
+}
+
+// 5. Show Dashboard & Populate
 function showDashboard() {
-  document.getElementById('login-section').style.display = 'none';
+  document.getElementById('auth-section').style.display = 'none';
   document.getElementById('portal-dashboard').style.display = 'block';
   populateUserData();
   populateDirectory(ALL_MEMBERS);
@@ -570,8 +839,8 @@ function populateUserData() {
   document.getElementById('user-name').textContent = currentMember.name;
   document.getElementById('user-title').textContent = currentMember.title || currentMember.role;
   document.getElementById('user-id').textContent = currentMember.id;
-  document.getElementById('user-lga').textContent = currentMember.lga;
-  document.getElementById('user-chapter').textContent = currentMember.chapter;
+  document.getElementById('user-email').textContent = currentMember.email;
+  document.getElementById('user-lga').textContent = currentMember.lga || 'Imo State';
   if (currentMember.photo) {
     document.getElementById('user-avatar').src = currentMember.photo;
     document.getElementById('card-photo').src = currentMember.photo;
@@ -579,85 +848,171 @@ function populateUserData() {
 
   // ID Card
   document.getElementById('card-name').textContent = currentMember.name;
-  document.getElementById('card-title').textContent = currentMember.role;
-  document.getElementById('card-lga').textContent = currentMember.lga;
-  document.getElementById('card-chapter').textContent = currentMember.chapter;
+  document.getElementById('card-title').textContent = currentMember.role || 'Club Member';
+  document.getElementById('card-lga').textContent = currentMember.lga || 'Imo State';
+  document.getElementById('card-chapter').textContent = currentMember.chapter || 'USA Chapter';
   document.getElementById('card-id').textContent = currentMember.id;
 
   // Profile Edit Form
   document.getElementById('edit-name').value = currentMember.name;
   document.getElementById('edit-email').value = currentMember.email;
-  document.getElementById('edit-phone').value = currentMember.phone;
-  document.getElementById('edit-lga').value = currentMember.lga;
-  document.getElementById('edit-chapter').value = currentMember.chapter;
+  document.getElementById('edit-phone').value = currentMember.phone || '';
+  document.getElementById('edit-lga').value = currentMember.lga || '';
+  document.getElementById('edit-chapter').value = currentMember.chapter || '';
+  document.getElementById('edit-address').value = currentMember.address || '';
 
-  // Business Form & Preview
-  if (currentMember.business) {
+  // Business Showcase Preview
+  if (currentMember.business && currentMember.business.name) {
     document.getElementById('biz-name').value = currentMember.business.name || '';
-    document.getElementById('biz-category').value = currentMember.business.category || 'Engineering & Construction';
-    document.getElementById('biz-phone').value = currentMember.business.phone || currentMember.phone;
-    document.getElementById('biz-email').value = currentMember.business.email || currentMember.email;
+    document.getElementById('biz-category').value = currentMember.business.category || 'General Services';
+    document.getElementById('biz-phone').value = currentMember.business.phone || currentMember.phone || '';
+    document.getElementById('biz-email').value = currentMember.business.email || currentMember.email || '';
     document.getElementById('biz-website').value = currentMember.business.website || '';
     document.getElementById('biz-address').value = currentMember.business.address || '';
     document.getElementById('biz-desc').value = currentMember.business.desc || '';
 
-    updateBusinessPreview(currentMember.business);
+    showActiveBusinessPreview(currentMember.business);
   } else {
-    document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${currentMember.name}</strong>`;
+    document.getElementById('biz-empty-preview').style.display = 'block';
+    document.getElementById('biz-active-preview').style.display = 'none';
   }
 }
 
-function updateBusinessPreview(biz) {
-  document.getElementById('preview-biz-name').textContent = biz.name || 'Your Business Name';
-  document.getElementById('preview-biz-category').textContent = biz.category || 'General Services';
-  document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${currentMember.name}</strong>`;
-  document.getElementById('preview-biz-desc').textContent = biz.desc || 'No description provided yet.';
-  document.getElementById('preview-biz-phone').textContent = '📞 ' + (biz.phone || 'Phone upon request');
-  document.getElementById('preview-biz-email').textContent = '✉️ ' + (biz.email || 'Email upon request');
-  document.getElementById('preview-biz-address').textContent = '📍 ' + (biz.address || 'Diaspora & Worldwide');
+function showActiveBusinessPreview(biz) {
+  document.getElementById('biz-empty-preview').style.display = 'none';
+  const activeBox = document.getElementById('biz-active-preview');
+  activeBox.style.display = 'block';
+
+  document.getElementById('preview-biz-name').textContent = biz.name;
+  document.getElementById('preview-biz-category').textContent = biz.category;
+  document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${currentMember.name}</strong> (${currentMember.id})`;
+  document.getElementById('preview-biz-desc').textContent = biz.desc;
+  document.getElementById('preview-biz-phone').textContent = '📞 ' + (biz.phone || 'Phone on request');
+  document.getElementById('preview-biz-email').textContent = '✉️ ' + (biz.email || 'Email on request');
+  document.getElementById('preview-biz-address').textContent = '📍 ' + (biz.address || 'USA & Diaspora');
+
+  const webEl = document.getElementById('preview-biz-website');
+  if (biz.website) {
+    webEl.style.display = 'block';
+    webEl.querySelector('a').href = biz.website;
+  } else {
+    webEl.style.display = 'none';
+  }
 }
 
 function saveProfile(e) {
   e.preventDefault();
-  currentMember.name = document.getElementById('edit-name').value;
-  currentMember.email = document.getElementById('edit-email').value;
-  currentMember.phone = document.getElementById('edit-phone').value;
-  currentMember.lga = document.getElementById('edit-lga').value;
-  currentMember.chapter = document.getElementById('edit-chapter').value;
+  if (!currentMember) return;
+
+  currentMember.name = document.getElementById('edit-name').value.trim();
+  currentMember.phone = document.getElementById('edit-phone').value.trim();
+  currentMember.lga = document.getElementById('edit-lga').value.trim();
+  currentMember.chapter = document.getElementById('edit-chapter').value.trim();
+  currentMember.address = document.getElementById('edit-address').value.trim();
+
+  // Update in ALL_MEMBERS
+  for (let i = 0; i < ALL_MEMBERS.length; i++) {
+    if (ALL_MEMBERS[i].id === currentMember.id) {
+      ALL_MEMBERS[i] = currentMember;
+      break;
+    }
+  }
+
+  localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
+  localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+
+  // Sync to PHP
+  const fd = new FormData();
+  fd.append('api_action', 'update_profile');
+  fd.append('id', currentMember.id);
+  fd.append('name', currentMember.name);
+  fd.append('phone', currentMember.phone);
+  fd.append('lga', currentMember.lga);
+  fd.append('chapter', currentMember.chapter);
+  fd.append('address', currentMember.address);
+  fetch('members.php', { method: 'POST', body: fd }).catch(() => null);
+
   populateUserData();
+  populateDirectory(ALL_MEMBERS);
   alert('Profile updated successfully!');
 }
 
 function saveBusinessInfo(e) {
   e.preventDefault();
+  if (!currentMember) return;
+
   const biz = {
-    name: document.getElementById('biz-name').value,
+    name: document.getElementById('biz-name').value.trim(),
     category: document.getElementById('biz-category').value,
-    phone: document.getElementById('biz-phone').value,
-    email: document.getElementById('biz-email').value,
-    website: document.getElementById('biz-website').value,
-    address: document.getElementById('biz-address').value,
-    desc: document.getElementById('biz-desc').value
+    phone: document.getElementById('biz-phone').value.trim(),
+    email: document.getElementById('biz-email').value.trim(),
+    website: document.getElementById('biz-website').value.trim(),
+    address: document.getElementById('biz-address').value.trim(),
+    desc: document.getElementById('biz-desc').value.trim()
   };
+
   currentMember.business = biz;
-  updateBusinessPreview(biz);
-  alert('Your business listing has been updated and published to the Club Directory!');
+
+  for (let i = 0; i < ALL_MEMBERS.length; i++) {
+    if (ALL_MEMBERS[i].id === currentMember.id) {
+      ALL_MEMBERS[i].business = biz;
+      break;
+    }
+  }
+
+  localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
+  localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+
+  const fd = new FormData();
+  fd.append('api_action', 'publish_business');
+  fd.append('id', currentMember.id);
+  fd.append('biz_name', biz.name);
+  fd.append('biz_category', biz.category);
+  fd.append('biz_phone', biz.phone);
+  fd.append('biz_email', biz.email);
+  fd.append('biz_website', biz.website);
+  fd.append('biz_address', biz.address);
+  fd.append('biz_desc', biz.desc);
+  fetch('members.php', { method: 'POST', body: fd }).catch(() => null);
+
+  showActiveBusinessPreview(biz);
+  populateDirectory(ALL_MEMBERS);
+  alert('🎉 Congratulations! Your business listing has been published to the Club Directory.');
 }
 
-function switchTab(tabId) {
-  document.querySelectorAll('.portal-tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.portal-tab-content').forEach(c => c.classList.remove('active'));
+function switchPortalTab(tabId, btn) {
+  document.querySelectorAll('.filterbar .filter').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
 
-  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.portal-tab-content').forEach(c => c.classList.remove('active'));
   const target = document.getElementById('tab-' + tabId);
   if (target) target.classList.add('active');
 }
 
+// Directory Population (starts empty, only shows registered members)
 function populateDirectory(members) {
   const container = document.getElementById('directory-container');
   container.innerHTML = '';
 
-  members.forEach(m => {
+  const totalCount = members.length;
+  const bizCount = members.filter(m => m.business && m.business.name).length;
+
+  document.getElementById('tab-dir-count').textContent = totalCount;
+  document.getElementById('btn-count-all').textContent = totalCount;
+  document.getElementById('btn-count-biz').textContent = bizCount;
+
+  if (totalCount === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:40px 20px; text-align:center; color:#666;">
+        <span style="font-size:38px; display:block; margin-bottom:8px;">👥</span>
+        <h4 style="margin:0 0 6px; color:var(--green); font-size:18px;">No Members Registered Yet</h4>
+        <p style="margin:0; font-size:13.5px;">As club members create accounts, each member and their published business will appear right here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  members.forEach((m, index) => {
     const card = document.createElement('div');
     card.className = 'member-card';
     card.innerHTML = `
@@ -665,14 +1020,14 @@ function populateDirectory(members) {
         <img src="${m.photo || 'assets/crest-logo.png'}" alt="${m.name}" class="member-card-avatar"/>
         <div>
           <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 2px; font-size:16px;">${m.name}</h4>
-          <div style="font-size:12px; color:var(--gold); font-weight:700;">${m.role}</div>
-          <div style="font-size:11.5px; color:#777;">${m.lga} • ${m.chapter}</div>
+          <div style="font-size:12px; color:var(--gold); font-weight:700;">${m.role || 'Club Member'} • Member #${index + 1}</div>
+          <div style="font-size:11.5px; color:#777;">${m.lga || 'Imo State'} • ${m.chapter || 'USA Chapter'}</div>
         </div>
       </div>
       <div style="font-size:12.5px; color:#556c60; margin-bottom:8px;">
-        <span>🆔 ${m.id}</span> • <span>📞 ${m.phone}</span>
+        <span>🆔 ${m.id}</span> • <span>✉️ ${m.email}</span>
       </div>
-      ${m.business ? `
+      ${(m.business && m.business.name) ? `
         <div class="business-box">
           <div style="font-weight:700; color:var(--green); font-size:13px; display:flex; justify-content:space-between;">
             <span>💼 ${m.business.name}</span>
@@ -685,7 +1040,7 @@ function populateDirectory(members) {
           </div>
         </div>
       ` : `
-        <div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">No public business listed.</div>
+        <div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">Member registered. No public business listed.</div>
       `}
     `;
     container.appendChild(card);
@@ -696,39 +1051,42 @@ function filterDirectory() {
   const query = document.getElementById('directory-search').value.toLowerCase();
   const filtered = ALL_MEMBERS.filter(m => 
     m.name.toLowerCase().includes(query) ||
-    m.lga.toLowerCase().includes(query) ||
+    m.email.toLowerCase().includes(query) ||
+    (m.lga && m.lga.toLowerCase().includes(query)) ||
     (m.business && (m.business.name.toLowerCase().includes(query) || m.business.category.toLowerCase().includes(query) || m.business.desc.toLowerCase().includes(query)))
   );
   populateDirectory(filtered);
 }
 
 function filterDirectoryCategory(cat, btn) {
-  document.querySelectorAll('.shop-filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#tab-directory .filter').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 
   if (cat === 'all') {
     populateDirectory(ALL_MEMBERS);
   } else if (cat === 'business') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.business !== null));
-  } else if (cat === 'executive') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.role.toLowerCase().includes('president') || m.role.toLowerCase().includes('secretary') || m.role.toLowerCase().includes('trustee') || m.role.toLowerCase().includes('provost') || m.role.toLowerCase().includes('treasurer')));
-  } else if (cat === 'owerri') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.lga.toLowerCase().includes('owerri') || m.lga.toLowerCase().includes('mbaitoli') || m.lga.toLowerCase().includes('ngor') || m.lga.toLowerCase().includes('ikeduru')));
-  } else if (cat === 'orlu') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.lga.toLowerCase().includes('orlu') || m.lga.toLowerCase().includes('oru') || m.lga.toLowerCase().includes('nkwerre') || m.lga.toLowerCase().includes('ideato')));
-  } else if (cat === 'okigwe') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.lga.toLowerCase().includes('okigwe') || m.lga.toLowerCase().includes('ehime') || m.lga.toLowerCase().includes('obowo') || m.lga.toLowerCase().includes('ihitte')));
+    populateDirectory(ALL_MEMBERS.filter(m => m.business && m.business.name));
   }
 }
 
-function openPaymentModal(levyName, amount) {
+function openPaymentModal(levyName, amount, statusId) {
+  currentTargetStatusId = statusId;
   const randomRec = 'IMO-REC-2026-' + Math.floor(1000 + Math.random() * 9000);
   document.getElementById('receipt-no').textContent = randomRec;
   document.getElementById('receipt-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  document.getElementById('receipt-member').textContent = currentMember ? currentMember.name : 'Hon. Member';
+  document.getElementById('receipt-member').textContent = currentMember ? currentMember.name : 'Club Member';
   document.getElementById('receipt-member-id').textContent = currentMember ? currentMember.id : 'IMO-001';
   document.getElementById('receipt-purpose').textContent = levyName;
   document.getElementById('receipt-amount').textContent = '$' + amount.toFixed(2);
+
+  // Update status badge
+  if (statusId) {
+    const el = document.getElementById(statusId);
+    if (el) {
+      el.className = 'dues-status-paid';
+      el.textContent = 'Paid';
+    }
+  }
 
   document.getElementById('receipt-modal').classList.add('active');
 }
@@ -743,14 +1101,29 @@ function submitProofSlip() {
   const msg = document.getElementById('proof-status-msg');
 
   if (!fileInput.files || fileInput.files.length === 0) {
-    alert('Please select a file or screenshot to upload.');
+    alert('Please select a payment screenshot or transfer receipt.');
     return;
   }
 
   const fileName = fileInput.files[0].name;
   msg.style.display = 'block';
-  msg.innerHTML = `✅ <strong>Slip Uploaded Successfully!</strong> File <em>${fileName}</em> for <strong>${levy}</strong> has been transmitted to Comrade Aloysius Uzodimma, Financial Secretary, for verification.`;
+  msg.innerHTML = `✅ <strong>Slip Uploaded Successfully!</strong> File <em>${fileName}</em> for <strong>${levy}</strong> has been received and queued for Financial Secretary reconciliation.`;
   fileInput.value = '';
+
+  // Update status in table
+  if (levy.includes('Annual')) {
+    const el = document.getElementById('status-annual');
+    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
+  } else if (levy.includes('Welfare')) {
+    const el = document.getElementById('status-welfare');
+    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
+  } else if (levy.includes('Induction')) {
+    const el = document.getElementById('status-gala');
+    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
+  } else if (levy.includes('Charity')) {
+    const el = document.getElementById('status-charity');
+    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
+  }
 }
 </script>
 

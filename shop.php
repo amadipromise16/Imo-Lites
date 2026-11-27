@@ -1,6 +1,6 @@
 <?php
 $page_title = "Official Swag Store | Imolites in Diaspora Social Club USA";
-$meta_description = "Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos, ceremonial attire, hoodies, lapel pins, car frames, and keepsakes.";
+$meta_description = "Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos and official diaspora apparel.";
 $active_page = 'shop';
 $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 
@@ -19,26 +19,24 @@ require __DIR__ . '/includes/header.php';
       <div class="eyebrow" style="color:var(--gold-light)">Official Club Regalia &amp; Merchandise</div>
       <h1 class="title" style="color:#ffffff">Imolites Diaspora Swag Store</h1>
       <p class="lead" style="color:#e0ece6; max-width:760px; margin:12px auto 0">
-        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official apparel, ceremonial attire, and premium keepsakes for members and diaspora supporters worldwide.
+        Wear our pride, celebrate our Igbo heritage, and support our community missions. High-quality official club apparel for members and diaspora supporters worldwide.
       </p>
     </div>
   </section>
 
-  <section class="section" style="padding-top:20px;">
+  <section class="section" style="padding-top:25px;">
     <div class="wrap">
-      <!-- Category Filter Pills -->
-      <div class="shop-filters">
-        <button type="button" class="shop-filter-btn active" data-filter="all">🛍️ All Products</button>
-        <button type="button" class="shop-filter-btn" data-filter="apparel">👕 Club Apparel</button>
-        <button type="button" class="shop-filter-btn" data-filter="accessories">👑 Regalia &amp; Accessories</button>
-        <button type="button" class="shop-filter-btn" data-filter="keepsakes">🏆 Gifts &amp; Keepsakes</button>
+      <!-- Filter Bar (matching Gallery Page design & colors) -->
+      <div class="filterbar" style="justify-content:center; margin: 15px 0 30px;">
+        <button type="button" class="filter active" data-filter="all">🛍️ All Products</button>
+        <button type="button" class="filter" data-filter="apparel">👕 Club Apparel &amp; Clothes</button>
       </div>
 
       <!-- Swag Products Grid -->
-      <div class="shop-grid" id="swag-grid">
+      <div class="shop-grid" id="swag-grid" style="max-width:420px; margin:0 auto;">
         <?php foreach ($swag_items as $item): ?>
           <div class="shop-card" data-category="<?= htmlspecialchars($item['category']) ?>">
-            <div class="shop-card-img-wrap">
+            <div class="shop-card-img-wrap" style="height:280px;">
               <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="shop-card-img" loading="lazy"/>
               <?php if (!empty($item['badge'])): ?>
                 <span class="shop-card-badge"><?= htmlspecialchars($item['badge']) ?></span>
@@ -50,7 +48,7 @@ require __DIR__ . '/includes/header.php';
               
               <div class="shop-card-meta">
                 <?php if (!empty($item['sizes'])): ?>
-                  <span class="shop-pill">📏 <?= htmlspecialchars(implode(', ', array_slice($item['sizes'], 0, 4))) ?></span>
+                  <span class="shop-pill">📏 <?= htmlspecialchars(implode(', ', $item['sizes'])) ?></span>
                 <?php endif; ?>
                 <?php if (!empty($item['colors'])): ?>
                   <span class="shop-pill">🎨 <?= htmlspecialchars(implode(', ', $item['colors'])) ?></span>
@@ -71,6 +69,11 @@ require __DIR__ . '/includes/header.php';
             </div>
           </div>
         <?php endforeach; ?>
+      </div>
+
+      <!-- More Swag Coming Notice -->
+      <div style="text-align:center; margin-top:35px; color:#556c60; font-size:14px;">
+        <span>✨ Additional official club apparel photos and colors will be added here shortly.</span>
       </div>
 
       <!-- Member Guarantee Banner -->
@@ -166,10 +169,10 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-// Filter Swag items
-document.querySelectorAll('.shop-filter-btn').forEach(btn => {
+// Filter Swag items using exact gallery-style filter
+document.querySelectorAll('.filterbar .filter').forEach(btn => {
   btn.addEventListener('click', function() {
-    document.querySelectorAll('.shop-filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filterbar .filter').forEach(b => b.classList.remove('active'));
     this.classList.add('active');
     const filter = this.getAttribute('data-filter');
     document.querySelectorAll('.shop-card').forEach(card => {
