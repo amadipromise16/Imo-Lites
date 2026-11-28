@@ -19,7 +19,7 @@ if (!isset($active_page)) {
   <meta content="<?= htmlspecialchars($meta_description, ENT_QUOTES, 'UTF-8') ?>" name="description"/>
   <title><?= $page_title ?></title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261127_v4" rel="stylesheet"/>
+  <link href="style.css?v=20261128_v5" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -84,6 +84,17 @@ if (!isset($active_page)) {
     });
   }
 
+  function openDropdown(dd, fromTouch) {
+    if (!dd) return;
+    closeAllDropdowns(dd);
+    if (!dd.classList.contains('open')) {
+      dd.classList.add('open');
+      if (fromTouch) dd.dataset.justOpened = String(Date.now());
+    }
+    var b = dd.querySelector('.nav-drop-btn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  }
+
   btn.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -92,18 +103,65 @@ if (!isset($active_page)) {
     if (!isOpen) closeAllDropdowns(null);
   });
 
-  nav.querySelectorAll('.nav-drop-btn').forEach(function(dropBtn) {
-    dropBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var dd = dropBtn.closest('.nav-dropdown');
-      if (!dd) return;
-      var willOpen = !dd.classList.contains('open');
-      closeAllDropdowns(dd);
-      dd.classList.toggle('open', willOpen);
-      dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  nav.querySelectorAll('.nav-dropdown').forEach(function(dd) {
+    var dropBtn = dd.querySelector('.nav-drop-btn');
+    var leaveTimer = null;
+
+    dd.addEventListener('mouseenter', function() {
+      if (window.innerWidth > 1050) {
+        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+        openDropdown(dd, false);
+      }
     });
+
+    dd.addEventListener('mouseleave', function() {
+      if (window.innerWidth > 1050) {
+        leaveTimer = setTimeout(function() {
+          dd.classList.remove('open');
+          if (dropBtn) dropBtn.setAttribute('aria-expanded', 'false');
+        }, 120);
+      }
+    });
+
+    if (dropBtn) {
+      dropBtn.addEventListener('pointerenter', function(e) {
+        if (e.pointerType !== 'touch') {
+          if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+          openDropdown(dd, false);
+        }
+      });
+
+      dropBtn.addEventListener('touchstart', function() {
+        if (!dd.classList.contains('open')) {
+          openDropdown(dd, true);
+        }
+      }, { passive: true });
+
+      dropBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var recent = Number(dd.dataset.justOpened || '0');
+        if (Date.now() - recent < 450) return;
+        var willOpen = !dd.classList.contains('open');
+        closeAllDropdowns(dd);
+        dd.classList.toggle('open', willOpen);
+        dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
   });
+
+  // Allow moving finger over Gallery / Shop rows in mobile drawer to drop them open automatically
+  nav.addEventListener('touchmove', function(e) {
+    if (window.innerWidth <= 1050 && e.touches && e.touches.length) {
+      var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+      if (el) {
+        var dropBtn = el.closest('.nav-drop-btn');
+        if (dropBtn) {
+          openDropdown(dropBtn.closest('.nav-dropdown'), true);
+        }
+      }
+    }
+  }, { passive: true });
 
   nav.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', function() {

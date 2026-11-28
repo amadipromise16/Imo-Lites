@@ -4,10 +4,10 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#032417" name="theme-color"/>
-  <meta content="Members Back Office portal for Imolites in Diaspora Social Club USA — member account sign-up, login, digital ID card, business showcase, and dues tracking." name="description"/>
-  <title>Members Back Office | Imolites in Diaspora Social Club USA</title>
+  <meta content="Secure Members-Only Back Office Portal for Imolites in Diaspora Social Club USA — profiles, searchable business directory, multi-platform payments, balances, receipts, and executive management." name="description"/>
+  <title>Members Back Office &amp; Portal | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261127_v4" rel="stylesheet"/>
+  <link href="style.css?v=20261128_v5" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -55,75 +55,133 @@
     </nav>
   </div>
 </header>
-<script>
-(function() {
-  var btn = document.querySelector('.hamb');
-  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
-  if (!btn || !nav || btn.dataset.navBound) return;
-  btn.dataset.navBound = '1';
-
-  function closeAllDropdowns(except) {
-    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
-      if (dd !== except) {
-        dd.classList.remove('open');
-        var b = dd.querySelector('.nav-drop-btn');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  btn.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    var isOpen = nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (!isOpen) closeAllDropdowns(null);
-  });
-
-  nav.querySelectorAll('.nav-drop-btn').forEach(function(dropBtn) {
-    dropBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var dd = dropBtn.closest('.nav-dropdown');
-      if (!dd) return;
-      var willOpen = !dd.classList.contains('open');
-      closeAllDropdowns(dd);
-      dd.classList.toggle('open', willOpen);
-      dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-  });
-
-  nav.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', function() {
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      closeAllDropdowns(null);
-    });
-  });
-
-  document.addEventListener('click', function(e) {
-    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-    if (!nav.contains(e.target)) {
-      closeAllDropdowns(null);
-    }
-  });
-})();
+<script>
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (!btn || !nav || btn.dataset.navBound) return;
+  btn.dataset.navBound = '1';
+
+  function closeAllDropdowns(except) {
+    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+      if (dd !== except) {
+        dd.classList.remove('open');
+        var b = dd.querySelector('.nav-drop-btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function openDropdown(dd, fromTouch) {
+    if (!dd) return;
+    closeAllDropdowns(dd);
+    if (!dd.classList.contains('open')) {
+      dd.classList.add('open');
+      if (fromTouch) dd.dataset.justOpened = String(Date.now());
+    }
+    var b = dd.querySelector('.nav-drop-btn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var isOpen = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (!isOpen) closeAllDropdowns(null);
+  });
+
+  nav.querySelectorAll('.nav-dropdown').forEach(function(dd) {
+    var dropBtn = dd.querySelector('.nav-drop-btn');
+    var leaveTimer = null;
+
+    dd.addEventListener('mouseenter', function() {
+      if (window.innerWidth > 1050) {
+        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+        openDropdown(dd, false);
+      }
+    });
+
+    dd.addEventListener('mouseleave', function() {
+      if (window.innerWidth > 1050) {
+        leaveTimer = setTimeout(function() {
+          dd.classList.remove('open');
+          if (dropBtn) dropBtn.setAttribute('aria-expanded', 'false');
+        }, 120);
+      }
+    });
+
+    if (dropBtn) {
+      dropBtn.addEventListener('pointerenter', function(e) {
+        if (e.pointerType !== 'touch') {
+          if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+          openDropdown(dd, false);
+        }
+      });
+
+      dropBtn.addEventListener('touchstart', function() {
+        if (!dd.classList.contains('open')) {
+          openDropdown(dd, true);
+        }
+      }, { passive: true });
+
+      dropBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var recent = Number(dd.dataset.justOpened || '0');
+        if (Date.now() - recent < 450) return;
+        var willOpen = !dd.classList.contains('open');
+        closeAllDropdowns(dd);
+        dd.classList.toggle('open', willOpen);
+        dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+  });
+
+  // Allow moving finger over Gallery / Shop rows in mobile drawer to drop them open automatically
+  nav.addEventListener('touchmove', function(e) {
+    if (window.innerWidth <= 1050 && e.touches && e.touches.length) {
+      var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+      if (el) {
+        var dropBtn = el.closest('.nav-drop-btn');
+        if (dropBtn) {
+          openDropdown(dropBtn.closest('.nav-dropdown'), true);
+        }
+      }
+    }
+  }, { passive: true });
+
+  nav.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns(null);
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    if (!nav.contains(e.target)) {
+      closeAllDropdowns(null);
+    }
+  });
+})();
 </script>
 <main style="background:#f7f5ed; min-height:85vh; padding-bottom:60px;">
   <!-- ==========================================
-       AUTHENTICATION SECTION (Sign In / Sign Up / Forgot Password)
+       1. SECURE MEMBERS-ONLY AUTHENTICATION GATE
        ========================================== -->
   <section id="auth-section" class="section" style="padding: 50px 0;">
     <div class="wrap" style="max-width:500px;">
       <div style="background:#ffffff; border-radius:16px; border:2px solid var(--gold); padding:36px 30px; box-shadow:0 14px 34px rgba(3,36,23,0.12); text-align:center;">
         <img src="assets/crest-logo.png" alt="Crest" style="width:72px; height:72px; margin:0 auto 14px;"/>
-        <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Imolites USA Secretariat</div>
+        <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Imolites USA · Members-Only Portal</div>
         <h1 style="font-family:'Playfair Display',serif; color:var(--green); font-size:26px; margin:0 0 16px;">Members Back Office</h1>
 
-        <!-- Auth Tabs (Sign In / Sign Up) -->
+        <!-- Auth Tabs (Sign In / Create Account) -->
         <div style="display:flex; border-radius:8px; background:#f4efe4; padding:4px; margin-bottom:24px;">
           <button type="button" id="tab-btn-login" class="btn" style="flex:1; background:var(--green); color:#fff; border:none; padding:10px; font-weight:700; font-size:14px; border-radius:6px; cursor:pointer;" onclick="showAuthView('login')">
             🔑 Sign In
@@ -133,7 +191,7 @@
           </button>
         </div>
 
-        <!-- 1. SIGN IN FORM -->
+        <!-- SIGN IN FORM -->
         <div id="view-login" style="text-align:left;">
           <form id="form-login" onsubmit="handleLoginSubmit(event)">
             <div style="margin-bottom:14px;">
@@ -148,7 +206,7 @@
               <a href="javascript:void(0)" onclick="showAuthView('forgot')" style="font-size:13px; color:var(--green); font-weight:600; text-decoration:underline;">Forgot password?</a>
             </div>
             <button type="submit" class="btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
-              Sign In to Back Office
+              🔒 Sign In to Back Office
             </button>
           </form>
           <div style="text-align:center; margin-top:20px; font-size:13.5px; color:#666;">
@@ -156,17 +214,17 @@
           </div>
         </div>
 
-        <!-- 2. CREATE ACCOUNT (SIGN UP) FORM -->
+        <!-- CREATE ACCOUNT FORM -->
         <div id="view-signup" style="text-align:left; display:none;">
           <form id="form-signup" onsubmit="handleSignupSubmit(event)">
             <div style="margin-bottom:14px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Full Name (First &amp; Last Name)</label>
-              <input type="text" id="signup-name" placeholder="e.g. Chinua Achebe" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <input type="text" id="signup-name" placeholder="e.g. Chief Emeka Okoro" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
             </div>
             <div style="margin-bottom:14px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
               <input type="email" id="signup-email" placeholder="name@example.com" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
-              <small style="color:#777; font-size:11.5px;">Each member can only register once per email address.</small>
+              <small style="color:#777; font-size:11.5px;">One unique account per member email address.</small>
             </div>
             <div style="margin-bottom:14px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Create Password</label>
@@ -185,12 +243,11 @@
           </div>
         </div>
 
-        <!-- 3. FORGOT PASSWORD FLOW (6-Digit Code) -->
+        <!-- FORGOT PASSWORD FLOW (6-Digit Code) -->
         <div id="view-forgot" style="text-align:left; display:none;">
-          <!-- Step A: Enter Email -->
           <div id="forgot-step-1">
             <p style="font-size:13.5px; color:#556c60; margin-bottom:16px;">
-              Enter your registered email address and we will generate a 6-digit verification security code to reset your password.
+              Enter your registered email address and we will generate a 6-digit security verification code to reset your password.
             </p>
             <form onsubmit="handleForgotEmailSubmit(event)">
               <div style="margin-bottom:18px;">
@@ -202,16 +259,12 @@
               </button>
             </form>
           </div>
-
-          <!-- Step B: Enter 6-digit code and new password -->
           <div id="forgot-step-2" style="display:none;">
-            <div id="code-sent-banner" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; font-size:13px; color:#1b5e20; margin-bottom:16px;">
-              <!-- Message populated by JS with 6-digit code -->
-            </div>
+            <div id="code-sent-banner" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; font-size:13px; color:#1b5e20; margin-bottom:16px;"></div>
             <form onsubmit="handleResetPasswordSubmit(event)">
               <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Enter 6-Digit Code</label>
-                <input type="text" id="reset-code" maxlength="6" placeholder="e.g. 581920" style="width:100%; padding:11px; border-radius:8px; border:2px solid var(--gold); font-size:18px; font-weight:800; letter-spacing:0.2em; text-align:center;" required/>
+                <input type="text" id="reset-code" maxlength="6" placeholder="581920" style="width:100%; padding:11px; border-radius:8px; border:2px solid var(--gold); font-size:18px; font-weight:800; letter-spacing:0.2em; text-align:center;" required/>
               </div>
               <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">New Password</label>
@@ -226,7 +279,6 @@
               </button>
             </form>
           </div>
-
           <div style="text-align:center; margin-top:20px; font-size:13.5px;">
             <a href="javascript:void(0)" onclick="showAuthView('login')" style="color:#666; text-decoration:underline;">← Back to Sign In</a>
           </div>
@@ -236,24 +288,26 @@
   </section>
 
   <!-- ==========================================
-       MEMBERS BACK OFFICE DASHBOARD (When Logged In)
+       2. SECURE MEMBERS BACK OFFICE DASHBOARD
        ========================================== -->
-  <section id="portal-dashboard" style="display:none; padding:30px 0 60px;">
+  <section id="portal-dashboard" style="display:none; padding:26px 0 60px;">
     <div class="wrap portal-wrap">
-      <!-- Member Profile Header -->
+      <!-- Member Header Card -->
       <div class="portal-header">
         <div class="portal-user-badge">
-          <img id="user-avatar" src="assets/crest-logo.png" alt="Avatar" class="portal-avatar"/>
+          <img id="user-avatar" src="assets/crest-logo.png" alt="Member Portrait" class="portal-avatar"/>
           <div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <h2 id="user-name" style="font-family:'Playfair Display',serif; color:#ffffff; margin:0; font-size:24px;">Member Name</h2>
-              <span id="user-dues-status" class="dues-status-pending" style="font-size:11px;">Active Member</span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <h2 id="user-name" style="font-family:'Playfair Display',serif; color:#ffffff; margin:0; font-size:23px;">Member Name</h2>
+              <span id="user-role-pill" class="role-pill">Club Member</span>
+              <span id="user-dues-status" class="dues-status-due" style="font-size:11px;">Balance Due</span>
             </div>
             <p id="user-title" style="color:var(--gold-light); margin:4px 0 0; font-size:13.5px;">Member • Imolites in Diaspora Social Club USA</p>
-            <div style="display:flex; gap:14px; margin-top:6px; font-size:12.5px; color:#c8d4cc;">
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; font-size:12.5px; color:#c8d4cc;">
               <span>🆔 <strong id="user-id">IMO-001</strong></span>
               <span>✉️ <span id="user-email">email@example.com</span></span>
-              <span>📍 <span id="user-lga">Imo State</span></span>
+              <span>🏠 <span id="user-hometown-lga">Imo State</span></span>
+              <span>💼 <span id="user-occupation">Member</span></span>
             </div>
           </div>
         </div>
@@ -264,18 +318,32 @@
         </div>
       </div>
 
-      <!-- Portal Tabs (styled matching Gallery filterbar) -->
-      <div class="filterbar" style="margin-bottom:28px;">
-        <button type="button" class="filter active" onclick="switchPortalTab('profile', this)">🪪 Digital ID &amp; Profile</button>
-        <button type="button" class="filter" onclick="switchPortalTab('business', this)">💼 My Business Showcase</button>
-        <button type="button" class="filter" onclick="switchPortalTab('dues', this)">💳 Dues &amp; Levies</button>
-        <button type="button" class="filter" onclick="switchPortalTab('directory', this)">👥 Member Directory (<span id="tab-dir-count">0</span>)</button>
+      <!-- Automated Outstanding Balance Reminder Banner -->
+      <div id="outstanding-reminder-banner" class="reminder-banner" style="display:none;">
+        <div>
+          <strong style="display:block; font-size:14.5px;">🔔 Outstanding Balance Reminder</strong>
+          <span id="reminder-banner-text" style="font-size:13px;">You currently have unpaid club dues/levies.</span>
+        </div>
+        <button type="button" class="btn" style="background:#92400e; color:#ffffff; border:none; padding:9px 16px; font-size:13px; border-radius:8px; cursor:pointer;" onclick="jumpToDuesPayment()">
+          💳 Pay Balance Now
+        </button>
       </div>
 
-      <!-- TAB 1: Digital ID & Profile -->
+      <!-- Portal Tab Bar -->
+      <div class="filterbar" style="margin-bottom:24px;">
+        <button type="button" class="filter active" id="tab-btn-profile" onclick="switchPortalTab('profile', this)">🪪 Profile &amp; Digital ID</button>
+        <button type="button" class="filter" id="tab-btn-business" onclick="switchPortalTab('business', this)">💼 My Business Showcase</button>
+        <button type="button" class="filter" id="tab-btn-dues" onclick="switchPortalTab('dues', this)">💳 Balances, Payments &amp; Receipts</button>
+        <button type="button" class="filter" id="tab-btn-directory" onclick="switchPortalTab('directory', this)">👥 Member &amp; Business Directory (<span id="tab-dir-count">0</span>)</button>
+        <button type="button" class="filter" id="tab-btn-exec" style="display:none; border-color:var(--gold); background:#fffbeb; color:#78350f;" onclick="switchPortalTab('exec', this)">⚙️ Executive &amp; Financial Admin</button>
+      </div>
+
+      <!-- ==========================================
+           TAB 1: PROFILE (PHOTO, CONTACT, HOMETOWN, LGA, OCCUPATION) & DIGITAL ID
+           ========================================== -->
       <div id="tab-profile" class="portal-tab-content active">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:30px;">
-          <!-- Digital ID Card Display -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:26px;">
+          <!-- Digital Member ID Card -->
           <div>
             <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Official Digital Member Card</h3>
             <div class="member-id-card">
@@ -287,14 +355,15 @@
                     <small style="font-size:10px; color:var(--gold-light);">SOCIAL CLUB USA • OFFICIAL CREDENTIAL</small>
                   </div>
                 </div>
-                <span class="id-card-badge">VERIFIED</span>
+                <span class="id-card-badge" id="card-status-badge">ACTIVE</span>
               </div>
               <div class="id-card-body">
-                <img id="card-photo" src="assets/crest-logo.png" alt="Photo" class="id-card-photo"/>
+                <img id="card-photo" src="assets/crest-logo.png" alt="Member Portrait" class="id-card-photo"/>
                 <div class="id-card-info">
                   <h3 id="card-name">Member Name</h3>
                   <p id="card-title">Club Member</p>
-                  <div style="font-size:12px; color:#c8d4cc;">LGA: <strong id="card-lga" style="color:#ffffff;">Imo State</strong></div>
+                  <div style="font-size:12px; color:#c8d4cc;">Hometown / LGA: <strong id="card-lga" style="color:#ffffff;">Imo State</strong></div>
+                  <div style="font-size:12px; color:#c8d4cc;">Occupation: <strong id="card-occupation" style="color:#ffffff;">—</strong></div>
                   <div style="font-size:12px; color:#c8d4cc;">Chapter: <strong id="card-chapter" style="color:#ffffff;">USA Chapter</strong></div>
                 </div>
               </div>
@@ -309,7 +378,6 @@
                 </div>
               </div>
             </div>
-
             <div style="margin-top:16px; text-align:center;">
               <button type="button" class="btn" onclick="window.print()" style="background:var(--green); color:#fff; border:1px solid var(--gold); font-size:13px; padding:8px 16px;">
                 🖨️ Print / Save Digital ID Card
@@ -317,38 +385,63 @@
             </div>
           </div>
 
-          <!-- Edit Profile Details Form -->
-          <div style="background:#ffffff; border-radius:14px; border:1px solid rgba(7,46,30,0.1); padding:24px; box-shadow:0 4px 14px rgba(0,0,0,0.04);">
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 16px;">My Member Profile Information</h3>
+          <!-- Profile Edit Form -->
+          <div class="portal-panel">
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 14px;">Edit My Profile &amp; Portrait</h3>
             <form id="profile-edit-form" onsubmit="saveProfile(event)">
-              <div style="margin-bottom:12px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Full Name</label>
-                <input type="text" id="edit-name" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+              <!-- Photograph Upload -->
+              <div style="display:flex; align-items:center; gap:14px; background:#faf7ee; border:1px dashed var(--gold); border-radius:10px; padding:12px; margin-bottom:14px;">
+                <img id="edit-photo-preview" src="assets/crest-logo.png" alt="Portrait" style="width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); flex-shrink:0;"/>
+                <div style="flex:1;">
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:4px;">Profile Photograph (JPG / PNG / WEBP)</label>
+                  <input type="file" id="edit-photo-input" accept="image/*" style="font-size:12px; width:100%;" onchange="handleProfilePhotoSelect(this)"/>
+                </div>
               </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+
+              <div class="portal-form-row" style="margin-bottom:12px;">
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Full Name</label>
+                  <input type="text" id="edit-name" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Occupation / Profession</label>
+                  <input type="text" id="edit-occupation" placeholder="e.g. Civil Engineer, Nurse, Attorney" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                </div>
+              </div>
+
+              <div class="portal-form-row" style="margin-bottom:12px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Email Address</label>
-                  <input type="email" id="edit-email" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px; background:#f9f9f9;" readonly/>
+                  <input type="email" id="edit-email" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px; background:#f4f4f4;" readonly/>
                 </div>
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Phone Number</label>
-                  <input type="tel" id="edit-phone" placeholder="+1 (000) 000-0000" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <input type="tel" id="edit-phone" placeholder="+1 (214) 000-0000" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+
+              <div class="portal-form-row" style="margin-bottom:12px;">
                 <div>
-                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Imo State LGA / Ancestral Home</label>
-                  <input type="text" id="edit-lga" placeholder="e.g. Owerri, Orlu, Mbaitoli" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Hometown / Community in Imo</label>
+                  <input type="text" id="edit-hometown" placeholder="e.g. Orodo, Nekede, Eziome" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Imo State LGA</label>
+                  <input type="text" id="edit-lga" placeholder="e.g. Mbaitoli, Owerri North, Orlu" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                </div>
+              </div>
+
+              <div class="portal-form-row" style="margin-bottom:16px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Diaspora Chapter</label>
-                  <input type="text" id="edit-chapter" placeholder="e.g. Texas Chapter" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <input type="text" id="edit-chapter" placeholder="e.g. Dallas-Fort Worth, TX" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Current Residential City &amp; State</label>
+                  <input type="text" id="edit-address" placeholder="e.g. Garland, TX" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
-              <div style="margin-bottom:16px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Current US Residential City &amp; State</label>
-                <input type="text" id="edit-address" placeholder="e.g. Garland / Dallas, TX" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
-              </div>
+
               <button type="submit" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px 18px; border-radius:6px; font-weight:700; font-size:13.5px; cursor:pointer;">
                 💾 Save Profile Changes
               </button>
@@ -357,22 +450,22 @@
         </div>
       </div>
 
-      <!-- TAB 2: Upload Business Information -->
+      <!-- ==========================================
+           TAB 2: BUSINESS SHOWCASE
+           ========================================== -->
       <div id="tab-business" class="portal-tab-content">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:30px;">
-          <!-- Business Upload Form -->
-          <div style="background:#ffffff; border-radius:14px; border:1px solid rgba(7,46,30,0.1); padding:26px; box-shadow:0 4px 14px rgba(0,0,0,0.04);">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:26px;">
+          <div class="portal-panel">
             <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Member-to-Member Commerce</div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">Upload &amp; Publish Your Business Information</h3>
-            <p style="font-size:13.5px; color:#556c60; margin-bottom:20px;">Promote your enterprise, trade, or professional service to club members and diaspora patrons. When published, it immediately appears beside here and in the Member Directory.</p>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">Upload &amp; Publish Your Business Details</h3>
+            <p style="font-size:13.5px; color:#556c60; margin-bottom:18px;">Share your business or professional service with members across the diaspora. Only businesses you publish appear in the directory.</p>
 
             <form id="business-upload-form" onsubmit="saveBusinessInfo(event)">
-              <div style="margin-bottom:14px;">
+              <div style="margin-bottom:12px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business / Enterprise Name</label>
                 <input type="text" id="biz-name" placeholder="Enter your business name" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
               </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div class="portal-form-row" style="margin-bottom:12px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Industry Category</label>
                   <select id="biz-category" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required>
@@ -394,220 +487,476 @@
                   <input type="tel" id="biz-phone" placeholder="+1 (000) 000-0000" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
                 </div>
               </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div class="portal-form-row" style="margin-bottom:12px;">
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Email</label>
                   <input type="email" id="biz-email" placeholder="contact@company.com" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
                 <div>
-                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Website / Portfolio Link</label>
+                  <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Website URL</label>
                   <input type="url" id="biz-website" placeholder="https://..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
-
-              <div style="margin-bottom:14px;">
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business Address / Service Location</label>
-                <input type="text" id="biz-address" placeholder="e.g. Dallas-Fort Worth Metroplex / Statewide" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+              <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Address / Service Area</label>
+                <input type="text" id="biz-address" placeholder="e.g. DFW Metroplex / Nationwide" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
               </div>
-
-              <div style="margin-bottom:18px;">
+              <div style="margin-bottom:16px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Description of Services</label>
                 <textarea id="biz-desc" rows="3" placeholder="Briefly describe what your business offers..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required></textarea>
               </div>
-
               <button type="submit" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:11px 20px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
                 🚀 Publish Business Listing
               </button>
             </form>
           </div>
 
-          <!-- Business Card Live Preview (Starts clean/empty until entered) -->
+          <!-- Business Live Preview -->
           <div>
             <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Live Directory Preview</h3>
-            
             <div id="biz-empty-preview" style="background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:36px 24px; text-align:center; color:#777;">
               <span style="font-size:36px; display:block; margin-bottom:10px;">💼</span>
               <h4 style="margin:0 0 6px; color:#556c60; font-size:17px;">No Business Published Yet</h4>
-              <p style="margin:0; font-size:13px;">Fill out the form on the left and click <strong>'Publish Business Listing'</strong> to showcase your business to all members.</p>
+              <p style="margin:0; font-size:13px;">Fill out the form and click <strong>'Publish Business Listing'</strong> to showcase your business in the directory.</p>
             </div>
-
             <div id="biz-active-preview" style="display:none; background:#ffffff; border-radius:12px; border:2px solid var(--gold); padding:24px; box-shadow:0 6px 18px rgba(0,0,0,0.06);">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
                 <div>
                   <span id="preview-biz-category" class="shop-pill" style="background:#f4efe4; color:var(--green); font-size:11.5px;">Category</span>
                   <h4 id="preview-biz-name" style="font-family:'Playfair Display',serif; font-size:20px; color:var(--green); margin:8px 0 4px;">Business Name</h4>
-                  <p id="preview-biz-owner" style="font-size:12.5px; color:#666; margin:0;">Owned by: <strong style="color:var(--green);">Member Name</strong></p>
+                  <p id="preview-biz-owner" style="font-size:12.5px; color:#666; margin:0;"></p>
                 </div>
                 <img src="assets/crest-logo.png" alt="Badge" style="width:38px; height:38px;"/>
               </div>
-              <p id="preview-biz-desc" style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:14px;">Business description will appear here.</p>
+              <p id="preview-biz-desc" style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:14px;"></p>
               <div style="font-size:13px; color:#556c60; border-top:1px solid #eee; padding-top:12px; display:flex; flex-direction:column; gap:6px;">
-                <span id="preview-biz-phone">📞 Phone</span>
-                <span id="preview-biz-email">✉️ Email</span>
-                <span id="preview-biz-address">📍 Location</span>
-                <span id="preview-biz-website" style="display:none;">🌐 <a href="#" target="_blank" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>
+                <span id="preview-biz-phone"></span>
+                <span id="preview-biz-email"></span>
+                <span id="preview-biz-address"></span>
+                <span id="preview-biz-website" style="display:none;">🌐 <a href="#" target="_blank" rel="noopener" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: Dues & Levies Payment Center -->
+      <!-- ==========================================
+           TAB 3: BALANCES, MULTI-PLATFORM PAYMENTS, HISTORY & RECEIPTS
+           ========================================== -->
       <div id="tab-dues" class="portal-tab-content">
-        <div style="display:grid; grid-template-columns: 2fr 1fr; gap:26px;">
-          <!-- Dues Schedule & History Table (Default Pending/Due until member pays) -->
+        <!-- Financial Summary KPIs -->
+        <div class="portal-kpi-grid">
+          <div class="portal-kpi-card">
+            <div class="portal-kpi-label">Total Obligations</div>
+            <div class="portal-kpi-value" id="kpi-total-obligations">$0.00</div>
+            <div class="portal-kpi-sub">Club dues, levies, gala &amp; outreach</div>
+          </div>
+          <div class="portal-kpi-card" style="border-left-color:#107e3e;">
+            <div class="portal-kpi-label">Total Paid (Verified)</div>
+            <div class="portal-kpi-value" style="color:#107e3e;" id="kpi-total-paid">$0.00</div>
+            <div class="portal-kpi-sub">Official cleared payments</div>
+          </div>
+          <div class="portal-kpi-card" style="border-left-color:#d97706;">
+            <div class="portal-kpi-label">Pending Verification</div>
+            <div class="portal-kpi-value" style="color:#b78103;" id="kpi-total-pending">$0.00</div>
+            <div class="portal-kpi-sub">Submitted slips &amp; offline transfers</div>
+          </div>
+          <div class="portal-kpi-card" style="border-left-color:#c92a2a;">
+            <div class="portal-kpi-label">Outstanding Balance Due</div>
+            <div class="portal-kpi-value" style="color:#c92a2a;" id="kpi-balance-due">$0.00</div>
+            <div class="portal-kpi-sub" id="kpi-balance-note">Action required</div>
+          </div>
+        </div>
+
+        <div class="portal-two-col">
+          <!-- Left Column: Obligations Schedule + Payment History -->
           <div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 14px;">Club Dues &amp; Levies Schedule</h3>
-            <div class="dues-table-wrap">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+              <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">Dues, Levies, Event Fees &amp; Donations</h3>
+              <button type="button" class="btn" style="background:var(--gold); color:#032417; font-weight:800; font-size:12.5px; padding:8px 14px; border:none; border-radius:8px; cursor:pointer;" onclick="openPaymentModal(null)">
+                ➕ Make Custom Donation / Payment
+              </button>
+            </div>
+
+            <div class="dues-table-wrap" style="margin-bottom:24px;">
               <table class="dues-table">
                 <thead>
                   <tr>
-                    <th>Levy / Obligation</th>
+                    <th>Obligation</th>
                     <th>Period</th>
                     <th>Amount</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <strong>2026 Annual Club Dues</strong><br/>
-                      <small style="color:#777;">Mandatory for all active members</small>
-                    </td>
-                    <td>Annual 2026</td>
-                    <td><strong>$200.00</strong></td>
-                    <td><span id="status-annual" class="dues-status-due">Due</span></td>
-                    <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Annual Club Dues', 200.00, 'status-annual')">Pay / Receipt</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Monthly Welfare &amp; Benevolence Levy</strong><br/>
-                      <small style="color:#777;">Member support, births, weddings &amp; bereavements</small>
-                    </td>
-                    <td>Monthly ($20/mo)</td>
-                    <td><strong>$240.00 / yr</strong></td>
-                    <td><span id="status-welfare" class="dues-status-due">Due</span></td>
-                    <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Welfare & Benevolence Levy', 240.00, 'status-welfare')">Pay / Receipt</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>2026 Induction &amp; End of Year Gala Levy</strong><br/>
-                      <small style="color:#777;">Ballroom hall, banquet &amp; celebration hosting</small>
-                    </td>
-                    <td>One-Time 2026</td>
-                    <td><strong>$150.00</strong></td>
-                    <td><span id="status-gala" class="dues-status-due">Due</span></td>
-                    <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('2026 Induction Gala Levy', 150.00, 'status-gala')">Pay / Receipt</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Charity Wall Reconstruction Fund (Orodo)</strong><br/>
-                      <small style="color:#777;">Supporting School for the Deaf &amp; Dumb perimeter wall</small>
-                    </td>
-                    <td>Special Levy</td>
-                    <td><strong>$100.00</strong></td>
-                    <td><span id="status-charity" class="dues-status-due">Due</span></td>
-                    <td>
-                      <button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:var(--green); color:#fff;" onclick="openPaymentModal('Charity Wall Reconstruction Fund', 100.00, 'status-charity')">Pay / Receipt</button>
-                    </td>
-                  </tr>
+                <tbody id="obligations-tbody">
+                  <!-- Rendered dynamically by JS from OBLIGATIONS + TRANSACTIONS -->
                 </tbody>
               </table>
             </div>
 
-            <!-- Upload Payment Proof Slip -->
-            <div style="background:#ffffff; border-radius:12px; border:1px solid rgba(7,46,30,0.1); padding:20px; margin-top:20px;">
-              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 8px;">Upload Payment Proof / Transfer Slip</h4>
-              <p style="font-size:13px; color:#556c60; margin-bottom:14px;">Did you pay via Zelle, CashApp, or direct bank deposit? Upload your receipt or screenshot here for instant reconciliation by the Financial Secretary.</p>
-              
-              <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-                <input type="file" id="proof-slip-input" accept="image/*,.pdf" style="font-size:13px;"/>
-                <select id="proof-levy-select" style="padding:8px 12px; border-radius:6px; border:1px solid #ccc; font-size:13px;">
-                  <option value="2026 Annual Dues">2026 Annual Dues ($200)</option>
-                  <option value="Monthly Welfare Levy">Monthly Welfare Levy ($240)</option>
-                  <option value="Induction Gala Levy">Induction Gala Levy ($150)</option>
-                  <option value="Charity Wall Fund">Charity Wall Fund ($100)</option>
-                </select>
-                <button type="button" class="btn" onclick="submitProofSlip()" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:8px 16px; font-size:13px;">
-                  📤 Submit Slip
-                </button>
-              </div>
-              <div id="proof-status-msg" style="display:none; margin-top:10px; font-size:13px; color:#107e3e; font-weight:700;"></div>
+            <!-- Member Payment History & Receipts -->
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">My Payment History &amp; Receipts</h3>
+            <div class="dues-table-wrap">
+              <table class="dues-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Receipt #</th>
+                    <th>Purpose</th>
+                    <th>Platform / Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="member-history-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!-- Official Payment Channels -->
+          <!-- Right Column: Notifications + Supported Payment Platforms -->
           <div>
-            <div style="background:#ffffff; border-radius:12px; border:1px solid rgba(7,46,30,0.1); padding:20px; margin-bottom:20px;">
-              <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Treasury Channels</div>
-              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Official Payment Accounts</h4>
-              
-              <div style="margin-bottom:12px; padding:10px; background:#f4efe4; border-radius:8px; font-size:13px;">
-                <strong style="color:var(--green); display:block; font-size:14px;">🔹 Zelle (Preferred)</strong>
-                <div>Email: <strong>payments@imolites.org</strong></div>
-                <div style="font-size:11.5px; color:#666;">Name: Imolites in Diaspora Social Club USA</div>
-              </div>
-
-              <div style="margin-bottom:12px; padding:10px; background:#f4efe4; border-radius:8px; font-size:13px;">
-                <strong style="color:var(--green); display:block; font-size:14px;">🔹 CashApp</strong>
-                <div>Cashtag: <strong>$ImolitesUSA</strong></div>
-                <div style="font-size:11.5px; color:#666;">Memo: [Your Name] + [Levy Name]</div>
-              </div>
-
-              <div style="padding:10px; background:#f4efe4; border-radius:8px; font-size:13px;">
-                <strong style="color:var(--green); display:block; font-size:14px;">🔹 Bank Wire / Direct ACH</strong>
-                <div>Bank: <strong>Chase Bank USA</strong></div>
-                <div>Account: <strong>Imolites in Diaspora Club</strong></div>
-                <div>Routing: <strong>111000614</strong></div>
+            <!-- Automated Confirmations & Balance Reminders Inbox -->
+            <div class="portal-panel">
+              <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Automated Alerts</div>
+              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Confirmations &amp; Balance Reminders</h4>
+              <div id="member-notifications-list">
+                <p style="font-size:13px; color:#777;">No notifications yet.</p>
               </div>
             </div>
 
-            <!-- Financial Secretary Contact -->
-            <div style="background:#032417; color:#fff; border-radius:12px; padding:18px; border:1px solid var(--gold); font-size:13px;">
-              <strong style="color:var(--gold); display:block; margin-bottom:4px;">Questions about your dues balance?</strong>
-              <p style="margin:0 0 10px; color:#c8d4cc;">Contact Comrade Aloysius Uzodimma, Financial Secretary.</p>
-              <a href="mailto:finsec@imolites.org" style="color:var(--gold-light); text-decoration:underline;">finsec@imolites.org</a>
+            <!-- Supported Payment Channels -->
+            <div class="portal-panel">
+              <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Digital &amp; Offline Methods</div>
+              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Supported Payment Platforms</h4>
+
+              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
+                <strong style="color:var(--green);">💳 Credit / Debit Cards</strong>
+                <div style="color:#555;">Visa, Mastercard, Amex — instant online checkout with automated receipt.</div>
+              </div>
+              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
+                <strong style="color:var(--green);">🅿️ PayPal</strong>
+                <div>Handle: <strong>treasurer@imolites.org</strong> · <a href="https://paypal.me/ImolitesUSA" target="_blank" rel="noopener" style="text-decoration:underline; color:var(--green);">paypal.me/ImolitesUSA ↗</a></div>
+              </div>
+              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
+                <strong style="color:var(--green);">📱 Venmo</strong>
+                <div>Handle: <strong>@ImolitesUSA</strong> · <a href="https://venmo.com/ImolitesUSA" target="_blank" rel="noopener" style="text-decoration:underline; color:var(--green);">venmo.com/ImolitesUSA ↗</a></div>
+              </div>
+              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
+                <strong style="color:var(--green);">🔹 Zelle &amp; CashApp</strong>
+                <div>Zelle: <strong>payments@imolites.org</strong> | CashApp: <strong>$ImolitesUSA</strong></div>
+              </div>
+              <div style="padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
+                <strong style="color:var(--green);">🏦 Cash / Check / Bank Transfer</strong>
+                <div>Payable to <strong>Imolites in Diaspora Social Club USA</strong> (Chase Routing: 111000614). Submit slip in Pay modal or give to Financial Secretary.</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 4: Registered Member Directory & Business Network -->
+      <!-- ==========================================
+           TAB 4: SEARCHABLE MEMBER & BUSINESS DIRECTORY
+           ========================================== -->
       <div id="tab-directory" class="portal-tab-content">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px;">
           <div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">Club Member Directory &amp; Business Network</h3>
-            <p style="font-size:13.5px; color:#556c60; margin:4px 0 0;">Browse registered members and patronize member-owned enterprises.</p>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">Searchable Membership &amp; Business Directory</h3>
+            <p style="font-size:13.5px; color:#556c60; margin:4px 0 0;">Find members by name, occupation, hometown, LGA, or search member-owned businesses.</p>
           </div>
-          <div>
-            <input type="text" id="directory-search" oninput="filterDirectory()" placeholder="🔍 Search name, LGA, business..." style="padding:10px 16px; border-radius:20px; border:1px solid #ccc; font-size:14px; min-width:260px;"/>
+          <div style="flex:1; max-width:340px;">
+            <input type="text" id="directory-search" oninput="filterDirectory()" placeholder="🔍 Search name, occupation, hometown, LGA, business..." style="width:100%; padding:10px 16px; border-radius:20px; border:1px solid #ccc; font-size:13.5px;"/>
           </div>
         </div>
 
-        <!-- Filter category tags (matching Gallery filterbar) -->
         <div class="filterbar" style="margin-bottom:20px;">
-          <button type="button" class="filter active" onclick="filterDirectoryCategory('all', this)">All Registered Members (<span id="btn-count-all">0</span>)</button>
-          <button type="button" class="filter" onclick="filterDirectoryCategory('business', this)">💼 Has Business Listing (<span id="btn-count-biz">0</span>)</button>
+          <button type="button" class="filter active" onclick="filterDirectoryCategory('all', this)">All Members (<span id="btn-count-all">0</span>)</button>
+          <button type="button" class="filter" onclick="filterDirectoryCategory('business', this)">💼 Business Directory (<span id="btn-count-biz">0</span>)</button>
+          <button type="button" class="filter" onclick="filterDirectoryCategory('executive', this)">👔 Executive Officers (<span id="btn-count-exec">0</span>)</button>
         </div>
 
-        <!-- Dynamic Members Grid -->
-        <div class="directory-grid" id="directory-container">
-          <!-- Populated dynamically when members register -->
+        <div class="directory-grid" id="directory-container"></div>
+      </div>
+
+      <!-- ==========================================
+           TAB 5: EXECUTIVE & FINANCIAL MANAGEMENT DASHBOARD (ROLE-BASED ACCESS)
+           ========================================== -->
+      <div id="tab-exec" class="portal-tab-content">
+        <div style="background:linear-gradient(135deg, #032417 0%, #0d4a34 100%); color:#fff; border-radius:14px; padding:22px 24px; margin-bottom:24px; border:1px solid var(--gold); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+          <div>
+            <div class="eyebrow" style="color:var(--gold-light); margin-bottom:2px;">Authorized Executive Access Only</div>
+            <h3 style="font-family:'Playfair Display',serif; color:#ffffff; margin:0; font-size:22px;">Membership, Treasury &amp; Financial Reporting</h3>
+            <p style="margin:4px 0 0; font-size:13px; color:#c8d4cc;">Verify member payments, manually log cash/check/wire deposits, manage club levies, assign roles, and export CSV reports.</p>
+          </div>
+          <button type="button" class="btn" onclick="exportFinancialCsv()" style="background:var(--gold); color:#032417; font-weight:800; font-size:13px; padding:10px 18px; border:none; border-radius:8px; cursor:pointer;">
+            📥 Export CSV Financial Report
+          </button>
+        </div>
+
+        <!-- Club-Wide Financial KPIs -->
+        <div class="portal-kpi-grid">
+          <div class="portal-kpi-card" style="border-left-color:#107e3e;">
+            <div class="portal-kpi-label">Total Verified Collections</div>
+            <div class="portal-kpi-value" style="color:#107e3e;" id="exec-kpi-collected">$0.00</div>
+            <div class="portal-kpi-sub">Cleared across all payment platforms</div>
+          </div>
+          <div class="portal-kpi-card" style="border-left-color:#d97706;">
+            <div class="portal-kpi-label">Pending Slip Verifications</div>
+            <div class="portal-kpi-value" style="color:#b78103;" id="exec-kpi-pending">$0.00</div>
+            <div class="portal-kpi-sub" id="exec-kpi-pending-cnt">0 awaiting review</div>
+          </div>
+          <div class="portal-kpi-card">
+            <div class="portal-kpi-label">Total Active Members</div>
+            <div class="portal-kpi-value" id="exec-kpi-members">0</div>
+            <div class="portal-kpi-sub">Registered back office accounts</div>
+          </div>
+          <div class="portal-kpi-card" style="border-left-color:#c92a2a;">
+            <div class="portal-kpi-label">Outstanding Member Balances</div>
+            <div class="portal-kpi-value" style="color:#c92a2a;" id="exec-kpi-outstanding">$0.00</div>
+            <div class="portal-kpi-sub">Unpaid dues &amp; levies total</div>
+          </div>
+        </div>
+
+        <!-- Executive Controls: Manual Cash/Check Recording + Add Obligation -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:22px; margin-bottom:24px;">
+          <!-- Manual Cash / Check / Bank Transfer Recorder -->
+          <div class="portal-panel" style="margin-bottom:0;">
+            <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">🧾 Record Cash, Check or Bank Transfer</h4>
+            <p style="font-size:12.5px; color:#556c60; margin-bottom:14px;">Log offline cash, check, or wire payments received on behalf of any registered member.</p>
+            <form onsubmit="handleAdminManualPayment(event)">
+              <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Select Registered Member</label>
+                <select id="admin-pay-member" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required></select>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Obligation / Category</label>
+                <select id="admin-pay-obligation" onchange="syncAdminPayAmount()" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;"></select>
+              </div>
+              <div class="portal-form-row" style="margin-bottom:10px;">
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Amount ($ USD)</label>
+                  <input type="number" step="0.01" min="1" id="admin-pay-amount" placeholder="200.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+                </div>
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Payment Method</label>
+                  <select id="admin-pay-method" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;">
+                    <option value="Cash">Cash (In-Person)</option>
+                    <option value="Check">Check</option>
+                    <option value="Bank Transfer">Bank Transfer / Wire / ACH</option>
+                    <option value="Zelle">Zelle</option>
+                    <option value="CashApp">CashApp</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="Venmo">Venmo</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Check # / Transfer Ref / Receipt Memo</label>
+                <input type="text" id="admin-pay-ref" placeholder="e.g. Check #1042 / Meeting Cash Desk" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+              </div>
+              <button type="submit" class="btn" style="width:100%; background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                ✅ Record Payment &amp; Issue Receipt
+              </button>
+            </form>
+          </div>
+
+          <!-- Add New Club Levy / Event Fee / Donation Obligation -->
+          <div class="portal-panel" style="margin-bottom:0;">
+            <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">📋 Add Financial Obligation / Levy</h4>
+            <p style="font-size:12.5px; color:#556c60; margin-bottom:14px;">Publish new club dues, event fees, or project levies to every member's dashboard.</p>
+            <form onsubmit="handleAdminAddObligation(event)">
+              <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Obligation Title</label>
+                <input type="text" id="new-obl-title" placeholder="e.g. 2027 Annual Cultural Gala Ticket" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+              </div>
+              <div class="portal-form-row" style="margin-bottom:10px;">
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Category Type</label>
+                  <select id="new-obl-type" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;">
+                    <option value="Dues">Dues</option>
+                    <option value="Levy">Levy</option>
+                    <option value="Event Fee">Event Fee</option>
+                    <option value="Donation">Donation</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Amount ($ USD)</label>
+                  <input type="number" step="0.01" min="1" id="new-obl-amount" placeholder="100.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+                </div>
+              </div>
+              <div class="portal-form-row" style="margin-bottom:10px;">
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Period / Label</label>
+                  <input type="text" id="new-obl-period" placeholder="e.g. Q1 2027" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+                </div>
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Due Date</label>
+                  <input type="date" id="new-obl-due" value="2026-12-31" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;"/>
+                </div>
+              </div>
+              <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Brief Description</label>
+                <input type="text" id="new-obl-desc" placeholder="Optional details for members" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;"/>
+              </div>
+              <button type="submit" class="btn" style="width:100%; background:#0d4a34; color:#fff; border:1px solid var(--gold); padding:10px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                ➕ Publish Club Obligation
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Pending Payment Verification Queue -->
+        <div class="portal-panel">
+          <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">⏳ Pending Payment Verification Queue</h4>
+          <div class="dues-table-wrap">
+            <table class="dues-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Ref</th>
+                  <th>Member</th>
+                  <th>Obligation</th>
+                  <th>Method &amp; Slip</th>
+                  <th>Amount</th>
+                  <th>Approve / Reject</th>
+                </tr>
+              </thead>
+              <tbody id="exec-pending-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Club Transaction Ledger -->
+        <div class="portal-panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">📊 Full Club Transaction Ledger</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="exec-tx-search" oninput="renderExecutiveDashboard()" placeholder="🔍 Search member, receipt, method..." style="padding:7px 12px; border-radius:8px; border:1px solid #ccc; font-size:13px;"/>
+              <select id="exec-tx-status-filter" onchange="renderExecutiveDashboard()" style="padding:7px 10px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
+                <option value="ALL">All Statuses</option>
+                <option value="Paid">Verified Paid</option>
+                <option value="Pending Verification">Pending Verification</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div class="dues-table-wrap">
+            <table class="dues-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Receipt</th>
+                  <th>Member</th>
+                  <th>Obligation</th>
+                  <th>Platform</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="exec-ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Membership Management & Role-Based Access -->
+        <div class="portal-panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">🛡️ Membership Roster, Balances &amp; Role-Based Access</h4>
+            <button type="button" class="btn" onclick="sendReminderToMember('ALL')" style="background:#d97706; color:#fff; border:none; padding:8px 14px; font-size:12.5px; border-radius:6px; cursor:pointer;">
+              🔔 Send Balance Reminder to All Owing Members
+            </button>
+          </div>
+          <div class="dues-table-wrap">
+            <table class="dues-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Contact &amp; Origin</th>
+                  <th>Paid / Balance</th>
+                  <th>Role Access</th>
+                  <th>Reminder</th>
+                </tr>
+              </thead>
+              <tbody id="exec-members-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- Official Receipt Modal -->
+<!-- ==========================================
+     MULTI-PLATFORM PAYMENT & SLIP CHECKOUT MODAL
+     ========================================== -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal-card" style="max-width:560px;">
+    <button type="button" class="modal-close-btn" onclick="closePaymentModal()">&times;</button>
+    <div style="text-align:center; margin-bottom:16px;">
+      <span style="font-size:32px;">💳</span>
+      <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:4px 0;">Club Payment &amp; Contribution</h3>
+      <p style="font-size:13px; color:#556c60; margin:0;">Select your payment obligation and preferred digital or offline method.</p>
+    </div>
+
+    <form id="member-payment-form" onsubmit="submitMemberPayment(event)">
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Payment Obligation / Purpose</label>
+        <select id="pay-obligation-select" onchange="onPayObligationChange()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-size:14px;"></select>
+      </div>
+
+      <div id="custom-pay-fields" class="portal-form-row" style="display:none; margin-bottom:12px;">
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:3px; color:var(--green);">Custom Purpose Title</label>
+          <input type="text" id="pay-custom-title" placeholder="e.g. Humanitarian Donation" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;"/>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:3px; color:var(--green);">Category</label>
+          <select id="pay-custom-cat" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;">
+            <option value="Donation">Donation</option>
+            <option value="Event Fee">Event Fee</option>
+            <option value="Levy">Special Levy</option>
+            <option value="Dues">Membership Dues</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Amount ($ USD)</label>
+        <input type="number" step="0.01" min="1" id="pay-amount" value="200.00" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid var(--gold); font-size:17px; font-weight:800; color:var(--green);" required/>
+      </div>
+
+      <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--green);">Select Payment Platform</label>
+      <div class="pay-methods-grid">
+        <div class="pay-method-opt active" data-method="Credit / Debit Card" onclick="selectPaymentMethod(this)"><span>💳</span>Card</div>
+        <div class="pay-method-opt" data-method="PayPal" onclick="selectPaymentMethod(this)"><span>🅿️</span>PayPal</div>
+        <div class="pay-method-opt" data-method="Venmo" onclick="selectPaymentMethod(this)"><span>📱</span>Venmo</div>
+        <div class="pay-method-opt" data-method="Zelle" onclick="selectPaymentMethod(this)"><span>🔹</span>Zelle</div>
+        <div class="pay-method-opt" data-method="CashApp" onclick="selectPaymentMethod(this)"><span>💵</span>CashApp</div>
+        <div class="pay-method-opt" data-method="Bank Transfer" onclick="selectPaymentMethod(this)"><span>🏦</span>Bank Wire</div>
+        <div class="pay-method-opt" data-method="Check" onclick="selectPaymentMethod(this)"><span>🧾</span>Check</div>
+        <div class="pay-method-opt" data-method="Cash" onclick="selectPaymentMethod(this)"><span>💶</span>Cash</div>
+      </div>
+
+      <!-- Dynamic Payment Method Instructions / Card Form -->
+      <div id="pay-method-details" style="background:#faf7ee; border:1px solid #e2ddd3; border-radius:10px; padding:14px; margin-bottom:14px;">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div style="margin-bottom:14px;" id="pay-proof-wrap">
+        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px; color:var(--green);">Upload Payment Receipt / Transfer Slip (Optional for Card/PayPal)</label>
+        <input type="file" id="pay-proof-input" accept="image/*" style="font-size:13px; width:100%;"/>
+      </div>
+
+      <button type="submit" class="btn" id="pay-submit-btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
+        ✅ Complete Payment &amp; Generate Receipt
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================
+     OFFICIAL DIGITAL RECEIPT MODAL
+     ========================================== -->
 <div class="modal-overlay" id="receipt-modal">
   <div class="modal-card" style="max-width:480px;">
     <button type="button" class="modal-close-btn" onclick="closeReceiptModal()">&times;</button>
@@ -617,34 +966,33 @@
         <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0;">IMOLITES IN DIASPORA SOCIAL CLUB USA</h4>
         <small style="color:#777; font-size:11px;">OFFICIAL TREASURY PAYMENT RECEIPT</small>
       </div>
-
       <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
-        <span>Receipt No: <strong id="receipt-no" style="color:var(--green);">IMO-REC-2026-0001</strong></span>
-        <span>Date: <strong id="receipt-date">Nov 14, 2026</strong></span>
+        <span>Receipt No: <strong id="receipt-no" style="color:var(--green);"></strong></span>
+        <span>Date: <strong id="receipt-date"></strong></span>
       </div>
+      <div style="font-size:13px; margin-bottom:5px;">Received From: <strong id="receipt-member"></strong> (<span id="receipt-member-id"></span>)</div>
+      <div style="font-size:13px; margin-bottom:5px;">Payment Method: <strong id="receipt-method"></strong></div>
+      <div style="font-size:13px; margin-bottom:5px;">Reference #: <strong id="receipt-ref"></strong></div>
+      <div style="font-size:13px; margin-bottom:12px;">Purpose / Levy: <strong id="receipt-purpose"></strong></div>
 
-      <div style="font-size:13px; margin-bottom:6px;">Received From: <strong id="receipt-member">Member Name</strong></div>
-      <div style="font-size:13px; margin-bottom:6px;">Member ID: <strong id="receipt-member-id">IMO-001</strong></div>
-      <div style="font-size:13px; margin-bottom:12px;">Purpose / Levy: <strong id="receipt-purpose">2026 Annual Club Dues</strong></div>
-
-      <div style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; text-align:center; margin-bottom:16px;">
-        <div style="font-size:12px; color:#1b5e20;">AMOUNT PAID</div>
-        <div id="receipt-amount" style="font-size:26px; font-weight:800; color:var(--green);">$200.00</div>
-        <div style="font-size:11px; color:#1b5e20;">Status: OFFICIAL CLEARED &amp; CONFIRMED</div>
+      <div id="receipt-status-box" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; text-align:center; margin-bottom:16px;">
+        <div style="font-size:12px; color:#1b5e20;">AMOUNT</div>
+        <div id="receipt-amount" style="font-size:26px; font-weight:800; color:var(--green);"></div>
+        <div id="receipt-status-label" style="font-size:11px; color:#1b5e20; font-weight:700;"></div>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#888;">
         <div>
-          <div>Comrade Aloysius Uzodimma</div>
-          <div>Financial Secretary</div>
+          <div>Office of the Financial Secretary</div>
+          <div>Imolites in Diaspora Social Club USA</div>
         </div>
         <img src="assets/imolites-official-qr-code.png" alt="QR" style="width:40px; height:40px;"/>
       </div>
     </div>
 
-    <div style="display:flex; gap:10px; margin-top:20px;">
+    <div style="display:flex; gap:10px; margin-top:18px;">
       <button type="button" class="btn" onclick="window.print()" style="flex:1; background:var(--green); color:#fff; border:1px solid var(--gold); padding:10px; font-weight:700; font-size:13px;">
-        🖨️ Print Receipt
+        🖨️ Print / Save PDF Receipt
       </button>
       <button type="button" class="btn" onclick="closeReceiptModal()" style="background:#eee; color:#333; padding:10px 16px; font-size:13px;">
         Close
@@ -654,23 +1002,96 @@
 </div>
 
 <script>
-// Registered members loaded from server / local storage
-let ALL_MEMBERS = [];
-if (!Array.isArray(ALL_MEMBERS)) ALL_MEMBERS = [];
-
-// Sync with client-side localStorage
-try {
-  const localMem = localStorage.getItem('imolites_registered_members');
-  if (localMem) {
-    const parsed = JSON.parse(localMem);
-    if (Array.isArray(parsed) && parsed.length > ALL_MEMBERS.length) {
-      ALL_MEMBERS = parsed;
-    }
+// Initial server state (empty lists for public static fallback, loaded safely from PHP on live server)
+let ALL_MEMBERS   = [];
+let OBLIGATIONS   = [
+  {
+    "id": "OBL-ANNUAL-2026",
+    "title": "2026 Annual Club Dues",
+    "type": "Dues",
+    "period": "Annual 2026",
+    "amount": 200.00,
+    "due_date": "2026-12-31",
+    "desc": "Mandatory annual membership dues for active members"
+  },
+  {
+    "id": "OBL-WELFARE-2026",
+    "title": "Monthly Welfare & Benevolence Levy",
+    "type": "Levy",
+    "period": "Monthly ($20/mo)",
+    "amount": 240.00,
+    "due_date": "2026-12-31",
+    "desc": "Member welfare support, births, weddings and bereavements"
+  },
+  {
+    "id": "OBL-GALA-2026",
+    "title": "2026 Induction & End of Year Gala Fee",
+    "type": "Event Fee",
+    "period": "Nov 14, 2026 Gala",
+    "amount": 150.00,
+    "due_date": "2026-11-14",
+    "desc": "Gala ballroom hall, banquet and celebration event fee"
+  },
+  {
+    "id": "OBL-CHARITY-2026",
+    "title": "School for the Deaf Charity Wall Fund (Orodo)",
+    "type": "Donation",
+    "period": "Special Outreach",
+    "amount": 100.00,
+    "due_date": "2026-12-31",
+    "desc": "Humanitarian perimeter wall reconstruction support in Imo State"
   }
-} catch(e) {}
+];
+let TRANSACTIONS  = [];
+let REMINDERS     = [];
+
+const DEFAULT_OBLIGATIONS = [
+  { id: 'OBL-ANNUAL-2026', title: '2026 Annual Club Dues', type: 'Dues', period: 'Annual 2026', amount: 200.00, due_date: '2026-12-31', desc: 'Mandatory annual membership dues for active members' },
+  { id: 'OBL-WELFARE-2026', title: 'Monthly Welfare & Benevolence Levy', type: 'Levy', period: 'Monthly ($20/mo)', amount: 240.00, due_date: '2026-12-31', desc: 'Member welfare support, births, weddings and bereavements' },
+  { id: 'OBL-GALA-2026', title: '2026 Induction & End of Year Gala Fee', type: 'Event Fee', period: 'Nov 14, 2026 Gala', amount: 150.00, due_date: '2026-11-14', desc: 'Gala ballroom hall, banquet and celebration event fee' },
+  { id: 'OBL-CHARITY-2026', title: 'School for the Deaf Charity Wall Fund (Orodo)', type: 'Donation', period: 'Special Outreach', amount: 100.00, due_date: '2026-12-31', desc: 'Humanitarian perimeter wall reconstruction support in Imo State' }
+];
+
+if (!Array.isArray(ALL_MEMBERS)) ALL_MEMBERS = [];
+if (!Array.isArray(OBLIGATIONS) || OBLIGATIONS.length === 0) OBLIGATIONS = DEFAULT_OBLIGATIONS;
+if (!Array.isArray(TRANSACTIONS)) TRANSACTIONS = [];
+if (!Array.isArray(REMINDERS)) REMINDERS = [];
+
+// Merge static localStorage caches when running on static HTML / GitHub Pages
+(function syncLocalFallbackCaches() {
+  try {
+    const lsMem = JSON.parse(localStorage.getItem('imolites_registered_members') || 'null');
+    if (Array.isArray(lsMem) && lsMem.length > ALL_MEMBERS.length) ALL_MEMBERS = lsMem;
+
+    const lsObl = JSON.parse(localStorage.getItem('imolites_obligations_v1') || 'null');
+    if (Array.isArray(lsObl) && lsObl.length > OBLIGATIONS.length) OBLIGATIONS = lsObl;
+
+    const lsTx = JSON.parse(localStorage.getItem('imolites_transactions_v1') || 'null');
+    if (Array.isArray(lsTx) && lsTx.length > TRANSACTIONS.length) TRANSACTIONS = lsTx;
+
+    const lsRem = JSON.parse(localStorage.getItem('imolites_reminders_v1') || 'null');
+    if (Array.isArray(lsRem) && lsRem.length > REMINDERS.length) REMINDERS = lsRem;
+  } catch(e) {}
+})();
 
 let currentMember = null;
-let currentTargetStatusId = null;
+let selectedProfilePhotoData = '';
+let selectedPayMethod = 'Credit / Debit Card';
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, function(ch) {
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch];
+  });
+}
+
+function safeUrl(url) {
+  const s = String(url || '').trim();
+  return (/^https?:\/\//i.test(s)) ? s : '';
+}
+
+function isExecRole(role) {
+  return ['admin', 'president', 'financial_secretary', 'treasurer', 'secretary'].includes(String(role || '').toLowerCase());
+}
 
 function isReservedAdminEmail(email) {
   const e = (email || '').trim().toLowerCase();
@@ -678,11 +1099,7 @@ function isReservedAdminEmail(email) {
 }
 
 function getLocalPasswords() {
-  try {
-    return JSON.parse(localStorage.getItem('imolites_local_passwords') || '{}');
-  } catch (e) {
-    return {};
-  }
+  try { return JSON.parse(localStorage.getItem('imolites_local_passwords') || '{}'); } catch (e) { return {}; }
 }
 
 function setLocalPassword(email, pass) {
@@ -693,9 +1110,24 @@ function setLocalPassword(email, pass) {
   } catch (e) {}
 }
 
+function saveLocalCaches() {
+  try {
+    localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
+    localStorage.setItem('imolites_obligations_v1', JSON.stringify(OBLIGATIONS));
+    localStorage.setItem('imolites_transactions_v1', JSON.stringify(TRANSACTIONS));
+    localStorage.setItem('imolites_reminders_v1', JSON.stringify(REMINDERS));
+    if (currentMember) {
+      localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+    }
+  } catch(e) {}
+}
+
 async function postMembersApi(formData) {
   if (window.location.protocol === 'file:' || window.location.hostname.includes('github.io')) {
     return null;
+  }
+  if (currentMember && currentMember.id) {
+    formData.append('session_id', currentMember.id);
   }
   try {
     const res = await fetch('members.php', { method: 'POST', body: formData });
@@ -707,20 +1139,45 @@ async function postMembersApi(formData) {
   }
 }
 
-// On Page Load
+function compressMemberPhoto(file, maxSize = 600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+          else { w = Math.round((w * maxSize) / h); h = maxSize; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Check Session on Load
 document.addEventListener('DOMContentLoaded', () => {
-  const savedMember = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
-  if (savedMember) {
+  if (!currentMember) {
     try {
-      currentMember = JSON.parse(savedMember);
-      showDashboard();
-      return;
+      const saved = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
+      if (saved) currentMember = JSON.parse(saved);
     } catch(e) {}
   }
-  showAuthView('login');
+  if (currentMember && currentMember.id) {
+    showDashboard();
+  } else {
+    showAuthView('login');
+  }
 });
 
-// Toggle Auth Views (Login / Signup / Forgot)
 function showAuthView(view) {
   document.getElementById('view-login').style.display = (view === 'login') ? 'block' : 'none';
   document.getElementById('view-signup').style.display = (view === 'signup') ? 'block' : 'none';
@@ -728,26 +1185,12 @@ function showAuthView(view) {
 
   const btnLogin = document.getElementById('tab-btn-login');
   const btnSignup = document.getElementById('tab-btn-signup');
-
-  if (view === 'login') {
-    btnLogin.style.background = 'var(--green)';
-    btnLogin.style.color = '#ffffff';
-    btnSignup.style.background = 'transparent';
-    btnSignup.style.color = '#556c60';
-  } else if (view === 'signup') {
-    btnSignup.style.background = 'var(--green)';
-    btnSignup.style.color = '#ffffff';
-    btnLogin.style.background = 'transparent';
-    btnLogin.style.color = '#556c60';
-  } else {
-    btnLogin.style.background = 'transparent';
-    btnLogin.style.color = '#556c60';
-    btnSignup.style.background = 'transparent';
-    btnSignup.style.color = '#556c60';
-  }
+  btnLogin.style.background = (view === 'login') ? 'var(--green)' : 'transparent';
+  btnLogin.style.color = (view === 'login') ? '#fff' : '#556c60';
+  btnSignup.style.background = (view === 'signup') ? 'var(--green)' : 'transparent';
+  btnSignup.style.color = (view === 'signup') ? '#fff' : '#556c60';
 }
 
-// 1. Handle Sign Up
 function handleSignupSubmit(e) {
   e.preventDefault();
   const name = document.getElementById('signup-name').value.trim();
@@ -755,217 +1198,164 @@ function handleSignupSubmit(e) {
   const pass = document.getElementById('signup-pass').value;
   const passConfirm = document.getElementById('signup-pass-confirm').value;
 
-  if (pass !== passConfirm) {
-    alert('Passwords do not match. Please re-enter your password.');
-    return;
-  }
-
+  if (pass !== passConfirm) { alert('Passwords do not match.'); return; }
   if (isReservedAdminEmail(email)) {
-    alert('This email is reserved for Club Administration. Please Sign In instead.');
+    alert('This email is reserved for Club Administration. Please Sign In.');
+    showAuthView('login');
+    document.getElementById('login-email').value = email;
+    return;
+  }
+  if (ALL_MEMBERS.some(m => (m.email || '').toLowerCase() === email)) {
+    alert('An account with this email already exists! Please Sign In.');
     showAuthView('login');
     document.getElementById('login-email').value = email;
     return;
   }
 
-  // Check client-side if email already exists
-  const existing = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
-  if (existing) {
-    alert('An account with this email already exists! You cannot sign up again with the same email. Please Sign In.');
-    showAuthView('login');
-    document.getElementById('login-email').value = email;
-    return;
-  }
+  const fd = new FormData();
+  fd.append('api_action', 'signup');
+  fd.append('name', name);
+  fd.append('email', email);
+  fd.append('password', pass);
 
-  // Call PHP backend if available
-  const formData = new FormData();
-  formData.append('api_action', 'signup');
-  formData.append('name', name);
-  formData.append('email', email);
-  formData.append('password', pass);
-
-  postMembersApi(formData).then(res => {
-      let newMem = null;
-      if (res && res.success && res.member) {
-        newMem = res.member;
-        if (res.all_members) ALL_MEMBERS = res.all_members;
-      } else if (res && !res.success) {
-        alert(res.message);
-        return;
-      } else {
-        // Fallback for static HTML
-        const newNum = ALL_MEMBERS.length + 1;
-        newMem = {
-          id: 'IMO-' + String(newNum).padStart(3, '0'),
-          name: name,
-          email: email,
-          role: 'Club Member',
-          title: 'Member • Imolites in Diaspora Social Club USA',
-          phone: '',
-          lga: 'Imo State',
-          chapter: 'USA Chapter',
-          photo: 'assets/crest-logo.png',
-          join_date: new Date().toISOString().split('T')[0],
-          dues_status: 'Pending',
-          business: null
-        };
-        ALL_MEMBERS.push(newMem);
-        setLocalPassword(email, pass);
-      }
-
-      try {
-        localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
-      } catch(e) {}
-
-      currentMember = newMem;
-      localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
-      alert(`Welcome to Imolites in Diaspora Social Club USA, ${name}!\nYour Member ID is ${newMem.id}.`);
-      showDashboard();
-    });
+  postMembersApi(fd).then(res => {
+    if (res && !res.success) { alert(res.message); return; }
+    if (res && res.success && res.member) {
+      currentMember = res.member;
+      ALL_MEMBERS = res.all_members || ALL_MEMBERS;
+      OBLIGATIONS = res.obligations || OBLIGATIONS;
+      TRANSACTIONS = res.transactions || TRANSACTIONS;
+      REMINDERS = res.reminders || REMINDERS;
+    } else {
+      const num = ALL_MEMBERS.length + 1;
+      currentMember = {
+        id: 'IMO-' + String(num).padStart(3, '0'),
+        name, email, role: 'member', role_label: 'Club Member',
+        title: 'Member • Imolites in Diaspora Social Club USA',
+        phone: '', hometown: '', lga: 'Imo State', occupation: '', chapter: 'USA Chapter', address: '',
+        photo: 'assets/crest-logo.png', join_date: new Date().toISOString().split('T')[0],
+        status: 'Active', business: null
+      };
+      ALL_MEMBERS.push(currentMember);
+      REMINDERS.push({
+        id: 'REM-' + Date.now(), member_id: currentMember.id, type: 'welcome',
+        title: 'Welcome to Imolites in Diaspora Back Office!',
+        message: 'Complete your profile (photo, hometown, LGA & occupation) and review your 2026 club dues schedule.',
+        created_at: new Date().toLocaleDateString()
+      });
+      setLocalPassword(email, pass);
+    }
+    saveLocalCaches();
+    alert(`Welcome to Imolites in Diaspora Social Club USA, ${name}!\nYour Member ID is ${currentMember.id}.`);
+    showDashboard();
+  });
 }
 
-// 2. Handle Login
 function handleLoginSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('login-email').value.trim().toLowerCase();
   const pass = document.getElementById('login-pass').value;
 
-  const formData = new FormData();
-  formData.append('api_action', 'login');
-  formData.append('email', email);
-  formData.append('password', pass);
+  const fd = new FormData();
+  fd.append('api_action', 'login');
+  fd.append('email', email);
+  fd.append('password', pass);
 
-  postMembersApi(formData).then(res => {
-      if (res && res.success && res.member) {
-        currentMember = res.member;
-        if (res.all_members) ALL_MEMBERS = res.all_members;
-        localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+  postMembersApi(fd).then(res => {
+    if (res && res.success && res.member) {
+      currentMember = res.member;
+      if (res.all_members) ALL_MEMBERS = res.all_members;
+      if (res.obligations) OBLIGATIONS = res.obligations;
+      if (res.transactions) TRANSACTIONS = res.transactions;
+      if (res.reminders) REMINDERS = res.reminders;
+      saveLocalCaches();
+      showDashboard();
+    } else if (res && !res.success) {
+      alert(res.message);
+    } else {
+      if (isReservedAdminEmail(email) && pass === 'imolitesusa450') {
+        const ex = ALL_MEMBERS.find(m => m.id === 'IMO-ADMIN' || isReservedAdminEmail(m.email));
+        currentMember = ex ? Object.assign({}, ex, { role: 'admin', role_label: 'Club Administrator', is_admin: true }) : {
+          id: 'IMO-ADMIN', name: 'Imolites Admin', email, role: 'admin', role_label: 'Club Administrator',
+          title: 'President / Administrator • Imolites in Diaspora Social Club USA',
+          phone: '', hometown: '', lga: 'Imo State', occupation: 'Executive Leadership', chapter: 'USA Chapter', address: '',
+          photo: 'assets/crest-logo.png', status: 'Verified Executive', business: null, is_admin: true
+        };
+        saveLocalCaches();
         showDashboard();
-      } else if (res && !res.success) {
-        alert(res.message);
-      } else {
-        // Admin credential check for static hosting / offline preview
-        if (isReservedAdminEmail(email) && pass === 'imolitesusa450') {
-          const existingAdmin = ALL_MEMBERS.find(m => m.id === 'IMO-ADMIN' || isReservedAdminEmail(m.email));
-          currentMember = existingAdmin || {
-            id: 'IMO-ADMIN',
-            name: 'Imolites Admin',
-            email: email,
-            role: 'Club Administrator',
-            title: 'Administrator • Imolites in Diaspora Social Club USA',
-            phone: '',
-            lga: 'Imo State',
-            chapter: 'USA Chapter',
-            photo: 'assets/crest-logo.png',
-            join_date: new Date().toISOString().split('T')[0],
-            dues_status: 'Active Admin',
-            business: null,
-            is_admin: true
-          };
-          localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
-          showDashboard();
-          return;
-        }
-        if (isReservedAdminEmail(email)) {
-          alert('Incorrect Administrator password.');
-          return;
-        }
-
-        // Regular member fallback check for static HTML
-        const found = ALL_MEMBERS.find(m => m.email.toLowerCase() === email);
-        if (found) {
-          const passMap = getLocalPasswords();
-          if (passMap[email] && passMap[email] !== pass) {
-            alert('Incorrect password. If you forgot your password, please use the Forgot Password link.');
-            return;
-          }
-          currentMember = found;
-          localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
-          showDashboard();
-        } else {
-          alert('No account found with this email. Please click "Create Account" to sign up first.');
-        }
+        return;
       }
-    });
+      if (isReservedAdminEmail(email)) { alert('Incorrect Administrator password.'); return; }
+      const found = ALL_MEMBERS.find(m => (m.email || '').toLowerCase() === email);
+      if (!found) { alert('No account found with this email. Please Create Account first.'); return; }
+      const map = getLocalPasswords();
+      if (map[email] && map[email] !== pass) { alert('Incorrect password. Use Forgot Password to reset.'); return; }
+      currentMember = found;
+      saveLocalCaches();
+      showDashboard();
+    }
+  });
 }
 
-// 3. Handle Forgot Password (6-digit code)
 let resetTargetEmail = '';
 let activeResetCode = '';
 
 function handleForgotEmailSubmit(e) {
   e.preventDefault();
   resetTargetEmail = document.getElementById('forgot-email').value.trim().toLowerCase();
+  if (isReservedAdminEmail(resetTargetEmail)) { alert('Administrator credentials cannot be reset via member self-service.'); return; }
 
-  if (isReservedAdminEmail(resetTargetEmail)) {
-    alert('Administrator credentials cannot be reset via member self-service.');
-    return;
-  }
+  const fd = new FormData();
+  fd.append('api_action', 'forgot_password');
+  fd.append('email', resetTargetEmail);
 
-  const formData = new FormData();
-  formData.append('api_action', 'forgot_password');
-  formData.append('email', resetTargetEmail);
-
-  postMembersApi(formData).then(res => {
-      let code = '';
-      if (res && res.success && res.code) {
-        code = res.code;
-      } else if (res && !res.success) {
-        alert(res.message);
+  postMembersApi(fd).then(res => {
+    let code = '';
+    if (res && res.success && res.code) code = res.code;
+    else if (res && !res.success) { alert(res.message); return; }
+    else {
+      if (!ALL_MEMBERS.some(m => (m.email || '').toLowerCase() === resetTargetEmail)) {
+        alert('No account registered with this email address.');
         return;
-      } else {
-        // Fallback for static HTML
-        const found = ALL_MEMBERS.find(m => m.email.toLowerCase() === resetTargetEmail);
-        if (!found) {
-          alert('No account registered with this email address.');
-          return;
-        }
-        code = String(Math.floor(100000 + Math.random() * 900000));
       }
-
-      activeResetCode = code;
-      document.getElementById('forgot-step-1').style.display = 'none';
-      document.getElementById('forgot-step-2').style.display = 'block';
-      document.getElementById('code-sent-banner').innerHTML = 
-        `✉️ <strong>6-Digit Verification Code Dispatched!</strong><br/>` +
-        `Your security code is: <strong style="font-size:18px; color:#032417; letter-spacing:0.1em;">${code}</strong><br/>` +
-        `<small style="color:#555;">Please enter this 6-digit code below to set your new password.</small>`;
-    });
+      code = String(Math.floor(100000 + Math.random() * 900000));
+    }
+    activeResetCode = code;
+    document.getElementById('forgot-step-1').style.display = 'none';
+    document.getElementById('forgot-step-2').style.display = 'block';
+    document.getElementById('code-sent-banner').innerHTML =
+      `✉️ <strong>6-Digit Security Code Generated!</strong><br/>Code for ${escapeHtml(resetTargetEmail)}: <strong style="font-size:18px;color:#032417;letter-spacing:0.1em;">${escapeHtml(code)}</strong>`;
+  });
 }
 
 function handleResetPasswordSubmit(e) {
   e.preventDefault();
-  const enteredCode = document.getElementById('reset-code').value.trim();
-  const newPass = document.getElementById('reset-new-pass').value;
-  const newPassConfirm = document.getElementById('reset-new-pass-confirm').value;
+  const code = document.getElementById('reset-code').value.trim();
+  const np = document.getElementById('reset-new-pass').value;
+  const npc = document.getElementById('reset-new-pass-confirm').value;
+  if (np !== npc) { alert('Passwords do not match.'); return; }
+  if (code !== activeResetCode) { alert('Invalid 6-digit verification code.'); return; }
 
-  if (newPass !== newPassConfirm) {
-    alert('Passwords do not match. Please re-enter your new password.');
-    return;
-  }
+  const fd = new FormData();
+  fd.append('api_action', 'reset_password');
+  fd.append('email', resetTargetEmail);
+  fd.append('code', code);
+  fd.append('new_password', np);
 
-  if (enteredCode !== activeResetCode) {
-    alert('Invalid 6-digit verification code. Please check and try again.');
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append('api_action', 'reset_password');
-  formData.append('email', resetTargetEmail);
-  formData.append('code', enteredCode);
-  formData.append('new_password', newPass);
-
-  postMembersApi(formData).then(res => {
-      setLocalPassword(resetTargetEmail, newPass);
-      alert('✅ Password reset successfully! You can now log in with your new password.');
-      showAuthView('login');
-      document.getElementById('login-email').value = resetTargetEmail;
-      document.getElementById('forgot-step-1').style.display = 'block';
-      document.getElementById('forgot-step-2').style.display = 'none';
-    });
+  postMembersApi(fd).then(() => {
+    setLocalPassword(resetTargetEmail, np);
+    alert('✅ Password reset successfully! You can now sign in with your new password.');
+    showAuthView('login');
+    document.getElementById('login-email').value = resetTargetEmail;
+    document.getElementById('forgot-step-1').style.display = 'block';
+    document.getElementById('forgot-step-2').style.display = 'none';
+  });
 }
 
-// 4. Logout
 function logoutMember() {
+  const fd = new FormData();
+  fd.append('api_action', 'logout');
+  postMembersApi(fd);
   localStorage.removeItem('imolites_logged_in_member');
   sessionStorage.removeItem('imolites_logged_in_member');
   currentMember = null;
@@ -974,43 +1364,114 @@ function logoutMember() {
   showAuthView('login');
 }
 
-// 5. Show Dashboard & Populate
+function handleProfilePhotoSelect(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  compressMemberPhoto(file).then(dataUrl => {
+    selectedProfilePhotoData = dataUrl;
+    document.getElementById('edit-photo-preview').src = dataUrl;
+  }).catch(() => alert('Unable to load image file.'));
+}
+
+function calculateMemberFinancials(memberId) {
+  const memTxs = TRANSACTIONS.filter(t => t.member_id === memberId && t.status !== 'Rejected');
+  const paidTxs = memTxs.filter(t => t.status === 'Paid');
+  const pendTxs = memTxs.filter(t => t.status === 'Pending Verification');
+
+  const totalObl = OBLIGATIONS.reduce((s, o) => s + Number(o.amount || 0), 0);
+  // Sum paid applied toward listed obligations + overall paid
+  let obligPaidMap = {};
+  paidTxs.forEach(t => {
+    const k = t.obligation_id || '';
+    obligPaidMap[k] = (obligPaidMap[k] || 0) + Number(t.amount || 0);
+  });
+  let obligPendMap = {};
+  pendTxs.forEach(t => {
+    const k = t.obligation_id || '';
+    obligPendMap[k] = (obligPendMap[k] || 0) + Number(t.amount || 0);
+  });
+
+  let remainingObl = 0;
+  OBLIGATIONS.forEach(o => {
+    const paidForO = obligPaidMap[o.id] || 0;
+    remainingObl += Math.max(0, Number(o.amount || 0) - paidForO);
+  });
+
+  return {
+    totalObligations: totalObl,
+    totalPaid: paidTxs.reduce((s, t) => s + Number(t.amount || 0), 0),
+    totalPending: pendTxs.reduce((s, t) => s + Number(t.amount || 0), 0),
+    balanceDue: Math.max(0, remainingObl),
+    obligPaidMap,
+    obligPendMap,
+    memTxs
+  };
+}
+
 function showDashboard() {
   document.getElementById('auth-section').style.display = 'none';
   document.getElementById('portal-dashboard').style.display = 'block';
   populateUserData();
+  renderFinancialTab();
   populateDirectory(ALL_MEMBERS);
+
+  const execTabBtn = document.getElementById('tab-btn-exec');
+  if (isExecRole(currentMember.role)) {
+    execTabBtn.style.display = 'inline-flex';
+    renderExecutiveDashboard();
+  } else {
+    execTabBtn.style.display = 'none';
+  }
 }
 
 function populateUserData() {
   if (!currentMember) return;
-  // Header
+  const fin = calculateMemberFinancials(currentMember.id);
+
   document.getElementById('user-name').textContent = currentMember.name;
-  document.getElementById('user-title').textContent = currentMember.title || currentMember.role;
+  document.getElementById('user-role-pill').textContent = currentMember.role_label || 'Club Member';
+  document.getElementById('user-title').textContent = currentMember.title || 'Member • Imolites in Diaspora Social Club USA';
   document.getElementById('user-id').textContent = currentMember.id;
   document.getElementById('user-email').textContent = currentMember.email;
-  document.getElementById('user-lga').textContent = currentMember.lga || 'Imo State';
-  if (currentMember.photo) {
-    document.getElementById('user-avatar').src = currentMember.photo;
-    document.getElementById('card-photo').src = currentMember.photo;
+
+  const originText = [currentMember.hometown, currentMember.lga].filter(Boolean).join(', ') || 'Imo State';
+  document.getElementById('user-hometown-lga').textContent = originText;
+  document.getElementById('user-occupation').textContent = currentMember.occupation || 'Member';
+
+  const statusPill = document.getElementById('user-dues-status');
+  const remBanner = document.getElementById('outstanding-reminder-banner');
+  if (fin.balanceDue <= 0) {
+    statusPill.className = 'dues-status-paid';
+    statusPill.textContent = 'Paid in Full • Good Standing';
+    remBanner.style.display = 'none';
+  } else {
+    statusPill.className = 'dues-status-due';
+    statusPill.textContent = `Balance Due: $${fin.balanceDue.toFixed(2)}`;
+    remBanner.style.display = 'flex';
+    document.getElementById('reminder-banner-text').textContent = `You have an outstanding club balance of $${fin.balanceDue.toFixed(2)} across your 2026 Dues, Levies & Outreach obligations.`;
   }
 
-  // ID Card
+  const photo = currentMember.photo || 'assets/crest-logo.png';
+  document.getElementById('user-avatar').src = photo;
+  document.getElementById('card-photo').src = photo;
+  document.getElementById('edit-photo-preview').src = photo;
+
   document.getElementById('card-name').textContent = currentMember.name;
-  document.getElementById('card-title').textContent = currentMember.role || 'Club Member';
-  document.getElementById('card-lga').textContent = currentMember.lga || 'Imo State';
+  document.getElementById('card-title').textContent = currentMember.role_label || 'Club Member';
+  document.getElementById('card-lga').textContent = originText;
+  document.getElementById('card-occupation').textContent = currentMember.occupation || '—';
   document.getElementById('card-chapter').textContent = currentMember.chapter || 'USA Chapter';
   document.getElementById('card-id').textContent = currentMember.id;
 
-  // Profile Edit Form
-  document.getElementById('edit-name').value = currentMember.name;
-  document.getElementById('edit-email').value = currentMember.email;
+  document.getElementById('edit-name').value = currentMember.name || '';
+  document.getElementById('edit-email').value = currentMember.email || '';
   document.getElementById('edit-phone').value = currentMember.phone || '';
+  document.getElementById('edit-hometown').value = currentMember.hometown || '';
   document.getElementById('edit-lga').value = currentMember.lga || '';
+  document.getElementById('edit-occupation').value = currentMember.occupation || '';
   document.getElementById('edit-chapter').value = currentMember.chapter || '';
   document.getElementById('edit-address').value = currentMember.address || '';
 
-  // Business Showcase Preview
   if (currentMember.business && currentMember.business.name) {
     document.getElementById('biz-name').value = currentMember.business.name || '';
     document.getElementById('biz-category').value = currentMember.business.category || 'General Services';
@@ -1019,33 +1480,10 @@ function populateUserData() {
     document.getElementById('biz-website').value = currentMember.business.website || '';
     document.getElementById('biz-address').value = currentMember.business.address || '';
     document.getElementById('biz-desc').value = currentMember.business.desc || '';
-
     showActiveBusinessPreview(currentMember.business);
   } else {
     document.getElementById('biz-empty-preview').style.display = 'block';
     document.getElementById('biz-active-preview').style.display = 'none';
-  }
-}
-
-function showActiveBusinessPreview(biz) {
-  document.getElementById('biz-empty-preview').style.display = 'none';
-  const activeBox = document.getElementById('biz-active-preview');
-  activeBox.style.display = 'block';
-
-  document.getElementById('preview-biz-name').textContent = biz.name;
-  document.getElementById('preview-biz-category').textContent = biz.category;
-  document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${currentMember.name}</strong> (${currentMember.id})`;
-  document.getElementById('preview-biz-desc').textContent = biz.desc;
-  document.getElementById('preview-biz-phone').textContent = '📞 ' + (biz.phone || 'Phone on request');
-  document.getElementById('preview-biz-email').textContent = '✉️ ' + (biz.email || 'Email on request');
-  document.getElementById('preview-biz-address').textContent = '📍 ' + (biz.address || 'USA & Diaspora');
-
-  const webEl = document.getElementById('preview-biz-website');
-  if (biz.website) {
-    webEl.style.display = 'block';
-    webEl.querySelector('a').href = biz.website;
-  } else {
-    webEl.style.display = 'none';
   }
 }
 
@@ -1054,42 +1492,66 @@ function saveProfile(e) {
   if (!currentMember) return;
 
   currentMember.name = document.getElementById('edit-name').value.trim();
+  currentMember.occupation = document.getElementById('edit-occupation').value.trim();
   currentMember.phone = document.getElementById('edit-phone').value.trim();
+  currentMember.hometown = document.getElementById('edit-hometown').value.trim();
   currentMember.lga = document.getElementById('edit-lga').value.trim();
   currentMember.chapter = document.getElementById('edit-chapter').value.trim();
   currentMember.address = document.getElementById('edit-address').value.trim();
+  if (selectedProfilePhotoData) currentMember.photo = selectedProfilePhotoData;
 
-  // Update or upsert in ALL_MEMBERS
-  let foundIdx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
-  if (foundIdx >= 0) {
-    ALL_MEMBERS[foundIdx] = currentMember;
-  } else {
-    ALL_MEMBERS.push(currentMember);
-  }
+  const idx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
+  if (idx >= 0) ALL_MEMBERS[idx] = Object.assign({}, ALL_MEMBERS[idx], currentMember);
+  else ALL_MEMBERS.push(currentMember);
 
-  localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
-  localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
-
-  // Sync to PHP
   const fd = new FormData();
   fd.append('api_action', 'update_profile');
   fd.append('id', currentMember.id);
   fd.append('name', currentMember.name);
+  fd.append('occupation', currentMember.occupation);
   fd.append('phone', currentMember.phone);
+  fd.append('hometown', currentMember.hometown);
   fd.append('lga', currentMember.lga);
   fd.append('chapter', currentMember.chapter);
   fd.append('address', currentMember.address);
-  postMembersApi(fd);
+  if (selectedProfilePhotoData) fd.append('photo_data', selectedProfilePhotoData);
 
-  populateUserData();
-  populateDirectory(ALL_MEMBERS);
-  alert('Profile updated successfully!');
+  postMembersApi(fd).then(res => {
+    if (res && res.success && res.member) {
+      currentMember = res.member;
+      if (res.all_members) ALL_MEMBERS = res.all_members;
+    }
+    selectedProfilePhotoData = '';
+    saveLocalCaches();
+    populateUserData();
+    populateDirectory(ALL_MEMBERS);
+    alert('✅ Profile and photograph updated!');
+  });
+}
+
+function showActiveBusinessPreview(biz) {
+  document.getElementById('biz-empty-preview').style.display = 'none';
+  document.getElementById('biz-active-preview').style.display = 'block';
+  document.getElementById('preview-biz-name').textContent = biz.name;
+  document.getElementById('preview-biz-category').textContent = biz.category;
+  document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${escapeHtml(currentMember.name)}</strong> (${escapeHtml(currentMember.id)})`;
+  document.getElementById('preview-biz-desc').textContent = biz.desc;
+  document.getElementById('preview-biz-phone').textContent = '📞 ' + (biz.phone || 'Phone on request');
+  document.getElementById('preview-biz-email').textContent = '✉️ ' + (biz.email || 'Email on request');
+  document.getElementById('preview-biz-address').textContent = '📍 ' + (biz.address || 'USA & Diaspora');
+  const webEl = document.getElementById('preview-biz-website');
+  const cleanSite = safeUrl(biz.website);
+  if (cleanSite) {
+    webEl.style.display = 'block';
+    webEl.querySelector('a').href = cleanSite;
+  } else {
+    webEl.style.display = 'none';
+  }
 }
 
 function saveBusinessInfo(e) {
   e.preventDefault();
   if (!currentMember) return;
-
   const biz = {
     name: document.getElementById('biz-name').value.trim(),
     category: document.getElementById('biz-category').value,
@@ -1099,18 +1561,10 @@ function saveBusinessInfo(e) {
     address: document.getElementById('biz-address').value.trim(),
     desc: document.getElementById('biz-desc').value.trim()
   };
-
   currentMember.business = biz;
-
-  let bizIdx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
-  if (bizIdx >= 0) {
-    ALL_MEMBERS[bizIdx].business = biz;
-  } else {
-    ALL_MEMBERS.push(currentMember);
-  }
-
-  localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
-  localStorage.setItem('imolites_logged_in_member', JSON.stringify(currentMember));
+  const idx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
+  if (idx >= 0) ALL_MEMBERS[idx].business = biz;
+  else ALL_MEMBERS.push(currentMember);
 
   const fd = new FormData();
   fd.append('api_action', 'publish_business');
@@ -1122,121 +1576,310 @@ function saveBusinessInfo(e) {
   fd.append('biz_website', biz.website);
   fd.append('biz_address', biz.address);
   fd.append('biz_desc', biz.desc);
-  postMembersApi(fd);
 
-  showActiveBusinessPreview(biz);
-  populateDirectory(ALL_MEMBERS);
-  alert('🎉 Congratulations! Your business listing has been published to the Club Directory.');
-}
-
-function switchPortalTab(tabId, btn) {
-  document.querySelectorAll('.filterbar .filter').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-
-  document.querySelectorAll('.portal-tab-content').forEach(c => c.classList.remove('active'));
-  const target = document.getElementById('tab-' + tabId);
-  if (target) target.classList.add('active');
-}
-
-// Directory Population (starts empty, only shows registered members)
-function populateDirectory(members) {
-  const container = document.getElementById('directory-container');
-  container.innerHTML = '';
-
-  const totalCount = members.length;
-  const bizCount = members.filter(m => m.business && m.business.name).length;
-
-  document.getElementById('tab-dir-count').textContent = totalCount;
-  document.getElementById('btn-count-all').textContent = totalCount;
-  document.getElementById('btn-count-biz').textContent = bizCount;
-
-  if (totalCount === 0) {
-    container.innerHTML = `
-      <div style="grid-column: 1 / -1; background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:40px 20px; text-align:center; color:#666;">
-        <span style="font-size:38px; display:block; margin-bottom:8px;">👥</span>
-        <h4 style="margin:0 0 6px; color:var(--green); font-size:18px;">No Members Registered Yet</h4>
-        <p style="margin:0; font-size:13.5px;">As club members create accounts, each member and their published business will appear right here.</p>
-      </div>
-    `;
-    return;
-  }
-
-  members.forEach((m, index) => {
-    const card = document.createElement('div');
-    card.className = 'member-card';
-    card.innerHTML = `
-      <div class="member-card-header">
-        <img src="${m.photo || 'assets/crest-logo.png'}" alt="${m.name}" class="member-card-avatar"/>
-        <div>
-          <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 2px; font-size:16px;">${m.name}</h4>
-          <div style="font-size:12px; color:var(--gold); font-weight:700;">${m.role || 'Club Member'} • Member #${index + 1}</div>
-          <div style="font-size:11.5px; color:#777;">${m.lga || 'Imo State'} • ${m.chapter || 'USA Chapter'}</div>
-        </div>
-      </div>
-      <div style="font-size:12.5px; color:#556c60; margin-bottom:8px;">
-        <span>🆔 ${m.id}</span> • <span>✉️ ${m.email}</span>
-      </div>
-      ${(m.business && m.business.name) ? `
-        <div class="business-box">
-          <div style="font-weight:700; color:var(--green); font-size:13px; display:flex; justify-content:space-between;">
-            <span>💼 ${m.business.name}</span>
-            <span style="font-size:11px; background:#e8f4ed; color:#1b5e20; padding:1px 6px; border-radius:4px;">${m.business.category}</span>
-          </div>
-          <p style="margin:4px 0 6px; font-size:12px; color:#555;">${m.business.desc}</p>
-          <div style="font-size:11.5px; color:#777;">
-            ${m.business.phone ? `<span>📞 ${m.business.phone}</span> • ` : ''}
-            ${m.business.address ? `<span>📍 ${m.business.address}</span>` : ''}
-          </div>
-        </div>
-      ` : `
-        <div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">Member registered. No public business listed.</div>
-      `}
-    `;
-    container.appendChild(card);
+  postMembersApi(fd).then(res => {
+    if (res && res.success && res.all_members) ALL_MEMBERS = res.all_members;
+    saveLocalCaches();
+    showActiveBusinessPreview(biz);
+    populateDirectory(ALL_MEMBERS);
+    alert('🎉 Your business listing is now live in the Club Business Directory!');
   });
 }
 
-function filterDirectory() {
-  const query = document.getElementById('directory-search').value.toLowerCase();
-  const filtered = ALL_MEMBERS.filter(m => 
-    m.name.toLowerCase().includes(query) ||
-    m.email.toLowerCase().includes(query) ||
-    (m.lga && m.lga.toLowerCase().includes(query)) ||
-    (m.business && (m.business.name.toLowerCase().includes(query) || m.business.category.toLowerCase().includes(query) || m.business.desc.toLowerCase().includes(query)))
-  );
-  populateDirectory(filtered);
+function switchPortalTab(tabId, btn) {
+  document.querySelectorAll('#portal-dashboard .filterbar .filter').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.portal-tab-content').forEach(c => c.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabId);
+  if (target) target.classList.add('active');
+  if (tabId === 'exec' && isExecRole(currentMember?.role)) renderExecutiveDashboard();
 }
 
-function filterDirectoryCategory(cat, btn) {
-  document.querySelectorAll('#tab-directory .filter').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  if (cat === 'all') {
-    populateDirectory(ALL_MEMBERS);
-  } else if (cat === 'business') {
-    populateDirectory(ALL_MEMBERS.filter(m => m.business && m.business.name));
-  }
+function jumpToDuesPayment() {
+  switchPortalTab('dues', document.getElementById('tab-btn-dues'));
+  document.getElementById('tab-dues')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function openPaymentModal(levyName, amount, statusId) {
-  currentTargetStatusId = statusId;
-  const randomRec = 'IMO-REC-2026-' + Math.floor(1000 + Math.random() * 9000);
-  document.getElementById('receipt-no').textContent = randomRec;
-  document.getElementById('receipt-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  document.getElementById('receipt-member').textContent = currentMember ? currentMember.name : 'Club Member';
-  document.getElementById('receipt-member-id').textContent = currentMember ? currentMember.id : 'IMO-001';
-  document.getElementById('receipt-purpose').textContent = levyName;
-  document.getElementById('receipt-amount').textContent = '$' + amount.toFixed(2);
+// Render Tab 3: Balances, Obligations, Payment History & Notifications
+function renderFinancialTab() {
+  if (!currentMember) return;
+  const fin = calculateMemberFinancials(currentMember.id);
 
-  // Update status badge
-  if (statusId) {
-    const el = document.getElementById(statusId);
-    if (el) {
-      el.className = 'dues-status-paid';
-      el.textContent = 'Paid';
+  document.getElementById('kpi-total-obligations').textContent = '$' + fin.totalObligations.toFixed(2);
+  document.getElementById('kpi-total-paid').textContent = '$' + fin.totalPaid.toFixed(2);
+  document.getElementById('kpi-total-pending').textContent = '$' + fin.totalPending.toFixed(2);
+  document.getElementById('kpi-balance-due').textContent = '$' + fin.balanceDue.toFixed(2);
+  document.getElementById('kpi-balance-due').style.color = fin.balanceDue <= 0 ? '#107e3e' : '#c92a2a';
+  document.getElementById('kpi-balance-note').textContent = fin.balanceDue <= 0 ? 'All 2026 obligations cleared!' : 'Outstanding dues / levies';
+
+  // Obligations Schedule Table
+  const tbody = document.getElementById('obligations-tbody');
+  tbody.innerHTML = '';
+  OBLIGATIONS.forEach(o => {
+    const paid = fin.obligPaidMap[o.id] || 0;
+    const pend = fin.obligPendMap[o.id] || 0;
+    const dueRem = Math.max(0, Number(o.amount) - paid);
+    let badgeHtml = `<span class="dues-status-due">Due ($${dueRem.toFixed(2)})</span>`;
+    let btnLabel = '💳 Pay Now';
+    if (dueRem <= 0) {
+      badgeHtml = `<span class="dues-status-paid">Paid in Full</span>`;
+      btnLabel = '🧾 View / Donate';
+    } else if (pend > 0) {
+      badgeHtml = `<span class="dues-status-pending">Slip Pending ($${pend.toFixed(2)})</span>`;
+      btnLabel = '💳 Pay / Update';
     }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(o.title)}</strong><br/><small style="color:#777;">${escapeHtml(o.type)} · ${escapeHtml(o.desc || '')}</small></td>
+      <td>${escapeHtml(o.period)}</td>
+      <td><strong>$${Number(o.amount).toFixed(2)}</strong></td>
+      <td>${badgeHtml}</td>
+      <td><button type="button" class="btn" style="padding:6px 12px; font-size:12px; background:var(--green); color:#fff; border:none; border-radius:6px; cursor:pointer;" onclick="openPaymentModal('${escapeHtml(o.id)}')">${btnLabel}</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Payment History Table
+  const hbody = document.getElementById('member-history-tbody');
+  hbody.innerHTML = '';
+  if (fin.memTxs.length === 0) {
+    hbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#777; padding:24px;">No payment transactions recorded yet. Select an obligation above to make your payment.</td></tr>`;
+  } else {
+    fin.memTxs.forEach(tx => {
+      const cls = tx.status === 'Paid' ? 'dues-status-paid' : (tx.status === 'Rejected' ? 'dues-status-due' : 'dues-status-pending');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(tx.receipt_no)}</strong><br/><small style="color:#777;">${escapeHtml((tx.created_at || '').split(' ')[0])}</small></td>
+        <td>${escapeHtml(tx.obligation_title)}</td>
+        <td>${escapeHtml(tx.method)}<br/><small style="color:#777;">${escapeHtml(tx.reference)}</small></td>
+        <td><strong>$${Number(tx.amount).toFixed(2)}</strong></td>
+        <td><span class="${cls}">${escapeHtml(tx.status)}</span></td>
+        <td><button type="button" class="btn" style="padding:5px 10px; font-size:11.5px; background:#f4efe4; color:var(--green); border:1px solid var(--gold); border-radius:6px; cursor:pointer;" onclick="viewReceipt('${escapeHtml(tx.tx_id)}')">🧾 Receipt</button></td>
+      `;
+      hbody.appendChild(tr);
+    });
   }
 
+  // Notifications & Reminders
+  const nlist = document.getElementById('member-notifications-list');
+  const myRem = REMINDERS.filter(r => r.member_id === currentMember.id || r.member_id === 'ALL');
+  if (myRem.length === 0) {
+    nlist.innerHTML = `<p style="font-size:13px; color:#777;">No confirmations or balance reminders at this time.</p>`;
+  } else {
+    nlist.innerHTML = '';
+    myRem.slice().reverse().slice(0, 8).forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'notif-item' + (r.type === 'reminder' ? ' reminder' : '');
+      div.innerHTML = `<strong style="color:var(--green); display:block;">${escapeHtml(r.title)}</strong><div style="margin:3px 0; color:#444;">${escapeHtml(r.message)}</div><small style="color:#888;">${escapeHtml(r.created_at)}</small>`;
+      nlist.appendChild(div);
+    });
+  }
+}
+
+// Payment Modal & Platforms Logic
+function openPaymentModal(oblId) {
+  const sel = document.getElementById('pay-obligation-select');
+  sel.innerHTML = '';
+  OBLIGATIONS.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.id;
+    opt.textContent = `${o.title} ($${Number(o.amount).toFixed(2)} — ${o.type})`;
+    sel.appendChild(opt);
+  });
+  const custOpt = document.createElement('option');
+  custOpt.value = 'CUSTOM';
+  custOpt.textContent = '✨ Custom Donation / Event Fee / Other Contribution';
+  sel.appendChild(custOpt);
+
+  sel.value = oblId || 'CUSTOM';
+  onPayObligationChange();
+  renderPayMethodDetails();
+  document.getElementById('pay-proof-input').value = '';
+  document.getElementById('payment-modal').classList.add('active');
+}
+
+function closePaymentModal() {
+  document.getElementById('payment-modal').classList.remove('active');
+}
+
+function onPayObligationChange() {
+  const val = document.getElementById('pay-obligation-select').value;
+  const customBox = document.getElementById('custom-pay-fields');
+  const amtEl = document.getElementById('pay-amount');
+  if (val === 'CUSTOM') {
+    customBox.style.display = 'grid';
+    amtEl.value = '50.00';
+  } else {
+    customBox.style.display = 'none';
+    const found = OBLIGATIONS.find(o => o.id === val);
+    if (found) amtEl.value = Number(found.amount).toFixed(2);
+  }
+}
+
+function selectPaymentMethod(el) {
+  document.querySelectorAll('.pay-method-opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedPayMethod = el.getAttribute('data-method');
+  renderPayMethodDetails();
+}
+
+function renderPayMethodDetails() {
+  const box = document.getElementById('pay-method-details');
+  const btn = document.getElementById('pay-submit-btn');
+  const m = selectedPayMethod;
+  const amt = Number(document.getElementById('pay-amount').value || 0).toFixed(2);
+
+  if (m === 'Credit / Debit Card') {
+    box.innerHTML = `
+      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:10px;">💳 Instant Credit / Debit Card Checkout ($${amt})</div>
+      <div style="margin-bottom:8px;">
+        <input type="text" id="card-holder" placeholder="Cardholder Full Name" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
+      </div>
+      <div style="margin-bottom:8px;">
+        <input type="text" id="card-number" maxlength="19" placeholder="Card Number (e.g. 4242 •••• •••• 4242)" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
+      </div>
+      <div class="portal-form-row">
+        <input type="text" id="card-exp" maxlength="7" placeholder="MM / YY" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
+        <input type="text" id="card-cvc" maxlength="4" placeholder="CVC" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
+      </div>`;
+    btn.textContent = '💳 Pay Now & Generate Instant Receipt';
+  } else if (m === 'PayPal') {
+    box.innerHTML = `
+      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">🅿️ PayPal Digital Payment</div>
+      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Send <strong>$${amt}</strong> to <strong>treasurer@imolites.org</strong> or click below to launch PayPal.me, then paste your confirmation ID:</p>
+      <a href="https://paypal.me/ImolitesUSA/${amt}" target="_blank" rel="noopener" class="btn" style="display:inline-block; background:#003087; color:#fff; font-size:12px; padding:7px 14px; border-radius:6px; margin-bottom:10px;">Open PayPal ($${amt}) ↗</a>
+      <input type="text" id="pay-ref-input" placeholder="Enter PayPal Transaction ID / Confirmation #" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
+    btn.textContent = '🅿️ Confirm PayPal Payment & Issue Receipt';
+  } else if (m === 'Venmo') {
+    box.innerHTML = `
+      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">📱 Venmo Digital Payment</div>
+      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Send <strong>$${amt}</strong> to Venmo <strong>@ImolitesUSA</strong>, then enter your Venmo confirmation reference:</p>
+      <a href="https://venmo.com/ImolitesUSA" target="_blank" rel="noopener" class="btn" style="display:inline-block; background:#008CFF; color:#fff; font-size:12px; padding:7px 14px; border-radius:6px; margin-bottom:10px;">Open Venmo (@ImolitesUSA) ↗</a>
+      <input type="text" id="pay-ref-input" placeholder="Enter Venmo Transaction Reference" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
+    btn.textContent = '📱 Confirm Venmo Payment & Issue Receipt';
+  } else if (m === 'Zelle' || m === 'CashApp') {
+    const dest = m === 'Zelle' ? 'payments@imolites.org' : '$ImolitesUSA';
+    box.innerHTML = `
+      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">Send via ${m}</div>
+      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Transfer <strong>$${amt}</strong> to <strong>${dest}</strong> (Memo: your name) and enter confirmation # or upload your transfer slip below:</p>
+      <input type="text" id="pay-ref-input" placeholder="Transfer Confirmation / Memo Reference" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
+    btn.textContent = `📤 Submit ${m} Payment for Verification`;
+  } else {
+    box.innerHTML = `
+      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">Offline / Manual ${m} Payment Submission</div>
+      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Enter your Check #, Bank Wire Reference, or Cash Receipt details. Treasury will verify and credit your account:</p>
+      <input type="text" id="pay-ref-input" placeholder="e.g. Check #1084 / Chase Wire Ref / Cash to FinSec" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
+    btn.textContent = `📤 Submit ${m} Record for Verification`;
+  }
+}
+
+async function submitMemberPayment(e) {
+  e.preventDefault();
+  if (!currentMember) return;
+
+  const oblId = document.getElementById('pay-obligation-select').value;
+  let oblTitle = '', oblCat = 'Dues';
+  if (oblId === 'CUSTOM') {
+    oblTitle = document.getElementById('pay-custom-title').value.trim() || 'Club Contribution';
+    oblCat = document.getElementById('pay-custom-cat').value;
+  } else {
+    const found = OBLIGATIONS.find(o => o.id === oblId);
+    oblTitle = found ? found.title : 'Club Payment';
+    oblCat = found ? found.type : 'Dues';
+  }
+
+  const amount = parseFloat(document.getElementById('pay-amount').value || '0');
+  if (amount <= 0) { alert('Please enter a valid payment amount.'); return; }
+
+  let ref = '';
+  if (selectedPayMethod === 'Credit / Debit Card') {
+    const rawNum = (document.getElementById('card-number')?.value || '').replace(/\D/g, '');
+    const last4 = rawNum.slice(-4) || '0000';
+    ref = 'Card ending ' + last4;
+  } else {
+    ref = document.getElementById('pay-ref-input')?.value.trim() || selectedPayMethod;
+  }
+
+  let proofData = '';
+  const slipFile = document.getElementById('pay-proof-input').files?.[0];
+  if (slipFile) {
+    try { proofData = await compressMemberPhoto(slipFile, 800, 0.8); } catch(err) {}
+  }
+
+  const fd = new FormData();
+  fd.append('api_action', 'record_payment');
+  fd.append('member_id', currentMember.id);
+  fd.append('member_name', currentMember.name);
+  fd.append('member_email', currentMember.email);
+  fd.append('obligation_id', oblId);
+  fd.append('obligation_title', oblTitle);
+  fd.append('category', oblCat);
+  fd.append('amount', amount.toFixed(2));
+  fd.append('method', selectedPayMethod);
+  fd.append('reference', ref);
+  if (proofData) fd.append('proof_data', proofData);
+
+  const res = await postMembersApi(fd);
+  let createdTx = null;
+  if (res && res.success && res.transaction) {
+    createdTx = res.transaction;
+    if (res.transactions) TRANSACTIONS = res.transactions;
+    if (res.reminders) REMINDERS = res.reminders;
+  } else if (res && !res.success) {
+    alert(res.message); return;
+  } else {
+    const isInstant = ['Credit / Debit Card', 'PayPal', 'Venmo'].includes(selectedPayMethod) && ref;
+    const status = isInstant ? 'Paid' : 'Pending Verification';
+    createdTx = {
+      tx_id: 'TXN-' + Date.now(),
+      receipt_no: 'IMO-REC-2026-' + String(TRANSACTIONS.length + 1).padStart(4, '0'),
+      member_id: currentMember.id, member_name: currentMember.name, member_email: currentMember.email,
+      obligation_id: oblId, obligation_title: oblTitle, category: oblCat,
+      amount: Number(amount.toFixed(2)), method: selectedPayMethod, reference: ref,
+      proof_image: proofData || null, status, recorded_by: currentMember.id,
+      created_at: new Date().toISOString().replace('T', ' ').slice(0, 19)
+    };
+    TRANSACTIONS.unshift(createdTx);
+    REMINDERS.push({
+      id: 'CONF-' + Date.now(), member_id: currentMember.id, type: 'confirmation',
+      title: status === 'Paid' ? `Payment Confirmed (${createdTx.receipt_no})` : 'Payment Proof Received',
+      message: status === 'Paid'
+        ? `Payment confirmed! $${createdTx.amount.toFixed(2)} for ${oblTitle} via ${selectedPayMethod}. Official Receipt: ${createdTx.receipt_no}.`
+        : `Payment slip submitted for $${createdTx.amount.toFixed(2)} (${oblTitle} via ${selectedPayMethod}). Pending Financial Secretary verification.`,
+      created_at: new Date().toLocaleDateString()
+    });
+  }
+
+  saveLocalCaches();
+  closePaymentModal();
+  populateUserData();
+  renderFinancialTab();
+  if (isExecRole(currentMember.role)) renderExecutiveDashboard();
+  viewReceipt(createdTx.tx_id);
+}
+
+function viewReceipt(txId) {
+  const tx = TRANSACTIONS.find(t => t.tx_id === txId);
+  if (!tx) return;
+  document.getElementById('receipt-no').textContent = tx.receipt_no;
+  document.getElementById('receipt-date').textContent = (tx.created_at || '').split(' ')[0];
+  document.getElementById('receipt-member').textContent = tx.member_name;
+  document.getElementById('receipt-member-id').textContent = tx.member_id;
+  document.getElementById('receipt-method').textContent = tx.method;
+  document.getElementById('receipt-ref').textContent = tx.reference || '—';
+  document.getElementById('receipt-purpose').textContent = tx.obligation_title;
+  document.getElementById('receipt-amount').textContent = '$' + Number(tx.amount).toFixed(2);
+
+  const box = document.getElementById('receipt-status-box');
+  const lbl = document.getElementById('receipt-status-label');
+  if (tx.status === 'Paid') {
+    box.style.background = '#eaf4ee'; box.style.borderColor = '#b7dfc3';
+    lbl.style.color = '#1b5e20'; lbl.textContent = 'STATUS: OFFICIAL CLEARED & CONFIRMED';
+  } else {
+    box.style.background = '#fff8e1'; box.style.borderColor = '#fcd34d';
+    lbl.style.color = '#b45309'; lbl.textContent = 'STATUS: ' + tx.status.toUpperCase();
+  }
   document.getElementById('receipt-modal').classList.add('active');
 }
 
@@ -1244,35 +1887,381 @@ function closeReceiptModal() {
   document.getElementById('receipt-modal').classList.remove('active');
 }
 
-function submitProofSlip() {
-  const fileInput = document.getElementById('proof-slip-input');
-  const levy = document.getElementById('proof-levy-select').value;
-  const msg = document.getElementById('proof-status-msg');
+// Tab 4: Searchable Membership & Business Directory
+function populateDirectory(members) {
+  const container = document.getElementById('directory-container');
+  container.innerHTML = '';
 
-  if (!fileInput.files || fileInput.files.length === 0) {
-    alert('Please select a payment screenshot or transfer receipt.');
+  const totalCount = ALL_MEMBERS.length;
+  const bizCount = ALL_MEMBERS.filter(m => m.business && m.business.name).length;
+  const execCount = ALL_MEMBERS.filter(m => isExecRole(m.role)).length;
+
+  document.getElementById('tab-dir-count').textContent = totalCount;
+  document.getElementById('btn-count-all').textContent = totalCount;
+  document.getElementById('btn-count-biz').textContent = bizCount;
+  document.getElementById('btn-count-exec').textContent = execCount;
+
+  if (members.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:40px 20px; text-align:center; color:#666;">
+        <span style="font-size:38px; display:block; margin-bottom:8px;">👥</span>
+        <h4 style="margin:0 0 6px; color:var(--green); font-size:18px;">No Matching Members Found</h4>
+        <p style="margin:0; font-size:13.5px;">As club members create accounts and publish their business profiles, they will appear right here.</p>
+      </div>`;
     return;
   }
 
-  const fileName = fileInput.files[0].name;
-  msg.style.display = 'block';
-  msg.innerHTML = `✅ <strong>Slip Uploaded Successfully!</strong> File <em>${fileName}</em> for <strong>${levy}</strong> has been received and queued for Financial Secretary reconciliation.`;
-  fileInput.value = '';
+  members.forEach((m, index) => {
+    const card = document.createElement('div');
+    card.className = 'member-card';
+    const origin = [m.hometown, m.lga].filter(Boolean).join(', ') || 'Imo State';
+    const biz = m.business && m.business.name ? m.business : null;
+    const site = biz ? safeUrl(biz.website) : '';
 
-  // Update status in table
-  if (levy.includes('Annual')) {
-    const el = document.getElementById('status-annual');
-    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
-  } else if (levy.includes('Welfare')) {
-    const el = document.getElementById('status-welfare');
-    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
-  } else if (levy.includes('Induction')) {
-    const el = document.getElementById('status-gala');
-    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
-  } else if (levy.includes('Charity')) {
-    const el = document.getElementById('status-charity');
-    if (el) { el.className = 'dues-status-pending'; el.textContent = 'Slip Submitted'; }
+    card.innerHTML = `
+      <div class="member-card-header">
+        <img src="${escapeHtml(m.photo || 'assets/crest-logo.png')}" alt="${escapeHtml(m.name)}" class="member-card-avatar"/>
+        <div>
+          <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 2px; font-size:16px;">${escapeHtml(m.name)}</h4>
+          <div style="font-size:12px; color:var(--gold); font-weight:700;">${escapeHtml(m.role_label || 'Club Member')} • #${index + 1}</div>
+          <div style="font-size:11.5px; color:#556c60;">${escapeHtml(m.occupation || 'Member')} · ${escapeHtml(origin)}</div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#556c60; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px;">
+        <span>🆔 ${escapeHtml(m.id)}</span>
+        <span>✉️ ${escapeHtml(m.email)}</span>
+        ${m.phone ? `<span>📞 ${escapeHtml(m.phone)}</span>` : ''}
+      </div>
+      ${biz ? `
+        <div class="business-box">
+          <div style="font-weight:700; color:var(--green); font-size:13px; display:flex; justify-content:space-between; gap:6px;">
+            <span>💼 ${escapeHtml(biz.name)}</span>
+            <span style="font-size:11px; background:#e8f4ed; color:#1b5e20; padding:1px 6px; border-radius:4px;">${escapeHtml(biz.category)}</span>
+          </div>
+          <p style="margin:4px 0 6px; font-size:12px; color:#555;">${escapeHtml(biz.desc)}</p>
+          <div style="font-size:11.5px; color:#666;">
+            ${biz.phone ? `<span>📞 ${escapeHtml(biz.phone)}</span> · ` : ''}
+            ${biz.address ? `<span>📍 ${escapeHtml(biz.address)}</span>` : ''}
+            ${site ? `<br/><a href="${escapeHtml(site)}" target="_blank" rel="noopener" style="color:var(--green); font-weight:700; text-decoration:underline;">Visit Business Website ↗</a>` : ''}
+          </div>
+        </div>
+      ` : `<div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">No public business published yet.</div>`}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function filterDirectory() {
+  const q = document.getElementById('directory-search').value.toLowerCase();
+  const filtered = ALL_MEMBERS.filter(m =>
+    (m.name || '').toLowerCase().includes(q) ||
+    (m.email || '').toLowerCase().includes(q) ||
+    (m.occupation || '').toLowerCase().includes(q) ||
+    (m.hometown || '').toLowerCase().includes(q) ||
+    (m.lga || '').toLowerCase().includes(q) ||
+    (m.business && ((m.business.name || '').toLowerCase().includes(q) || (m.business.category || '').toLowerCase().includes(q) || (m.business.desc || '').toLowerCase().includes(q)))
+  );
+  populateDirectory(filtered);
+}
+
+function filterDirectoryCategory(cat, btn) {
+  document.querySelectorAll('#tab-directory .filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (cat === 'all') populateDirectory(ALL_MEMBERS);
+  else if (cat === 'business') populateDirectory(ALL_MEMBERS.filter(m => m.business && m.business.name));
+  else if (cat === 'executive') populateDirectory(ALL_MEMBERS.filter(m => isExecRole(m.role)));
+}
+
+// ==========================================
+// TAB 5: EXECUTIVE & FINANCIAL MANAGEMENT
+// ==========================================
+function renderExecutiveDashboard() {
+  if (!currentMember || !isExecRole(currentMember.role)) return;
+
+  const paidTxs = TRANSACTIONS.filter(t => t.status === 'Paid');
+  const pendTxs = TRANSACTIONS.filter(t => t.status === 'Pending Verification');
+  const totalCollected = paidTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+  const totalPend = pendTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+  let totalOutstanding = 0;
+  ALL_MEMBERS.forEach(m => { totalOutstanding += calculateMemberFinancials(m.id).balanceDue; });
+
+  document.getElementById('exec-kpi-collected').textContent = '$' + totalCollected.toFixed(2);
+  document.getElementById('exec-kpi-pending').textContent = '$' + totalPend.toFixed(2);
+  document.getElementById('exec-kpi-pending-cnt').textContent = `${pendTxs.length} awaiting review`;
+  document.getElementById('exec-kpi-members').textContent = ALL_MEMBERS.length;
+  document.getElementById('exec-kpi-outstanding').textContent = '$' + totalOutstanding.toFixed(2);
+
+  // Populate Member & Obligation Dropdowns for Manual Entry
+  const mSel = document.getElementById('admin-pay-member');
+  mSel.innerHTML = '';
+  if (ALL_MEMBERS.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = ''; opt.textContent = 'No registered members yet';
+    mSel.appendChild(opt);
+  } else {
+    ALL_MEMBERS.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id; opt.textContent = `${m.name} (${m.id})`;
+      mSel.appendChild(opt);
+    });
   }
+
+  const oSel = document.getElementById('admin-pay-obligation');
+  oSel.innerHTML = '';
+  OBLIGATIONS.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.id; opt.textContent = `${o.title} ($${Number(o.amount).toFixed(2)})`;
+    oSel.appendChild(opt);
+  });
+  const cust = document.createElement('option');
+  cust.value = 'CUSTOM'; cust.textContent = 'Custom Donation / Fee / Adjustment';
+  oSel.appendChild(cust);
+  syncAdminPayAmount();
+
+  // Pending Verification Queue
+  const pBody = document.getElementById('exec-pending-tbody');
+  pBody.innerHTML = '';
+  if (pendTxs.length === 0) {
+    pBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#777; padding:20px;">No pending payments to verify. All submissions are up to date.</td></tr>`;
+  } else {
+    pendTxs.forEach(tx => {
+      const slipBtn = tx.proof_image ? ` · <a href="${escapeHtml(tx.proof_image)}" target="_blank" style="color:var(--green); text-decoration:underline;">View Slip</a>` : '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(tx.receipt_no)}</strong><br/><small>${escapeHtml((tx.created_at || '').split(' ')[0])}</small></td>
+        <td>${escapeHtml(tx.member_name)}<br/><small>${escapeHtml(tx.member_id)}</small></td>
+        <td>${escapeHtml(tx.obligation_title)}</td>
+        <td>${escapeHtml(tx.method)}<br/><small>${escapeHtml(tx.reference)}${slipBtn}</small></td>
+        <td><strong>$${Number(tx.amount).toFixed(2)}</strong></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn" style="padding:5px 10px; font-size:11.5px; background:#107e3e; color:#fff; border:none; border-radius:5px; cursor:pointer;" onclick="verifyTx('${escapeHtml(tx.tx_id)}', 'Paid')">✅ Approve</button>
+          <button type="button" class="btn" style="padding:5px 10px; font-size:11.5px; background:#c92a2a; color:#fff; border:none; border-radius:5px; cursor:pointer;" onclick="verifyTx('${escapeHtml(tx.tx_id)}', 'Rejected')">❌ Reject</button>
+        </td>`;
+      pBody.appendChild(tr);
+    });
+  }
+
+  // Full Transaction Ledger
+  const q = (document.getElementById('exec-tx-search')?.value || '').toLowerCase();
+  const sf = document.getElementById('exec-tx-status-filter')?.value || 'ALL';
+  const filteredTx = TRANSACTIONS.filter(tx => {
+    if (sf !== 'ALL' && tx.status !== sf) return false;
+    if (!q) return true;
+    return (tx.member_name || '').toLowerCase().includes(q) ||
+           (tx.receipt_no || '').toLowerCase().includes(q) ||
+           (tx.method || '').toLowerCase().includes(q) ||
+           (tx.obligation_title || '').toLowerCase().includes(q);
+  });
+
+  const lBody = document.getElementById('exec-ledger-tbody');
+  lBody.innerHTML = '';
+  if (filteredTx.length === 0) {
+    lBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#777; padding:20px;">No transactions match current filters.</td></tr>`;
+  } else {
+    filteredTx.forEach(tx => {
+      const cls = tx.status === 'Paid' ? 'dues-status-paid' : (tx.status === 'Rejected' ? 'dues-status-due' : 'dues-status-pending');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(tx.receipt_no)}</strong><br/><small>${escapeHtml((tx.created_at || '').split(' ')[0])}</small></td>
+        <td>${escapeHtml(tx.member_name)}</td>
+        <td>${escapeHtml(tx.obligation_title)}</td>
+        <td>${escapeHtml(tx.method)}<br/><small>${escapeHtml(tx.reference)}</small></td>
+        <td><strong>$${Number(tx.amount).toFixed(2)}</strong></td>
+        <td><span class="${cls}">${escapeHtml(tx.status)}</span></td>`;
+      lBody.appendChild(tr);
+    });
+  }
+
+  // Membership & RBAC Roster Table
+  const emBody = document.getElementById('exec-members-tbody');
+  emBody.innerHTML = '';
+  if (ALL_MEMBERS.length === 0) {
+    emBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777; padding:20px;">No members registered yet.</td></tr>`;
+  } else {
+    ALL_MEMBERS.forEach(m => {
+      const f = calculateMemberFinancials(m.id);
+      const roleOpts = ['member', 'secretary', 'treasurer', 'financial_secretary', 'president', 'admin']
+        .map(r => `<option value="${r}" ${(m.role || 'member') === r ? 'selected' : ''}>${r.replace('_', ' ').toUpperCase()}</option>`).join('');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(m.name)}</strong><br/><small>${escapeHtml(m.id)}</small></td>
+        <td>${escapeHtml(m.email)}<br/><small>${escapeHtml([m.hometown, m.lga].filter(Boolean).join(', '))}</small></td>
+        <td>Paid: <strong style="color:#107e3e;">$${f.totalPaid.toFixed(2)}</strong><br/>Due: <strong style="color:${f.balanceDue > 0 ? '#c92a2a' : '#107e3e'};">$${f.balanceDue.toFixed(2)}</strong></td>
+        <td>
+          <select onchange="changeMemberRole('${escapeHtml(m.id)}', this.value)" style="padding:5px 8px; border-radius:6px; border:1px solid #ccc; font-size:12px;">
+            ${roleOpts}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="btn" style="padding:5px 10px; font-size:11.5px; background:#fffbeb; color:#92400e; border:1px solid #d97706; border-radius:6px; cursor:pointer;" onclick="sendReminderToMember('${escapeHtml(m.id)}')">🔔 Remind</button>
+        </td>`;
+      emBody.appendChild(tr);
+    });
+  }
+}
+
+function syncAdminPayAmount() {
+  const id = document.getElementById('admin-pay-obligation').value;
+  const f = OBLIGATIONS.find(o => o.id === id);
+  if (f) document.getElementById('admin-pay-amount').value = Number(f.amount).toFixed(2);
+}
+
+async function handleAdminManualPayment(e) {
+  e.preventDefault();
+  const memberId = document.getElementById('admin-pay-member').value;
+  if (!memberId) { alert('Please register at least one member first.'); return; }
+  const oblId = document.getElementById('admin-pay-obligation').value;
+  const f = OBLIGATIONS.find(o => o.id === oblId);
+  const oblTitle = f ? f.title : 'Manual Payment / Donation';
+  const category = f ? f.type : 'Dues';
+  const amount = parseFloat(document.getElementById('admin-pay-amount').value || '0');
+  const method = document.getElementById('admin-pay-method').value;
+  const ref = document.getElementById('admin-pay-ref').value.trim();
+
+  const fd = new FormData();
+  fd.append('api_action', 'admin_record_manual');
+  fd.append('member_id', memberId);
+  fd.append('obligation_id', oblId);
+  fd.append('obligation_title', oblTitle);
+  fd.append('category', category);
+  fd.append('amount', amount.toFixed(2));
+  fd.append('method', method);
+  fd.append('reference', ref);
+
+  const res = await postMembersApi(fd);
+  if (res && res.success) {
+    TRANSACTIONS = res.transactions || TRANSACTIONS;
+    REMINDERS = res.reminders || REMINDERS;
+  } else if (res && !res.success) {
+    alert(res.message); return;
+  } else {
+    const m = ALL_MEMBERS.find(x => x.id === memberId);
+    const rec = 'IMO-REC-2026-' + String(TRANSACTIONS.length + 1).padStart(4, '0');
+    TRANSACTIONS.unshift({
+      tx_id: 'TXN-' + Date.now(), receipt_no: rec, member_id: m.id, member_name: m.name, member_email: m.email,
+      obligation_id: oblId, obligation_title: oblTitle, category, amount: Number(amount.toFixed(2)),
+      method, reference: ref, status: 'Paid', recorded_by: currentMember.id,
+      created_at: new Date().toISOString().replace('T', ' ').slice(0, 19)
+    });
+    REMINDERS.push({
+      id: 'MAN-' + Date.now(), member_id: m.id, type: 'confirmation',
+      title: `Manual Payment Credited (${rec})`,
+      message: `Treasury recorded $${amount.toFixed(2)} for ${oblTitle} via ${method}. Receipt: ${rec}.`,
+      created_at: new Date().toLocaleDateString()
+    });
+  }
+  saveLocalCaches();
+  renderFinancialTab();
+  renderExecutiveDashboard();
+  alert('✅ Manual payment recorded and official receipt generated!');
+}
+
+async function verifyTx(txId, decision) {
+  const fd = new FormData();
+  fd.append('api_action', 'admin_verify_tx');
+  fd.append('tx_id', txId);
+  fd.append('decision', decision);
+  const res = await postMembersApi(fd);
+  if (res && res.success) {
+    TRANSACTIONS = res.transactions || TRANSACTIONS;
+    REMINDERS = res.reminders || REMINDERS;
+  } else {
+    const tx = TRANSACTIONS.find(t => t.tx_id === txId);
+    if (tx) tx.status = decision;
+  }
+  saveLocalCaches();
+  populateUserData();
+  renderFinancialTab();
+  renderExecutiveDashboard();
+}
+
+async function handleAdminAddObligation(e) {
+  e.preventDefault();
+  const title = document.getElementById('new-obl-title').value.trim();
+  const type = document.getElementById('new-obl-type').value;
+  const amount = parseFloat(document.getElementById('new-obl-amount').value || '0');
+  const period = document.getElementById('new-obl-period').value.trim();
+  const due = document.getElementById('new-obl-due').value;
+  const desc = document.getElementById('new-obl-desc').value.trim();
+
+  const fd = new FormData();
+  fd.append('api_action', 'admin_add_obligation');
+  fd.append('title', title);
+  fd.append('type', type);
+  fd.append('amount', amount.toFixed(2));
+  fd.append('period', period);
+  fd.append('due_date', due);
+  fd.append('desc', desc);
+
+  const res = await postMembersApi(fd);
+  if (res && res.success && res.obligations) {
+    OBLIGATIONS = res.obligations;
+  } else {
+    OBLIGATIONS.push({ id: 'OBL-' + Date.now(), title, type, period, amount: Number(amount.toFixed(2)), due_date: due, desc });
+  }
+  saveLocalCaches();
+  e.target.reset();
+  populateUserData();
+  renderFinancialTab();
+  renderExecutiveDashboard();
+  alert('✅ New club obligation added for all members!');
+}
+
+async function changeMemberRole(memberId, role) {
+  const fd = new FormData();
+  fd.append('api_action', 'admin_set_role');
+  fd.append('member_id', memberId);
+  fd.append('role', role);
+  const res = await postMembersApi(fd);
+  if (res && res.success && res.all_members) {
+    ALL_MEMBERS = res.all_members;
+  } else {
+    const m = ALL_MEMBERS.find(x => x.id === memberId);
+    if (m) { m.role = role; m.role_label = role.replace('_', ' ').toUpperCase(); }
+  }
+  saveLocalCaches();
+  renderExecutiveDashboard();
+  populateDirectory(ALL_MEMBERS);
+}
+
+async function sendReminderToMember(targetId) {
+  const fd = new FormData();
+  fd.append('api_action', 'admin_send_reminder');
+  fd.append('member_id', targetId);
+  const res = await postMembersApi(fd);
+  if (res && res.success && res.reminders) {
+    REMINDERS = res.reminders;
+  } else {
+    ALL_MEMBERS.forEach(m => {
+      if (targetId !== 'ALL' && m.id !== targetId) return;
+      REMINDERS.push({
+        id: 'REM-' + Date.now() + Math.random(), member_id: m.id, type: 'reminder',
+        title: 'Outstanding Balance Reminder',
+        message: 'Reminder: Please review your club dues/levies balance and submit your payment or transfer slip.',
+        created_at: new Date().toLocaleDateString()
+      });
+    });
+  }
+  saveLocalCaches();
+  renderFinancialTab();
+  alert('🔔 Automated outstanding balance reminder dispatched!');
+}
+
+function exportFinancialCsv() {
+  const headers = ['Receipt No', 'Date', 'Member ID', 'Member Name', 'Email', 'Obligation', 'Category', 'Platform/Method', 'Reference', 'Amount USD', 'Status'];
+  const rows = TRANSACTIONS.map(tx => [
+    tx.receipt_no, tx.created_at, tx.member_id, tx.member_name, tx.member_email,
+    tx.obligation_title, tx.category, tx.method, tx.reference, Number(tx.amount).toFixed(2), tx.status
+  ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'imolites_financial_report_' + new Date().toISOString().split('T')[0] + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
 </script>
 
@@ -1308,7 +2297,6 @@ function submitProofSlip() {
     <div class="copyright">© <span id="yr">2026</span> Imolites in Diaspora Social Club USA · Powered by <strong>Digimadi media</strong> · Official crest retained without redesign.</div>
   </div>
 </footer>
-
 <script>
 (function() {
   var yr = document.querySelector('#yr');
