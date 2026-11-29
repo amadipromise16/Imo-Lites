@@ -913,7 +913,7 @@ function updateStats(photos) {
   if (statExec) statExec.textContent = photos.filter(p => p.category === 'executive').length;
   if (statTrustees) statTrustees.textContent = photos.filter(p => p.category === 'trustees').length;
   if (statInductComm) statInductComm.textContent = photos.filter(p => p.category === 'induction_committee').length;
-  if (statInduction) statInduction.textContent = photos.filter(p => p.category === 'events').length;
+  if (statInduction) statInduction.textContent = photos.filter(p => p.category === 'events' || p.category === 'induction').length;
   if (statComm) statComm.textContent = photos.filter(p => p.category === 'community').length;
 
   document.getElementById('cnt-all') && (document.getElementById('cnt-all').textContent = photos.length);
@@ -922,7 +922,7 @@ function updateStats(photos) {
   document.getElementById('cnt-exec') && (document.getElementById('cnt-exec').textContent = photos.filter(p => p.category === 'executive').length);
   document.getElementById('cnt-trustees') && (document.getElementById('cnt-trustees').textContent = photos.filter(p => p.category === 'trustees').length);
   document.getElementById('cnt-induct-comm') && (document.getElementById('cnt-induct-comm').textContent = photos.filter(p => p.category === 'induction_committee').length);
-  document.getElementById('cnt-events') && (document.getElementById('cnt-events').textContent = photos.filter(p => p.category === 'events').length);
+  document.getElementById('cnt-events') && (document.getElementById('cnt-events').textContent = photos.filter(p => p.category === 'events' || p.category === 'induction').length);
   document.getElementById('cnt-comm') && (document.getElementById('cnt-comm').textContent = photos.filter(p => p.category === 'community').length);
   document.getElementById('cnt-heritage') && (document.getElementById('cnt-heritage').textContent = photos.filter(p => p.category === 'heritage').length);
   document.getElementById('cnt-branding') && (document.getElementById('cnt-branding').textContent = photos.filter(p => p.category === 'branding').length);
@@ -934,7 +934,9 @@ function renderAdminGrid() {
 
   const filtered = activeAdminFilter === 'all' 
     ? allPhotosList 
-    : allPhotosList.filter(p => p.category === activeAdminFilter);
+    : (activeAdminFilter === 'events'
+        ? allPhotosList.filter(p => p.category === 'events' || p.category === 'induction')
+        : allPhotosList.filter(p => p.category === activeAdminFilter));
 
   if (filtered.length === 0) {
     adminPhotosGrid.innerHTML = '<div style="padding:40px; text-align:center; color:#6b786e; grid-column:1/-1;">No photos found in this category.</div>';
@@ -952,7 +954,7 @@ function renderAdminGrid() {
     else if (photo.category === 'trustees') { badgeClass = 'badge-trustees-admin'; badgeLabel = 'Trustees & Founder'; }
     else if (photo.category === 'induction_committee') { badgeClass = 'badge-induct-comm-admin'; badgeLabel = 'Induction Comm'; }
     else if (photo.category === 'community') { badgeClass = 'badge-comm-admin'; badgeLabel = 'Community Snap'; }
-    else if (photo.category === 'events') { badgeClass = 'badge-event-admin'; badgeLabel = '2026 Honoree'; }
+    else if (photo.category === 'events' || photo.category === 'induction') { badgeClass = 'badge-event-admin'; badgeLabel = (photo.category === 'induction') ? '2026 Induction' : '2026 Honoree'; }
 
     const photoId = photo.id || photo.image;
     const photoTitle = photo.title || photo.alt || 'Photo';
@@ -990,7 +992,7 @@ function renderAdminGrid() {
       editPhotoImage.value = img;
       editPhotoTitle.value = photo.title || photo.alt || '';
       editPhotoSubtitle.value = photo.subtitle || '';
-      editPhotoCategory.value = photo.category || 'community';
+      editPhotoCategory.value = (photo.category === 'events') ? 'induction' : (photo.category || 'community');
       editPreviewThumb.src = photo.image;
 
       editModal.style.display = 'flex';
@@ -1019,6 +1021,17 @@ function renderAdminGrid() {
         formData.append('image', img);
 
         await fetch('admin-api.php?action=delete_photo', { method: 'POST', body: formData });
+      } catch(e) {}
+
+      try {
+        const delList = JSON.parse(localStorage.getItem('imolites_deleted_photos') || '[]');
+        if (id && !delList.includes(id)) delList.push(id);
+        if (img && !delList.includes(img)) delList.push(img);
+        localStorage.setItem('imolites_deleted_photos', JSON.stringify(delList));
+
+        const admList = JSON.parse(localStorage.getItem('imolites_admin_photos') || '[]');
+        const nextAdm = admList.filter(p => !(p.id === id || p.image === img));
+        localStorage.setItem('imolites_admin_photos', JSON.stringify(nextAdm));
       } catch(e) {}
 
       allPhotosList = allPhotosList.filter(p => !(p.id === id || p.image === img));

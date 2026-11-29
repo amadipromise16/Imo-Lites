@@ -30,44 +30,7 @@ function save_json_array($path, $data) {
 }
 
 function default_obligations_list() {
-    return [
-        [
-            'id' => 'OBL-ANNUAL-2026',
-            'title' => '2026 Annual Club Dues',
-            'type' => 'Dues',
-            'period' => 'Annual 2026',
-            'amount' => 200.00,
-            'due_date' => '2026-12-31',
-            'desc' => 'Mandatory annual membership dues for active members'
-        ],
-        [
-            'id' => 'OBL-WELFARE-2026',
-            'title' => 'Monthly Welfare & Benevolence Levy',
-            'type' => 'Levy',
-            'period' => 'Monthly ($20/mo)',
-            'amount' => 240.00,
-            'due_date' => '2026-12-31',
-            'desc' => 'Member welfare support, births, weddings and bereavements'
-        ],
-        [
-            'id' => 'OBL-GALA-2026',
-            'title' => '2026 Induction & End of Year Gala Fee',
-            'type' => 'Event Fee',
-            'period' => 'Nov 14, 2026 Gala',
-            'amount' => 150.00,
-            'due_date' => '2026-11-14',
-            'desc' => 'Gala ballroom hall, banquet and celebration event fee'
-        ],
-        [
-            'id' => 'OBL-CHARITY-2026',
-            'title' => 'School for the Deaf Charity Wall Fund (Orodo)',
-            'type' => 'Donation',
-            'period' => 'Special Outreach',
-            'amount' => 100.00,
-            'due_date' => '2026-12-31',
-            'desc' => 'Humanitarian perimeter wall reconstruction support in Imo State'
-        ]
-    ];
+    return [];
 }
 
 function is_reserved_admin_email($email) {
@@ -169,7 +132,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
 
     $members      = load_json_array($members_file, []);
     $obligations  = load_json_array($obligations_file, default_obligations_list());
-    if (empty($obligations)) $obligations = default_obligations_list();
     $transactions = load_json_array($tx_file, []);
     $reminders    = load_json_array($reminders_file, []);
 
@@ -225,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             'member_id' => $member_id,
             'type' => 'welcome',
             'title' => 'Welcome to Imolites in Diaspora Back Office!',
-            'message' => 'Complete your profile (photo, hometown, LGA & occupation) and review your 2026 club dues schedule.',
+            'message' => 'Complete your member profile (photo, hometown, LGA & occupation), showcase your business in the directory, and manage dues or donations anytime.',
             'created_at' => date('Y-m-d H:i')
         ];
         save_json_array($reminders_file, $reminders);
@@ -450,12 +412,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             echo json_encode(['success' => false, 'message' => 'Unauthorized action.']);
             exit;
         }
+        $biz_website = trim($_POST['biz_website'] ?? '');
+        if ($biz_website !== '' && !preg_match('/^https?:\/\//i', $biz_website)) {
+            $biz_website = 'https://' . $biz_website;
+        }
         $biz = [
             'name' => trim($_POST['biz_name'] ?? ''),
             'category' => trim($_POST['biz_category'] ?? ''),
             'phone' => trim($_POST['biz_phone'] ?? ''),
             'email' => trim($_POST['biz_email'] ?? ''),
-            'website' => trim($_POST['biz_website'] ?? ''),
+            'website' => $biz_website,
             'address' => trim($_POST['biz_address'] ?? ''),
             'desc' => trim($_POST['biz_desc'] ?? '')
         ];
@@ -772,7 +738,6 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 
 $members_data     = load_json_array($members_file, []);
 $obligations_data = load_json_array($obligations_file, default_obligations_list());
-if (empty($obligations_data)) $obligations_data = default_obligations_list();
 $tx_data          = load_json_array($tx_file, []);
 $reminders_data   = load_json_array($reminders_file, []);
 
@@ -782,7 +747,14 @@ $clean_members = array_values(array_filter(array_map('sanitize_member', $members
 $sess_member = null;
 $sess_id = $_SESSION['imolites_member_id'] ?? '';
 if ($sess_id === 'IMO-ADMIN') {
-    $sess_member = [
+    $stored_admin = null;
+    foreach ($clean_members as $cm) {
+        if (($cm['id'] ?? '') === 'IMO-ADMIN' || is_reserved_admin_email($cm['email'] ?? '')) {
+            $stored_admin = $cm;
+            break;
+        }
+    }
+    $sess_member = array_merge([
         'id' => 'IMO-ADMIN',
         'name' => 'Imolites Admin',
         'email' => 'imolitesusa2@gmail.com',
@@ -796,8 +768,12 @@ if ($sess_id === 'IMO-ADMIN') {
         'chapter' => 'USA Chapter',
         'address' => '',
         'photo' => 'assets/crest-logo.png',
-        'is_admin' => true
-    ];
+        'business' => null
+    ], is_array($stored_admin) ? $stored_admin : []);
+    $sess_member['id'] = 'IMO-ADMIN';
+    $sess_member['role'] = 'admin';
+    $sess_member['role_label'] = 'Club Administrator';
+    $sess_member['is_admin'] = true;
 } elseif ($sess_id) {
     foreach ($clean_members as $cm) {
         if (($cm['id'] ?? '') === $sess_id) { $sess_member = $cm; break; }
@@ -1135,7 +1111,7 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div>
                   <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Website URL</label>
-                  <input type="url" id="biz-website" placeholder="https://..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
+                  <input type="text" id="biz-website" placeholder="https://yourcompany.com" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;"/>
                 </div>
               </div>
               <div style="margin-bottom:12px;">
@@ -1175,6 +1151,9 @@ require __DIR__ . '/includes/header.php';
                 <span id="preview-biz-email"></span>
                 <span id="preview-biz-address"></span>
                 <span id="preview-biz-website" style="display:none;">🌐 <a href="#" target="_blank" rel="noopener" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>
+              </div>
+              <div style="margin-top:14px;">
+                <button type="button" class="btn" style="background:#f4efe4; color:var(--green); border:1px solid var(--gold); padding:8px 14px; border-radius:6px; font-weight:700; font-size:12.5px; cursor:pointer;" onclick="switchPortalTab('directory', document.getElementById('tab-btn-directory'))">👥 View Listing in Directory →</button>
               </div>
             </div>
           </div>
@@ -1378,7 +1357,7 @@ require __DIR__ . '/includes/header.php';
               <div class="portal-form-row" style="margin-bottom:10px;">
                 <div>
                   <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Amount ($ USD)</label>
-                  <input type="number" step="0.01" min="1" id="admin-pay-amount" placeholder="200.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+                  <input type="number" step="0.01" min="1" id="admin-pay-amount" placeholder="0.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
                 </div>
                 <div>
                   <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Payment Method</label>
@@ -1424,7 +1403,7 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div>
                   <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:3px;">Amount ($ USD)</label>
-                  <input type="number" step="0.01" min="1" id="new-obl-amount" placeholder="100.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
+                  <input type="number" step="0.01" min="1" id="new-obl-amount" placeholder="0.00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #ccc; font-size:13.5px;" required/>
                 </div>
               </div>
               <div class="portal-form-row" style="margin-bottom:10px;">
@@ -1563,7 +1542,7 @@ require __DIR__ . '/includes/header.php';
 
       <div style="margin-bottom:14px;">
         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Amount ($ USD)</label>
-        <input type="number" step="0.01" min="1" id="pay-amount" value="200.00" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid var(--gold); font-size:17px; font-weight:800; color:var(--green);" required/>
+        <input type="number" step="0.01" min="1" id="pay-amount" value="" placeholder="0.00" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid var(--gold); font-size:17px; font-weight:800; color:var(--green);" required/>
       </div>
 
       <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--green);">Select Payment Platform</label>
@@ -1649,25 +1628,23 @@ let OBLIGATIONS   = <?= json_encode($obligations_data, JSON_UNESCAPED_SLASHES | 
 let TRANSACTIONS  = <?= json_encode($initial_tx, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 let REMINDERS     = <?= json_encode($initial_rem, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 
-const DEFAULT_OBLIGATIONS = [
-  { id: 'OBL-ANNUAL-2026', title: '2026 Annual Club Dues', type: 'Dues', period: 'Annual 2026', amount: 200.00, due_date: '2026-12-31', desc: 'Mandatory annual membership dues for active members' },
-  { id: 'OBL-WELFARE-2026', title: 'Monthly Welfare & Benevolence Levy', type: 'Levy', period: 'Monthly ($20/mo)', amount: 240.00, due_date: '2026-12-31', desc: 'Member welfare support, births, weddings and bereavements' },
-  { id: 'OBL-GALA-2026', title: '2026 Induction & End of Year Gala Fee', type: 'Event Fee', period: 'Nov 14, 2026 Gala', amount: 150.00, due_date: '2026-11-14', desc: 'Gala ballroom hall, banquet and celebration event fee' },
-  { id: 'OBL-CHARITY-2026', title: 'School for the Deaf Charity Wall Fund (Orodo)', type: 'Donation', period: 'Special Outreach', amount: 100.00, due_date: '2026-12-31', desc: 'Humanitarian perimeter wall reconstruction support in Imo State' }
-];
+const DEFAULT_OBLIGATIONS = [];
+const IS_STATIC_FALLBACK = (window.location.protocol === 'file:' || window.location.hostname.includes('github.io') || /\.html?$/i.test(window.location.pathname));
 
 if (!Array.isArray(ALL_MEMBERS)) ALL_MEMBERS = [];
-if (!Array.isArray(OBLIGATIONS) || OBLIGATIONS.length === 0) OBLIGATIONS = DEFAULT_OBLIGATIONS;
+if (!Array.isArray(OBLIGATIONS)) OBLIGATIONS = [];
 if (!Array.isArray(TRANSACTIONS)) TRANSACTIONS = [];
 if (!Array.isArray(REMINDERS)) REMINDERS = [];
 
 // Merge static localStorage caches when running on static HTML / GitHub Pages
 (function syncLocalFallbackCaches() {
+  try { localStorage.removeItem('imolites_obligations_v1'); } catch(e) {}
+  if (!IS_STATIC_FALLBACK) return;
   try {
     const lsMem = JSON.parse(localStorage.getItem('imolites_registered_members') || 'null');
     if (Array.isArray(lsMem) && lsMem.length > ALL_MEMBERS.length) ALL_MEMBERS = lsMem;
 
-    const lsObl = JSON.parse(localStorage.getItem('imolites_obligations_v1') || 'null');
+    const lsObl = JSON.parse(localStorage.getItem('imolites_obligations_v2') || 'null');
     if (Array.isArray(lsObl) && lsObl.length > OBLIGATIONS.length) OBLIGATIONS = lsObl;
 
     const lsTx = JSON.parse(localStorage.getItem('imolites_transactions_v1') || 'null');
@@ -1717,7 +1694,7 @@ function setLocalPassword(email, pass) {
 function saveLocalCaches() {
   try {
     localStorage.setItem('imolites_registered_members', JSON.stringify(ALL_MEMBERS));
-    localStorage.setItem('imolites_obligations_v1', JSON.stringify(OBLIGATIONS));
+    localStorage.setItem('imolites_obligations_v2', JSON.stringify(OBLIGATIONS));
     localStorage.setItem('imolites_transactions_v1', JSON.stringify(TRANSACTIONS));
     localStorage.setItem('imolites_reminders_v1', JSON.stringify(REMINDERS));
     if (currentMember) {
@@ -1769,7 +1746,7 @@ function compressMemberPhoto(file, maxSize = 600, quality = 0.82) {
 
 // Check Session on Load
 document.addEventListener('DOMContentLoaded', () => {
-  if (!currentMember) {
+  if (!currentMember && IS_STATIC_FALLBACK) {
     try {
       const saved = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
       if (saved) currentMember = JSON.parse(saved);
@@ -1844,7 +1821,7 @@ function handleSignupSubmit(e) {
       REMINDERS.push({
         id: 'REM-' + Date.now(), member_id: currentMember.id, type: 'welcome',
         title: 'Welcome to Imolites in Diaspora Back Office!',
-        message: 'Complete your profile (photo, hometown, LGA & occupation) and review your 2026 club dues schedule.',
+        message: 'Complete your member profile (photo, hometown, LGA & occupation), showcase your business in the directory, and manage dues or donations anytime.',
         created_at: new Date().toLocaleDateString()
       });
       setLocalPassword(email, pass);
@@ -1946,7 +1923,8 @@ function handleResetPasswordSubmit(e) {
   fd.append('code', code);
   fd.append('new_password', np);
 
-  postMembersApi(fd).then(() => {
+  postMembersApi(fd).then((res) => {
+    if (res && !res.success) { alert(res.message || 'Unable to reset password.'); return; }
     setLocalPassword(resetTargetEmail, np);
     alert('✅ Password reset successfully! You can now sign in with your new password.');
     showAuthView('login');
@@ -2046,13 +2024,15 @@ function populateUserData() {
   const remBanner = document.getElementById('outstanding-reminder-banner');
   if (fin.balanceDue <= 0) {
     statusPill.className = 'dues-status-paid';
-    statusPill.textContent = 'Paid in Full • Good Standing';
+    statusPill.textContent = (fin.totalObligations <= 0 && fin.totalPaid <= 0)
+      ? 'Active Member · Balance Due: $0.00'
+      : 'Paid in Full · $0.00 Balance';
     remBanner.style.display = 'none';
   } else {
     statusPill.className = 'dues-status-due';
     statusPill.textContent = `Balance Due: $${fin.balanceDue.toFixed(2)}`;
     remBanner.style.display = 'flex';
-    document.getElementById('reminder-banner-text').textContent = `You have an outstanding club balance of $${fin.balanceDue.toFixed(2)} across your 2026 Dues, Levies & Outreach obligations.`;
+    document.getElementById('reminder-banner-text').textContent = `You have an outstanding club balance of $${fin.balanceDue.toFixed(2)} across your active club dues, levies & outreach obligations.`;
   }
 
   const photo = currentMember.photo || 'assets/crest-logo.png';
@@ -2156,19 +2136,21 @@ function showActiveBusinessPreview(biz) {
 function saveBusinessInfo(e) {
   e.preventDefault();
   if (!currentMember) return;
+  let rawWebsite = document.getElementById('biz-website').value.trim();
+  if (rawWebsite && !/^https?:\/\//i.test(rawWebsite)) rawWebsite = 'https://' + rawWebsite;
   const biz = {
     name: document.getElementById('biz-name').value.trim(),
     category: document.getElementById('biz-category').value,
     phone: document.getElementById('biz-phone').value.trim(),
     email: document.getElementById('biz-email').value.trim(),
-    website: document.getElementById('biz-website').value.trim(),
+    website: rawWebsite,
     address: document.getElementById('biz-address').value.trim(),
     desc: document.getElementById('biz-desc').value.trim()
   };
   currentMember.business = biz;
   const idx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
-  if (idx >= 0) ALL_MEMBERS[idx].business = biz;
-  else ALL_MEMBERS.push(currentMember);
+  if (idx >= 0) ALL_MEMBERS[idx] = Object.assign({}, ALL_MEMBERS[idx], currentMember);
+  else ALL_MEMBERS.push(Object.assign({}, currentMember));
 
   const fd = new FormData();
   fd.append('api_action', 'publish_business');
@@ -2182,9 +2164,15 @@ function saveBusinessInfo(e) {
   fd.append('biz_desc', biz.desc);
 
   postMembersApi(fd).then(res => {
+    if (res && !res.success) { alert(res.message || 'Unable to publish business listing.'); return; }
+    if (res && res.success && res.member) currentMember = res.member;
     if (res && res.success && res.all_members) ALL_MEMBERS = res.all_members;
     saveLocalCaches();
     showActiveBusinessPreview(biz);
+    const dirSearch = document.getElementById('directory-search');
+    if (dirSearch) dirSearch.value = '';
+    const dirBtns = document.querySelectorAll('#tab-directory .filter');
+    dirBtns.forEach((b, i) => b.classList.toggle('active', i === 0));
     populateDirectory(ALL_MEMBERS);
     alert('🎉 Your business listing is now live in the Club Business Directory!');
   });
@@ -2214,11 +2202,20 @@ function renderFinancialTab() {
   document.getElementById('kpi-total-pending').textContent = '$' + fin.totalPending.toFixed(2);
   document.getElementById('kpi-balance-due').textContent = '$' + fin.balanceDue.toFixed(2);
   document.getElementById('kpi-balance-due').style.color = fin.balanceDue <= 0 ? '#107e3e' : '#c92a2a';
-  document.getElementById('kpi-balance-note').textContent = fin.balanceDue <= 0 ? 'All 2026 obligations cleared!' : 'Outstanding dues / levies';
+  document.getElementById('kpi-balance-note').textContent = (fin.totalObligations <= 0 && fin.balanceDue <= 0)
+    ? 'No dues or levies set yet ($0.00 balance)'
+    : (fin.balanceDue <= 0 ? 'All club obligations cleared!' : 'Outstanding dues / levies');
 
   // Obligations Schedule Table
   const tbody = document.getElementById('obligations-tbody');
   tbody.innerHTML = '';
+  if (OBLIGATIONS.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#556c60; padding:26px 16px;">
+      <div style="font-size:22px; margin-bottom:6px;">💵</div>
+      <strong>Current Dues &amp; Levies: $0.00</strong><br/>
+      <span style="font-size:12.5px;">No pre-set club dues or levies are scheduled at this time. Click <strong>Make Custom Donation / Payment</strong> above anytime you want to submit a payment.</span>
+    </td></tr>`;
+  } else {
   OBLIGATIONS.forEach(o => {
     const paid = fin.obligPaidMap[o.id] || 0;
     const pend = fin.obligPendMap[o.id] || 0;
@@ -2243,6 +2240,7 @@ function renderFinancialTab() {
     `;
     tbody.appendChild(tr);
   });
+  }
 
   // Payment History Table
   const hbody = document.getElementById('member-history-tbody');
@@ -2313,7 +2311,8 @@ function onPayObligationChange() {
   const amtEl = document.getElementById('pay-amount');
   if (val === 'CUSTOM') {
     customBox.style.display = 'grid';
-    amtEl.value = '50.00';
+    amtEl.value = '';
+    amtEl.placeholder = '0.00';
   } else {
     customBox.style.display = 'none';
     const found = OBLIGATIONS.find(o => o.id === val);
@@ -2708,7 +2707,7 @@ function renderExecutiveDashboard() {
 function syncAdminPayAmount() {
   const id = document.getElementById('admin-pay-obligation').value;
   const f = OBLIGATIONS.find(o => o.id === id);
-  if (f) document.getElementById('admin-pay-amount').value = Number(f.amount).toFixed(2);
+  document.getElementById('admin-pay-amount').value = f ? Number(f.amount).toFixed(2) : '';
 }
 
 async function handleAdminManualPayment(e) {

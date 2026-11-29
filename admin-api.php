@@ -251,7 +251,7 @@ if ($action === 'list_all') {
 // 5. ACTION: ADMIN UPLOAD PHOTO TO ANY SECTION
 if ($action === 'upload_photo') {
     $category = trim($_POST['category'] ?? 'executive');
-    $allowedCategories = ['brochure', 'charity', 'executive', 'trustees', 'induction_committee', 'events', 'community', 'heritage', 'branding'];
+    $allowedCategories = ['brochure', 'charity', 'executive', 'trustees', 'induction_committee', 'induction', 'events', 'community', 'heritage', 'branding'];
     if (!in_array($category, $allowedCategories)) {
         $category = 'executive';
     }
