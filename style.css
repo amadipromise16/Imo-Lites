@@ -2015,4 +2015,89 @@ img {
   }
 }
 
+/* Password Eye Visibility Toggle */
+.pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.pass-wrap input {
+  padding-right: 44px !important;
+}
+.pass-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: #556c60;
+  transition: background 0.15s ease;
+}
+.pass-toggle-btn:hover {
+  background: rgba(7, 46, 30, 0.08);
+}
+
+/* Business Picture Upload & 2-Slot Showcase */
+.biz-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eaf4ee;
+  color: var(--green);
+  border: 1px solid #b7dfc3;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.biz-slot-pill.limit-full {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+.biz-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #faf7ee;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.biz-upload-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.biz-preview-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+.biz-directory-thumb {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(7, 46, 30, 0.12);
+  margin-bottom: 8px;
+  display: block;
+}
+
+
 

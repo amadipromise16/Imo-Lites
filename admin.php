@@ -503,7 +503,10 @@ if ($is_logged_in) {
         </div>
         <div class="form-group">
           <label for="admin-password">Password</label>
-          <input type="password" id="admin-password" name="password" placeholder="••••••••••••" required/>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="admin-password" name="password" placeholder="••••••••••••" style="padding-right:44px;" required/>
+            <button type="button" id="toggle-admin-pass-btn" aria-label="Show password" title="Show / Hide Password" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; border:none; font-size:18px; line-height:1; cursor:pointer; padding:5px 7px; border-radius:6px;">👁️</button>
+          </div>
         </div>
         <button type="submit" class="login-btn" id="login-btn">Log In to Admin Portal →</button>
       </form>
@@ -765,6 +768,17 @@ const CLOUD_KV_ENDPOINT = 'https://kvs.ix.workers.dev/imolites/community-photos'
 const STORAGE_KEY = 'imolites_community_photos_v6';
 
 <?php if (!$is_logged_in): ?>
+// Password Toggle
+const toggleAdminPassBtn = document.getElementById('toggle-admin-pass-btn');
+const adminPassEl = document.getElementById('admin-password');
+toggleAdminPassBtn?.addEventListener('click', function() {
+  if (!adminPassEl) return;
+  const showing = adminPassEl.type === 'text';
+  adminPassEl.type = showing ? 'password' : 'text';
+  this.textContent = showing ? '👁️' : '🙈';
+  this.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+});
+
 // Login Controller
 const loginForm = document.getElementById('admin-login-form');
 const loginAlert = document.getElementById('login-alert');

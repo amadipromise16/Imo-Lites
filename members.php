@@ -17,6 +17,7 @@ $members_file     = $data_dir . '/members_data.json';
 $obligations_file = $data_dir . '/obligations_data.json';
 $tx_file          = $data_dir . '/transactions_data.json';
 $reminders_file   = $data_dir . '/reminders_data.json';
+$resets_file      = $data_dir . '/password_resets.json';
 
 function load_json_array($path, $fallback = []) {
     if (!file_exists($path)) return $fallback;
@@ -27,6 +28,54 @@ function load_json_array($path, $fallback = []) {
 
 function save_json_array($path, $data) {
     return @file_put_contents($path, json_encode(array_values($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+}
+
+function load_json_map($path) {
+    if (!file_exists($path)) return [];
+    $raw = @file_get_contents($path);
+    $decoded = $raw ? json_decode($raw, true) : null;
+    return is_array($decoded) ? $decoded : [];
+}
+
+function save_json_map($path, $map) {
+    return @file_put_contents($path, json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+}
+
+function generate_unique_member_ref($members) {
+    $existing = [];
+    foreach ($members as $m) {
+        if (!empty($m['id'])) $existing[$m['id']] = true;
+    }
+    for ($i = 0; $i < 40; $i++) {
+        $num = function_exists('random_int') ? random_int(200000, 999999) : mt_rand(200000, 999999);
+        if (($num % 1000) === 1) continue;
+        $cand = 'IMO-' . $num;
+        if (!isset($existing[$cand])) return $cand;
+    }
+    return 'IMO-' . strtoupper(bin2hex(random_bytes(3)));
+}
+
+function normalize_member_businesses(&$m) {
+    $list = [];
+    if (isset($m['businesses']) && is_array($m['businesses'])) {
+        foreach ($m['businesses'] as $b) {
+            if (is_array($b) && !empty(trim((string)($b['name'] ?? '')))) {
+                if (empty($b['biz_id'])) {
+                    $b['biz_id'] = 'BIZ-' . bin2hex(random_bytes(4));
+                }
+                if (!isset($b['photo'])) $b['photo'] = '';
+                $list[] = $b;
+            }
+        }
+    } elseif (isset($m['business']) && is_array($m['business']) && !empty(trim((string)($m['business']['name'] ?? '')))) {
+        $b = $m['business'];
+        if (empty($b['biz_id'])) $b['biz_id'] = 'BIZ-' . bin2hex(random_bytes(4));
+        if (!isset($b['photo'])) $b['photo'] = '';
+        $list[] = $b;
+    }
+    if (count($list) > 2) $list = array_slice($list, 0, 2);
+    $m['businesses'] = array_values($list);
+    $m['business'] = $m['businesses'][0] ?? null;
 }
 
 function default_obligations_list() {
@@ -45,7 +94,7 @@ function is_exec_role($role) {
 function role_label_for($role) {
     $map = [
         'admin' => 'Club Administrator',
-        'president' => 'President & Admin',
+        'president' => 'Club President',
         'financial_secretary' => 'Financial Secretary',
         'treasurer' => 'Treasurer',
         'secretary' => 'General Secretary',
@@ -59,6 +108,11 @@ function sanitize_member($m) {
     unset($m['password']);
     if (!isset($m['role'])) $m['role'] = 'member';
     if (!isset($m['role_label'])) $m['role_label'] = role_label_for($m['role']);
+    if (($m['id'] ?? '') === 'IMO-ADMIN') {
+        $m['title'] = 'Imolites Admin • Imolites in Diaspora Social Club USA';
+        $m['role_label'] = 'Club Administrator';
+    }
+    normalize_member_businesses($m);
     return $m;
 }
 
@@ -96,10 +150,16 @@ function save_sanitized_image($data_url, $subdir, $prefix) {
 
 function try_send_portal_email($to_email, $subject, $body) {
     if (!filter_var($to_email, FILTER_VALIDATE_EMAIL)) return false;
-    $headers = "From: Imolites Secretariat <noreply@imolites.org>\r\n" .
+    $headers = "MIME-Version: 1.0\r\n" .
+               "From: Imolites in Diaspora Social Club USA <noreply@imolites.org>\r\n" .
                "Reply-To: payments@imolites.org\r\n" .
+               "X-Mailer: Imolites-BackOffice-PHP/" . phpversion() . "\r\n" .
                "Content-Type: text/plain; charset=UTF-8\r\n";
-    return @mail($to_email, $subject, $body, $headers);
+    $sent = @mail($to_email, $subject, $body, $headers, '-f noreply@imolites.org');
+    if (!$sent) {
+        $sent = @mail($to_email, $subject, $body, $headers);
+    }
+    return (bool)$sent;
 }
 
 function build_portal_payload($current_member, $members, $obligations, $transactions, $reminders) {
@@ -155,8 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             }
         }
 
-        $next_number = count($members) + 1;
-        $member_id = 'IMO-' . str_pad($next_number, 3, '0', STR_PAD_LEFT);
+        $member_id = generate_unique_member_ref($members);
 
         $new_member = [
             'id' => $member_id,
@@ -175,6 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             'photo' => 'assets/crest-logo.png',
             'join_date' => date('Y-m-d'),
             'status' => 'Active',
+            'businesses' => [],
             'business' => null
         ];
 
@@ -218,7 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
                     'email' => $email,
                     'role' => 'admin',
                     'role_label' => 'Club Administrator',
-                    'title' => 'President / Administrator • Imolites in Diaspora Social Club USA',
+                    'title' => 'Imolites Admin • Imolites in Diaspora Social Club USA',
                     'phone' => '',
                     'hometown' => '',
                     'lga' => 'Imo State',
@@ -276,22 +336,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             echo json_encode(['success' => false, 'message' => 'Administrator credentials cannot be reset via member self-service.']);
             exit;
         }
-        $found = false;
+        $target_member = null;
         foreach ($members as $m) {
             if (strtolower($m['email'] ?? '') === $email) {
-                $found = true;
+                $target_member = $m;
                 break;
             }
         }
-        if (!$found) {
+        if (!$target_member) {
             echo json_encode(['success' => false, 'message' => 'No account registered with this email address.']);
             exit;
         }
-        $code = str_pad(mt_rand(100000, 999999), 6, '0', STR_PAD_LEFT);
-        $reset_file = sys_get_temp_dir() . '/imolites_reset_' . md5($email) . '.txt';
-        @file_put_contents($reset_file, $code . '|' . (time() + 900));
-        try_send_portal_email($email, 'Imolites Back Office — 6-Digit Password Reset Code', "Your 6-digit password reset security code is: {$code}\n\nThis code expires in 15 minutes.");
-        echo json_encode(['success' => true, 'code' => $code, 'message' => "A 6-digit verification code has been dispatched to {$email}."]);
+        $code = str_pad((string)(function_exists('random_int') ? random_int(100000, 999999) : mt_rand(100000, 999999)), 6, '0', STR_PAD_LEFT);
+        $resets = load_json_map($resets_file);
+        $now = time();
+        foreach ($resets as $k => $v) {
+            if (!is_array($v) || intval($v['expires'] ?? 0) < $now) {
+                unset($resets[$k]);
+            }
+        }
+        $resets[$email] = [
+            'code_hash' => password_hash($code, PASSWORD_DEFAULT),
+            'expires' => $now + 900,
+            'attempts' => 0,
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+        save_json_map($resets_file, $resets);
+
+        $member_name = $target_member['name'] ?? 'Club Member';
+        $email_body = "Hello {$member_name},\n\nYour 6-digit verification code for the Imolites in Diaspora Members Back Office is:\n\n    {$code}\n\nEnter this 6-digit code on the Forgot Password screen to set a new password. This code expires in 15 minutes.\n\nIf you did not request a password reset, please ignore this email.\n\nImolites in Diaspora Social Club USA";
+        $mail_sent = try_send_portal_email($email, 'Imolites Back Office — Your 6-Digit Password Reset Code', $email_body);
+
+        if ($mail_sent) {
+            echo json_encode([
+                'success' => true,
+                'mail_sent' => true,
+                'message' => "A 6-digit verification code has been sent to {$email}. Please check your Inbox and Spam/Junk folder."
+            ]);
+        } else {
+            echo json_encode([
+                'success' => true,
+                'mail_sent' => false,
+                'code' => $code,
+                'message' => "Generated a 6-digit verification code for {$email}. (Server email transport is currently unavailable; use the code displayed below.)"
+            ]);
+        }
         exit;
     }
 
@@ -299,24 +388,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
         $email = strtolower(trim($_POST['email'] ?? ''));
         $code = trim($_POST['code'] ?? '');
         $new_password = $_POST['new_password'] ?? '';
-        $reset_file = sys_get_temp_dir() . '/imolites_reset_' . md5($email) . '.txt';
 
-        $valid = false;
-        if (file_exists($reset_file)) {
-            $parts = explode('|', @file_get_contents($reset_file));
-            if (count($parts) === 2 && $parts[0] === $code && time() <= intval($parts[1])) {
-                $valid = true;
-                @unlink($reset_file);
-            }
-        }
-        if (!$valid || strlen($new_password) < 6) {
-            echo json_encode(['success' => false, 'message' => 'Invalid/expired 6-digit code or password too short (min 6 chars).']);
+        if (strlen($new_password) < 6) {
+            echo json_encode(['success' => false, 'message' => 'New password must be at least 6 characters long.']);
             exit;
         }
+        $resets = load_json_map($resets_file);
+        $entry = $resets[$email] ?? null;
+
+        if (!is_array($entry) || time() > intval($entry['expires'] ?? 0)) {
+            unset($resets[$email]);
+            save_json_map($resets_file, $resets);
+            echo json_encode(['success' => false, 'message' => 'This 6-digit code has expired or was not found. Please request a new code.']);
+            exit;
+        }
+        $attempts = intval($entry['attempts'] ?? 0);
+        if ($attempts >= 5) {
+            unset($resets[$email]);
+            save_json_map($resets_file, $resets);
+            echo json_encode(['success' => false, 'message' => 'Too many incorrect code attempts. Please request a new 6-digit code.']);
+            exit;
+        }
+        if (!preg_match('/^\d{6}$/', $code) || !password_verify($code, $entry['code_hash'] ?? '')) {
+            $resets[$email]['attempts'] = $attempts + 1;
+            save_json_map($resets_file, $resets);
+            $rem = max(0, 5 - ($attempts + 1));
+            echo json_encode(['success' => false, 'message' => "Incorrect 6-digit verification code. ({$rem} attempts remaining)"]);
+            exit;
+        }
+
         for ($i = 0; $i < count($members); $i++) {
             if (strtolower($members[$i]['email'] ?? '') === $email) {
                 $members[$i]['password'] = password_hash($new_password, PASSWORD_DEFAULT);
                 save_json_array($members_file, $members);
+                unset($resets[$email]);
+                save_json_map($resets_file, $resets);
                 echo json_encode(['success' => true, 'member' => sanitize_member($members[$i]), 'message' => 'Password updated successfully!']);
                 exit;
             }
@@ -383,7 +489,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
                 'email' => 'imolitesusa2@gmail.com',
                 'role' => 'admin',
                 'role_label' => 'Club Administrator',
-                'title' => 'President / Administrator • Imolites in Diaspora Social Club USA',
+                'title' => 'Imolites Admin • Imolites in Diaspora Social Club USA',
                 'phone' => $phone,
                 'hometown' => $hometown,
                 'lga' => $lga ?: 'Imo State',
@@ -412,36 +518,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             echo json_encode(['success' => false, 'message' => 'Unauthorized action.']);
             exit;
         }
+        $biz_id   = trim($_POST['biz_id'] ?? '');
+        $biz_name = trim($_POST['biz_name'] ?? '');
+        $biz_cat  = trim($_POST['biz_category'] ?? 'General Services');
+        $biz_ph   = trim($_POST['biz_phone'] ?? '');
+        $biz_em   = trim($_POST['biz_email'] ?? '');
+        $biz_addr = trim($_POST['biz_address'] ?? '');
+        $biz_desc = trim($_POST['biz_desc'] ?? '');
+        if ($biz_name === '' || $biz_ph === '' || $biz_desc === '') {
+            echo json_encode(['success' => false, 'message' => 'Please enter Business Name, Phone, and Description.']);
+            exit;
+        }
+
         $biz_website = trim($_POST['biz_website'] ?? '');
         if ($biz_website !== '' && !preg_match('/^https?:\/\//i', $biz_website)) {
             $biz_website = 'https://' . $biz_website;
         }
-        $biz = [
-            'name' => trim($_POST['biz_name'] ?? ''),
-            'category' => trim($_POST['biz_category'] ?? ''),
-            'phone' => trim($_POST['biz_phone'] ?? ''),
-            'email' => trim($_POST['biz_email'] ?? ''),
-            'website' => $biz_website,
-            'address' => trim($_POST['biz_address'] ?? ''),
-            'desc' => trim($_POST['biz_desc'] ?? '')
-        ];
 
-        $updated = null;
+        $saved_biz_photo = null;
+        $biz_photo_data = $_POST['biz_photo_data'] ?? '';
+        if (!empty($biz_photo_data)) {
+            $saved_biz_photo = save_sanitized_image($biz_photo_data, 'businesses', 'biz_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $id));
+        }
+        $remove_biz_photo = ($_POST['remove_biz_photo'] ?? '') === '1';
+
+        $target_idx = -1;
         for ($i = 0; $i < count($members); $i++) {
             if (($members[$i]['id'] ?? '') === $id) {
-                $members[$i]['business'] = $biz;
-                $updated = $members[$i];
+                $target_idx = $i;
                 break;
             }
         }
-        if (!$updated && $id === 'IMO-ADMIN') {
-            $updated = [
+        if ($target_idx === -1 && $id === 'IMO-ADMIN') {
+            $members[] = [
                 'id' => 'IMO-ADMIN',
                 'name' => 'Imolites Admin',
                 'email' => 'imolitesusa2@gmail.com',
                 'role' => 'admin',
                 'role_label' => 'Club Administrator',
-                'title' => 'President / Administrator • Imolites in Diaspora Social Club USA',
+                'title' => 'Imolites Admin • Imolites in Diaspora Social Club USA',
                 'phone' => '',
                 'hometown' => '',
                 'lga' => 'Imo State',
@@ -451,14 +566,99 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
                 'photo' => 'assets/crest-logo.png',
                 'join_date' => date('Y-m-d'),
                 'status' => 'Verified Executive',
-                'business' => $biz
+                'businesses' => [],
+                'business' => null
             ];
-            $members[] = $updated;
+            $target_idx = count($members) - 1;
         }
-        if ($updated) {
-            save_json_array($members_file, $members);
-            echo json_encode(['success' => true, 'member' => sanitize_member($updated), 'all_members' => array_values(array_map('sanitize_member', $members))]);
+        if ($target_idx === -1) {
+            echo json_encode(['success' => false, 'message' => 'Member not found.']);
             exit;
+        }
+
+        normalize_member_businesses($members[$target_idx]);
+        $biz_list = $members[$target_idx]['businesses'];
+
+        $existing_idx = -1;
+        if ($biz_id !== '') {
+            for ($j = 0; $j < count($biz_list); $j++) {
+                if (($biz_list[$j]['biz_id'] ?? '') === $biz_id) {
+                    $existing_idx = $j;
+                    break;
+                }
+            }
+        }
+
+        if ($existing_idx === -1 && count($biz_list) >= 2) {
+            echo json_encode(['success' => false, 'message' => 'Limit reached: Each member can only list a maximum of 2 businesses. Please edit or delete an existing listing first.']);
+            exit;
+        }
+
+        $prev_photo = ($existing_idx >= 0) ? ($biz_list[$existing_idx]['photo'] ?? '') : '';
+        $final_photo = $saved_biz_photo ?: ($remove_biz_photo ? '' : $prev_photo);
+
+        $entry = [
+            'biz_id' => ($existing_idx >= 0) ? $biz_list[$existing_idx]['biz_id'] : ('BIZ-' . bin2hex(random_bytes(4))),
+            'name' => $biz_name,
+            'category' => $biz_cat,
+            'phone' => $biz_ph,
+            'email' => $biz_em,
+            'website' => $biz_website,
+            'address' => $biz_addr,
+            'desc' => $biz_desc,
+            'photo' => $final_photo,
+            'updated_at' => date('Y-m-d H:i')
+        ];
+
+        if ($existing_idx >= 0) {
+            $biz_list[$existing_idx] = $entry;
+        } else {
+            $biz_list[] = $entry;
+        }
+
+        $members[$target_idx]['businesses'] = array_values($biz_list);
+        $members[$target_idx]['business'] = $members[$target_idx]['businesses'][0] ?? null;
+
+        save_json_array($members_file, $members);
+        echo json_encode([
+            'success' => true,
+            'member' => sanitize_member($members[$target_idx]),
+            'all_members' => array_values(array_map('sanitize_member', $members))
+        ]);
+        exit;
+    }
+
+    if ($action === 'delete_business') {
+        $id = $_POST['id'] ?? '';
+        $biz_id = trim($_POST['biz_id'] ?? '');
+        if ($id !== $sess_id && !is_exec_role($sess_role)) {
+            echo json_encode(['success' => false, 'message' => 'Unauthorized action.']);
+            exit;
+        }
+        for ($i = 0; $i < count($members); $i++) {
+            if (($members[$i]['id'] ?? '') === $id) {
+                normalize_member_businesses($members[$i]);
+                $next = [];
+                foreach ($members[$i]['businesses'] as $b) {
+                    if (($b['biz_id'] ?? '') === $biz_id) {
+                        $p = $b['photo'] ?? '';
+                        if ($p && strpos($p, 'uploads/businesses/') === 0 && file_exists(__DIR__ . '/' . $p)) {
+                            @unlink(__DIR__ . '/' . $p);
+                        }
+                        continue;
+                    }
+                    $next[] = $b;
+                }
+                $members[$i]['businesses'] = array_values($next);
+                $members[$i]['business'] = $members[$i]['businesses'][0] ?? null;
+                save_json_array($members_file, $members);
+                echo json_encode([
+                    'success' => true,
+                    'member' => sanitize_member($members[$i]),
+                    'all_members' => array_values(array_map('sanitize_member', $members))
+                ]);
+                exit;
+            }
         }
         echo json_encode(['success' => false, 'message' => 'Member not found.']);
         exit;
@@ -760,7 +960,7 @@ if ($sess_id === 'IMO-ADMIN') {
         'email' => 'imolitesusa2@gmail.com',
         'role' => 'admin',
         'role_label' => 'Club Administrator',
-        'title' => 'President / Administrator • Imolites in Diaspora Social Club USA',
+        'title' => 'Imolites Admin • Imolites in Diaspora Social Club USA',
         'phone' => '',
         'hometown' => '',
         'lga' => 'Imo State',
@@ -817,7 +1017,10 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div style="margin-bottom:8px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Password</label>
-              <input type="password" id="login-pass" placeholder="Enter your password" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <div class="pass-wrap">
+                <input type="password" id="login-pass" placeholder="Enter your password" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('login-pass', this)" aria-label="Show password" title="Show / Hide Password">👁️</button>
+              </div>
             </div>
             <div style="text-align:right; margin-bottom:20px;">
               <a href="javascript:void(0)" onclick="showAuthView('forgot')" style="font-size:13px; color:var(--green); font-weight:600; text-decoration:underline;">Forgot password?</a>
@@ -845,11 +1048,17 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div style="margin-bottom:14px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Create Password</label>
-              <input type="password" id="signup-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <div class="pass-wrap">
+                <input type="password" id="signup-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('signup-pass', this)" aria-label="Show password" title="Show / Hide Password">👁️</button>
+              </div>
             </div>
             <div style="margin-bottom:20px;">
               <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Confirm Password</label>
-              <input type="password" id="signup-pass-confirm" placeholder="Re-enter password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+              <div class="pass-wrap">
+                <input type="password" id="signup-pass-confirm" placeholder="Re-enter password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('signup-pass-confirm', this)" aria-label="Show password" title="Show / Hide Password">👁️</button>
+              </div>
             </div>
             <button type="submit" class="btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
               ✨ Create Member Account
@@ -877,19 +1086,28 @@ require __DIR__ . '/includes/header.php';
             </form>
           </div>
           <div id="forgot-step-2" style="display:none;">
-            <div id="code-sent-banner" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; font-size:13px; color:#1b5e20; margin-bottom:16px;"></div>
+            <div id="code-sent-banner" style="background:#eaf4ee; border:1px solid #b7dfc3; border-radius:8px; padding:12px; font-size:13px; color:#1b5e20; margin-bottom:10px;"></div>
+            <div style="text-align:right; margin-bottom:14px;">
+              <button type="button" id="resend-code-btn" onclick="resendForgotCode()" style="background:none; border:none; color:var(--green); font-size:12.5px; font-weight:700; text-decoration:underline; cursor:pointer;">🔄 Resend 6-Digit Code</button>
+            </div>
             <form onsubmit="handleResetPasswordSubmit(event)">
               <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Enter 6-Digit Code</label>
-                <input type="text" id="reset-code" maxlength="6" placeholder="581920" style="width:100%; padding:11px; border-radius:8px; border:2px solid var(--gold); font-size:18px; font-weight:800; letter-spacing:0.2em; text-align:center;" required/>
+                <input type="text" id="reset-code" maxlength="6" placeholder="000000" style="width:100%; padding:11px; border-radius:8px; border:2px solid var(--gold); font-size:18px; font-weight:800; letter-spacing:0.2em; text-align:center;" required/>
               </div>
               <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">New Password</label>
-                <input type="password" id="reset-new-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                <div class="pass-wrap">
+                  <input type="password" id="reset-new-pass" placeholder="At least 6 characters" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                  <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('reset-new-pass', this)" aria-label="Show password" title="Show / Hide Password">👁️</button>
+                </div>
               </div>
               <div style="margin-bottom:18px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Confirm New Password</label>
-                <input type="password" id="reset-new-pass-confirm" placeholder="Re-enter new password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                <div class="pass-wrap">
+                  <input type="password" id="reset-new-pass-confirm" placeholder="Re-enter new password" minlength="6" style="width:100%; padding:11px; border-radius:8px; border:1px solid #ccc; font-size:14px;" required/>
+                  <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('reset-new-pass-confirm', this)" aria-label="Show password" title="Show / Hide Password">👁️</button>
+                </div>
               </div>
               <button type="submit" class="btn" style="width:100%; background:var(--green); color:#fff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
                 🔒 Update Password &amp; Log In
@@ -921,7 +1139,7 @@ require __DIR__ . '/includes/header.php';
             </div>
             <p id="user-title" style="color:var(--gold-light); margin:4px 0 0; font-size:13.5px;">Member • Imolites in Diaspora Social Club USA</p>
             <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; font-size:12.5px; color:#c8d4cc;">
-              <span>🆔 <strong id="user-id">IMO-001</strong></span>
+              <span>🛡️ <strong id="user-id">Verified Account</strong></span>
               <span>✉️ <span id="user-email">email@example.com</span></span>
               <span>🏠 <span id="user-hometown-lga">Imo State</span></span>
               <span>💼 <span id="user-occupation">Member</span></span>
@@ -986,8 +1204,8 @@ require __DIR__ . '/includes/header.php';
               </div>
               <div class="id-card-footer">
                 <div>
-                  <div style="font-size:11px; text-transform:uppercase;">Member ID</div>
-                  <strong id="card-id" style="font-size:16px; color:var(--gold); letter-spacing:0.05em;">IMO-001</strong>
+                  <div style="font-size:11px; text-transform:uppercase;">Membership Standing</div>
+                  <strong id="card-status-text" style="font-size:14.5px; color:var(--gold); letter-spacing:0.03em;">Verified Club Member</strong>
                 </div>
                 <div style="text-align:right;">
                   <img src="assets/imolites-official-qr-code.png" alt="QR" style="width:48px; height:48px; background:#fff; padding:2px; border-radius:4px; display:inline-block;"/>
@@ -1068,16 +1286,37 @@ require __DIR__ . '/includes/header.php';
       </div>
 
       <!-- ==========================================
-           TAB 2: BUSINESS SHOWCASE
+           TAB 2: BUSINESS SHOWCASE (MAX 2 PER MEMBER + BUSINESS PICTURE UPLOAD)
            ========================================== -->
       <div id="tab-business" class="portal-tab-content">
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:26px;">
           <div class="portal-panel">
-            <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Member-to-Member Commerce</div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <div class="eyebrow" style="color:var(--gold); margin:0;">Member-to-Member Commerce</div>
+              <span id="biz-limit-pill" class="biz-slot-pill">Listings Used: 0 / 2</span>
+            </div>
             <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 10px;">Upload &amp; Publish Your Business Details</h3>
-            <p style="font-size:13.5px; color:#556c60; margin-bottom:18px;">Share your business or professional service with members across the diaspora. Only businesses you publish appear in the directory.</p>
+            <p style="font-size:13.5px; color:#556c60; margin-bottom:14px;">Share up to <strong>2 businesses or professional services</strong> with members across the diaspora, complete with your business logo or storefront picture.</p>
+
+            <div id="biz-limit-banner" style="display:none; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; border-radius:10px; padding:12px 14px; font-size:13px; margin-bottom:14px;">
+              ⚠️ <strong>Maximum 2 businesses reached (2 / 2).</strong> To add another business, please click <strong>✏️ Edit</strong> or <strong>🗑️ Delete</strong> on one of your listings first.
+            </div>
 
             <form id="business-upload-form" onsubmit="saveBusinessInfo(event)">
+              <input type="hidden" id="biz-edit-id" value=""/>
+
+              <!-- Business Picture Upload -->
+              <div class="biz-upload-box">
+                <img id="biz-photo-preview" src="assets/crest-logo.png" alt="Business Picture" class="biz-upload-thumb"/>
+                <div style="flex:1;">
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:4px;">Business Picture / Flyer / Logo (JPG, PNG, WEBP)</label>
+                  <input type="file" id="biz-photo-input" accept="image/*" style="font-size:12px; width:100%;" onchange="handleBusinessPhotoSelect(this)"/>
+                  <div style="margin-top:5px;">
+                    <button type="button" id="biz-remove-photo-btn" onclick="clearSelectedBizPhoto()" style="display:none; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:6px; padding:3px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">✕ Remove Picture</button>
+                  </div>
+                </div>
+              </div>
+
               <div style="margin-bottom:12px;">
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Business / Enterprise Name</label>
                 <input type="text" id="biz-name" placeholder="Enter your business name" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required/>
@@ -1122,38 +1361,29 @@ require __DIR__ . '/includes/header.php';
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--green);">Description of Services</label>
                 <textarea id="biz-desc" rows="3" placeholder="Briefly describe what your business offers..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px;" required></textarea>
               </div>
-              <button type="submit" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:11px 20px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
-                🚀 Publish Business Listing
-              </button>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="submit" id="biz-submit-btn" class="btn" style="background:var(--green); color:#fff; border:1px solid var(--gold); padding:11px 20px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
+                  🚀 Publish Business Listing
+                </button>
+                <button type="button" id="biz-cancel-edit-btn" onclick="cancelBusinessEdit()" class="btn" style="display:none; background:#f4efe4; color:var(--green); border:1px solid #ccc; padding:11px 16px; border-radius:8px; font-weight:700; font-size:13.5px; cursor:pointer;">
+                  Cancel Edit
+                </button>
+              </div>
             </form>
           </div>
 
-          <!-- Business Live Preview -->
+          <!-- Business Live Preview (Up to 2 Businesses) -->
           <div>
-            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Live Directory Preview</h3>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Your Published Businesses (<span id="biz-preview-count">0</span> / 2)</h3>
             <div id="biz-empty-preview" style="background:#ffffff; border:2px dashed #c8d4cc; border-radius:12px; padding:36px 24px; text-align:center; color:#777;">
               <span style="font-size:36px; display:block; margin-bottom:10px;">💼</span>
               <h4 style="margin:0 0 6px; color:#556c60; font-size:17px;">No Business Published Yet</h4>
-              <p style="margin:0; font-size:13px;">Fill out the form and click <strong>'Publish Business Listing'</strong> to showcase your business in the directory.</p>
+              <p style="margin:0; font-size:13px;">Upload your business picture, fill out the form, and click <strong>'Publish Business Listing'</strong> (limit 2 businesses per member).</p>
             </div>
-            <div id="biz-active-preview" style="display:none; background:#ffffff; border-radius:12px; border:2px solid var(--gold); padding:24px; box-shadow:0 6px 18px rgba(0,0,0,0.06);">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-                <div>
-                  <span id="preview-biz-category" class="shop-pill" style="background:#f4efe4; color:var(--green); font-size:11.5px;">Category</span>
-                  <h4 id="preview-biz-name" style="font-family:'Playfair Display',serif; font-size:20px; color:var(--green); margin:8px 0 4px;">Business Name</h4>
-                  <p id="preview-biz-owner" style="font-size:12.5px; color:#666; margin:0;"></p>
-                </div>
-                <img src="assets/crest-logo.png" alt="Badge" style="width:38px; height:38px;"/>
-              </div>
-              <p id="preview-biz-desc" style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:14px;"></p>
-              <div style="font-size:13px; color:#556c60; border-top:1px solid #eee; padding-top:12px; display:flex; flex-direction:column; gap:6px;">
-                <span id="preview-biz-phone"></span>
-                <span id="preview-biz-email"></span>
-                <span id="preview-biz-address"></span>
-                <span id="preview-biz-website" style="display:none;">🌐 <a href="#" target="_blank" rel="noopener" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>
-              </div>
-              <div style="margin-top:14px;">
-                <button type="button" class="btn" style="background:#f4efe4; color:var(--green); border:1px solid var(--gold); padding:8px 14px; border-radius:6px; font-weight:700; font-size:12.5px; cursor:pointer;" onclick="switchPortalTab('directory', document.getElementById('tab-btn-directory'))">👥 View Listing in Directory →</button>
+            <div id="biz-active-preview" style="display:none;">
+              <div id="biz-slots-container"></div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn" style="width:100%; background:#f4efe4; color:var(--green); border:1px solid var(--gold); padding:10px 14px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;" onclick="switchPortalTab('directory', document.getElementById('tab-btn-directory'))">👥 View Member &amp; Business Directory →</button>
               </div>
             </div>
           </div>
@@ -1657,7 +1887,42 @@ if (!Array.isArray(REMINDERS)) REMINDERS = [];
 
 let currentMember = <?= json_encode($sess_member ? sanitize_member($sess_member) : null, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 let selectedProfilePhotoData = '';
+let selectedBizPhotoData = '';
+let removeBizPhotoFlag = false;
 let selectedPayMethod = 'Credit / Debit Card';
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  if (btn) {
+    btn.textContent = showing ? '👁️' : '🙈';
+    btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  }
+}
+
+function generateUniqueMemberRef() {
+  const existing = new Set(ALL_MEMBERS.map(m => m.id));
+  for (let i = 0; i < 40; i++) {
+    const num = Math.floor(200000 + Math.random() * 800000);
+    if (num % 1000 === 1) continue;
+    const cand = 'IMO-' + num;
+    if (!existing.has(cand)) return cand;
+  }
+  return 'IMO-' + String(Date.now()).slice(-6);
+}
+
+function getMemberBusinesses(m) {
+  if (!m) return [];
+  let list = [];
+  if (Array.isArray(m.businesses)) {
+    list = m.businesses.filter(b => b && b.name).map(b => Object.assign({ biz_id: b.biz_id || ('BIZ-' + Math.random().toString(36).slice(2, 8)), photo: b.photo || '' }, b));
+  } else if (m.business && m.business.name) {
+    list = [Object.assign({ biz_id: m.business.biz_id || 'BIZ-LEGACY-1', photo: m.business.photo || '' }, m.business)];
+  }
+  return list.slice(0, 2);
+}
 
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, function(ch) {
@@ -1808,14 +2073,13 @@ function handleSignupSubmit(e) {
       TRANSACTIONS = res.transactions || TRANSACTIONS;
       REMINDERS = res.reminders || REMINDERS;
     } else {
-      const num = ALL_MEMBERS.length + 1;
       currentMember = {
-        id: 'IMO-' + String(num).padStart(3, '0'),
+        id: generateUniqueMemberRef(),
         name, email, role: 'member', role_label: 'Club Member',
         title: 'Member • Imolites in Diaspora Social Club USA',
         phone: '', hometown: '', lga: 'Imo State', occupation: '', chapter: 'USA Chapter', address: '',
         photo: 'assets/crest-logo.png', join_date: new Date().toISOString().split('T')[0],
-        status: 'Active', business: null
+        status: 'Active', businesses: [], business: null
       };
       ALL_MEMBERS.push(currentMember);
       REMINDERS.push({
@@ -1827,7 +2091,7 @@ function handleSignupSubmit(e) {
       setLocalPassword(email, pass);
     }
     saveLocalCaches();
-    alert(`Welcome to Imolites in Diaspora Social Club USA, ${name}!\nYour Member ID is ${currentMember.id}.`);
+    alert(`Welcome to Imolites in Diaspora Social Club USA, ${name}!\nYour Back Office account is now active.`);
     showDashboard();
   });
 }
@@ -1858,7 +2122,7 @@ function handleLoginSubmit(e) {
         const ex = ALL_MEMBERS.find(m => m.id === 'IMO-ADMIN' || isReservedAdminEmail(m.email));
         currentMember = ex ? Object.assign({}, ex, { role: 'admin', role_label: 'Club Administrator', is_admin: true }) : {
           id: 'IMO-ADMIN', name: 'Imolites Admin', email, role: 'admin', role_label: 'Club Administrator',
-          title: 'President / Administrator • Imolites in Diaspora Social Club USA',
+          title: 'Imolites Admin • Imolites in Diaspora Social Club USA',
           phone: '', hometown: '', lga: 'Imo State', occupation: 'Executive Leadership', chapter: 'USA Chapter', address: '',
           photo: 'assets/crest-logo.png', status: 'Verified Executive', business: null, is_admin: true
         };
@@ -1882,7 +2146,7 @@ let resetTargetEmail = '';
 let activeResetCode = '';
 
 function handleForgotEmailSubmit(e) {
-  e.preventDefault();
+  if (e && e.preventDefault) e.preventDefault();
   resetTargetEmail = document.getElementById('forgot-email').value.trim().toLowerCase();
   if (isReservedAdminEmail(resetTargetEmail)) { alert('Administrator credentials cannot be reset via member self-service.'); return; }
 
@@ -1891,22 +2155,35 @@ function handleForgotEmailSubmit(e) {
   fd.append('email', resetTargetEmail);
 
   postMembersApi(fd).then(res => {
-    let code = '';
-    if (res && res.success && res.code) code = res.code;
-    else if (res && !res.success) { alert(res.message); return; }
-    else {
+    const banner = document.getElementById('code-sent-banner');
+    if (res && !res.success) { alert(res.message || 'Unable to send verification code.'); return; }
+
+    if (res && res.success) {
+      if (res.mail_sent) {
+        activeResetCode = '';
+        banner.innerHTML = `📧 <strong>6-Digit Code Sent to Your Email!</strong><br/>Check the Inbox (and Spam/Junk folder) for <strong>${escapeHtml(resetTargetEmail)}</strong> and enter the 6-digit code below (expires in 15 minutes).`;
+      } else {
+        activeResetCode = res.code || '';
+        banner.innerHTML = `⚠️ <strong>Server Email Transport Unavailable:</strong><br/>Verification code for ${escapeHtml(resetTargetEmail)}: <strong style="font-size:18px;color:#032417;letter-spacing:0.1em;">${escapeHtml(activeResetCode)}</strong>`;
+      }
+    } else {
       if (!ALL_MEMBERS.some(m => (m.email || '').toLowerCase() === resetTargetEmail)) {
         alert('No account registered with this email address.');
         return;
       }
-      code = String(Math.floor(100000 + Math.random() * 900000));
+      activeResetCode = String(Math.floor(100000 + Math.random() * 900000));
+      banner.innerHTML = `✉️ <strong>6-Digit Verification Code Ready (Static Preview)</strong><br/>Code for ${escapeHtml(resetTargetEmail)}: <strong style="font-size:18px;color:#032417;letter-spacing:0.1em;">${escapeHtml(activeResetCode)}</strong><br/><small style="color:#444;">(Live host <strong>imolites.org</strong> dispatches this 6-digit code straight to your email inbox.)</small>`;
     }
-    activeResetCode = code;
+
     document.getElementById('forgot-step-1').style.display = 'none';
     document.getElementById('forgot-step-2').style.display = 'block';
-    document.getElementById('code-sent-banner').innerHTML =
-      `✉️ <strong>6-Digit Security Code Generated!</strong><br/>Code for ${escapeHtml(resetTargetEmail)}: <strong style="font-size:18px;color:#032417;letter-spacing:0.1em;">${escapeHtml(code)}</strong>`;
   });
+}
+
+function resendForgotCode() {
+  if (!resetTargetEmail) return;
+  document.getElementById('forgot-email').value = resetTargetEmail;
+  handleForgotEmailSubmit(null);
 }
 
 function handleResetPasswordSubmit(e) {
@@ -1914,8 +2191,9 @@ function handleResetPasswordSubmit(e) {
   const code = document.getElementById('reset-code').value.trim();
   const np = document.getElementById('reset-new-pass').value;
   const npc = document.getElementById('reset-new-pass-confirm').value;
+  if (!/^\d{6}$/.test(code)) { alert('Please enter the valid 6-digit numeric verification code.'); return; }
   if (np !== npc) { alert('Passwords do not match.'); return; }
-  if (code !== activeResetCode) { alert('Invalid 6-digit verification code.'); return; }
+  if (activeResetCode && code !== activeResetCode) { alert('Invalid 6-digit verification code.'); return; }
 
   const fd = new FormData();
   fd.append('api_action', 'reset_password');
@@ -1926,9 +2204,13 @@ function handleResetPasswordSubmit(e) {
   postMembersApi(fd).then((res) => {
     if (res && !res.success) { alert(res.message || 'Unable to reset password.'); return; }
     setLocalPassword(resetTargetEmail, np);
+    activeResetCode = '';
     alert('✅ Password reset successfully! You can now sign in with your new password.');
     showAuthView('login');
     document.getElementById('login-email').value = resetTargetEmail;
+    document.getElementById('reset-code').value = '';
+    document.getElementById('reset-new-pass').value = '';
+    document.getElementById('reset-new-pass-confirm').value = '';
     document.getElementById('forgot-step-1').style.display = 'block';
     document.getElementById('forgot-step-2').style.display = 'none';
   });
@@ -2012,8 +2294,12 @@ function populateUserData() {
 
   document.getElementById('user-name').textContent = currentMember.name;
   document.getElementById('user-role-pill').textContent = currentMember.role_label || 'Club Member';
-  document.getElementById('user-title').textContent = currentMember.title || 'Member • Imolites in Diaspora Social Club USA';
-  document.getElementById('user-id').textContent = currentMember.id;
+  document.getElementById('user-title').textContent = (currentMember.id === 'IMO-ADMIN')
+    ? 'Imolites Admin • Imolites in Diaspora Social Club USA'
+    : (currentMember.title || 'Member • Imolites in Diaspora Social Club USA');
+  document.getElementById('user-id').textContent = (currentMember.id === 'IMO-ADMIN')
+    ? 'Imolites Admin'
+    : ('Acct ' + String(currentMember.id || '').replace(/^IMO-/, ''));
   document.getElementById('user-email').textContent = currentMember.email;
 
   const originText = [currentMember.hometown, currentMember.lga].filter(Boolean).join(', ') || 'Imo State';
@@ -2045,7 +2331,8 @@ function populateUserData() {
   document.getElementById('card-lga').textContent = originText;
   document.getElementById('card-occupation').textContent = currentMember.occupation || '—';
   document.getElementById('card-chapter').textContent = currentMember.chapter || 'USA Chapter';
-  document.getElementById('card-id').textContent = currentMember.id;
+  const cardStatusText = document.getElementById('card-status-text');
+  if (cardStatusText) cardStatusText.textContent = currentMember.status || 'Verified Club Member';
 
   document.getElementById('edit-name').value = currentMember.name || '';
   document.getElementById('edit-email').value = currentMember.email || '';
@@ -2056,19 +2343,8 @@ function populateUserData() {
   document.getElementById('edit-chapter').value = currentMember.chapter || '';
   document.getElementById('edit-address').value = currentMember.address || '';
 
-  if (currentMember.business && currentMember.business.name) {
-    document.getElementById('biz-name').value = currentMember.business.name || '';
-    document.getElementById('biz-category').value = currentMember.business.category || 'General Services';
-    document.getElementById('biz-phone').value = currentMember.business.phone || currentMember.phone || '';
-    document.getElementById('biz-email').value = currentMember.business.email || currentMember.email || '';
-    document.getElementById('biz-website').value = currentMember.business.website || '';
-    document.getElementById('biz-address').value = currentMember.business.address || '';
-    document.getElementById('biz-desc').value = currentMember.business.desc || '';
-    showActiveBusinessPreview(currentMember.business);
-  } else {
-    document.getElementById('biz-empty-preview').style.display = 'block';
-    document.getElementById('biz-active-preview').style.display = 'none';
-  }
+  cancelBusinessEdit();
+  renderMyBusinessesPreview();
 }
 
 function saveProfile(e) {
@@ -2113,41 +2389,206 @@ function saveProfile(e) {
   });
 }
 
-function showActiveBusinessPreview(biz) {
-  document.getElementById('biz-empty-preview').style.display = 'none';
-  document.getElementById('biz-active-preview').style.display = 'block';
-  document.getElementById('preview-biz-name').textContent = biz.name;
-  document.getElementById('preview-biz-category').textContent = biz.category;
-  document.getElementById('preview-biz-owner').innerHTML = `Owned by: <strong style="color:var(--green);">${escapeHtml(currentMember.name)}</strong> (${escapeHtml(currentMember.id)})`;
-  document.getElementById('preview-biz-desc').textContent = biz.desc;
-  document.getElementById('preview-biz-phone').textContent = '📞 ' + (biz.phone || 'Phone on request');
-  document.getElementById('preview-biz-email').textContent = '✉️ ' + (biz.email || 'Email on request');
-  document.getElementById('preview-biz-address').textContent = '📍 ' + (biz.address || 'USA & Diaspora');
-  const webEl = document.getElementById('preview-biz-website');
-  const cleanSite = safeUrl(biz.website);
-  if (cleanSite) {
-    webEl.style.display = 'block';
-    webEl.querySelector('a').href = cleanSite;
-  } else {
-    webEl.style.display = 'none';
+function handleBusinessPhotoSelect(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  compressMemberPhoto(file, 720, 0.84).then(dataUrl => {
+    selectedBizPhotoData = dataUrl;
+    removeBizPhotoFlag = false;
+    document.getElementById('biz-photo-preview').src = dataUrl;
+    const rmBtn = document.getElementById('biz-remove-photo-btn');
+    if (rmBtn) rmBtn.style.display = 'inline-block';
+  }).catch(() => alert('Unable to load business image file.'));
+}
+
+function clearSelectedBizPhoto() {
+  selectedBizPhotoData = '';
+  removeBizPhotoFlag = true;
+  document.getElementById('biz-photo-preview').src = 'assets/crest-logo.png';
+  const fi = document.getElementById('biz-photo-input');
+  if (fi) fi.value = '';
+  const rmBtn = document.getElementById('biz-remove-photo-btn');
+  if (rmBtn) rmBtn.style.display = 'none';
+}
+
+function renderMyBusinessesPreview() {
+  if (!currentMember) return;
+  const list = getMemberBusinesses(currentMember);
+  const count = list.length;
+
+  const limitPill = document.getElementById('biz-limit-pill');
+  if (limitPill) {
+    limitPill.textContent = `Listings Used: ${count} / 2`;
+    limitPill.className = 'biz-slot-pill' + (count >= 2 ? ' limit-full' : '');
   }
+  const previewCount = document.getElementById('biz-preview-count');
+  if (previewCount) previewCount.textContent = String(count);
+
+  const editId = document.getElementById('biz-edit-id')?.value || '';
+  const limitBanner = document.getElementById('biz-limit-banner');
+  const submitBtn = document.getElementById('biz-submit-btn');
+  if (limitBanner) {
+    limitBanner.style.display = (count >= 2 && !editId) ? 'block' : 'none';
+  }
+  if (submitBtn) {
+    const blocked = count >= 2 && !editId;
+    submitBtn.disabled = blocked;
+    submitBtn.style.opacity = blocked ? '0.55' : '1';
+    submitBtn.textContent = editId ? '💾 Update Business Listing' : '🚀 Publish Business Listing';
+  }
+
+  const emptyEl = document.getElementById('biz-empty-preview');
+  const activeEl = document.getElementById('biz-active-preview');
+  const container = document.getElementById('biz-slots-container');
+  if (!emptyEl || !activeEl || !container) return;
+
+  if (count === 0) {
+    emptyEl.style.display = 'block';
+    activeEl.style.display = 'none';
+    container.innerHTML = '';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  activeEl.style.display = 'block';
+  container.innerHTML = '';
+
+  list.forEach((biz, i) => {
+    const cleanSite = safeUrl(biz.website);
+    const card = document.createElement('div');
+    card.className = 'biz-preview-card';
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="shop-pill" style="background:#eaf4ee; color:#1b5e20; font-size:11px; margin-right:6px;">Listing ${i + 1} of 2</span>
+          <span class="shop-pill" style="background:#f4efe4; color:var(--green); font-size:11px;">${escapeHtml(biz.category)}</span>
+          <h4 style="font-family:'Playfair Display',serif; font-size:19px; color:var(--green); margin:8px 0 3px;">${escapeHtml(biz.name)}</h4>
+          <p style="font-size:12.5px; color:#666; margin:0;">Owned by: <strong style="color:var(--green);">${escapeHtml(currentMember.name)}</strong></p>
+        </div>
+        ${biz.photo ? `<img src="${escapeHtml(biz.photo)}" alt="${escapeHtml(biz.name)}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; border:2px solid var(--gold); flex-shrink:0;"/>` : `<img src="assets/crest-logo.png" alt="Badge" style="width:40px; height:40px;"/>`}
+      </div>
+      <p style="font-size:13.5px; color:#444; line-height:1.5; margin-bottom:10px;">${escapeHtml(biz.desc)}</p>
+      <div style="font-size:12.5px; color:#556c60; border-top:1px solid #eee; padding-top:10px; display:flex; flex-direction:column; gap:4px;">
+        <span>📞 ${escapeHtml(biz.phone || 'Phone on request')}</span>
+        ${biz.email ? `<span>✉️ ${escapeHtml(biz.email)}</span>` : ''}
+        ${biz.address ? `<span>📍 ${escapeHtml(biz.address)}</span>` : ''}
+        ${cleanSite ? `<span>🌐 <a href="${escapeHtml(cleanSite)}" target="_blank" rel="noopener" style="color:var(--green); text-decoration:underline;">Visit Website ↗</a></span>` : ''}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" onclick="startEditBusiness('${escapeHtml(biz.biz_id)}')" style="padding:6px 12px; font-size:12px; font-weight:700; border-radius:6px; border:1px solid var(--gold); background:#fffbeb; color:#78350f; cursor:pointer;">✏️ Edit</button>
+        <button type="button" onclick="deleteBusinessListing('${escapeHtml(biz.biz_id)}')" style="padding:6px 12px; font-size:12px; font-weight:700; border-radius:6px; border:1px solid #fca5a5; background:#fee2e2; color:#991b1b; cursor:pointer;">🗑️ Delete</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function startEditBusiness(bizId) {
+  if (!currentMember) return;
+  const biz = getMemberBusinesses(currentMember).find(b => b.biz_id === bizId);
+  if (!biz) return;
+
+  document.getElementById('biz-edit-id').value = biz.biz_id;
+  document.getElementById('biz-name').value = biz.name || '';
+  document.getElementById('biz-category').value = biz.category || 'General Services';
+  document.getElementById('biz-phone').value = biz.phone || '';
+  document.getElementById('biz-email').value = biz.email || '';
+  document.getElementById('biz-website').value = biz.website || '';
+  document.getElementById('biz-address').value = biz.address || '';
+  document.getElementById('biz-desc').value = biz.desc || '';
+
+  selectedBizPhotoData = '';
+  removeBizPhotoFlag = false;
+  document.getElementById('biz-photo-preview').src = biz.photo || 'assets/crest-logo.png';
+  const fi = document.getElementById('biz-photo-input');
+  if (fi) fi.value = '';
+  const rmBtn = document.getElementById('biz-remove-photo-btn');
+  if (rmBtn) rmBtn.style.display = biz.photo ? 'inline-block' : 'none';
+
+  const cancelBtn = document.getElementById('biz-cancel-edit-btn');
+  if (cancelBtn) cancelBtn.style.display = 'inline-block';
+  renderMyBusinessesPreview();
+}
+
+function cancelBusinessEdit() {
+  const editEl = document.getElementById('biz-edit-id');
+  if (editEl) editEl.value = '';
+  const form = document.getElementById('business-upload-form');
+  if (form && form.reset) form.reset();
+  selectedBizPhotoData = '';
+  removeBizPhotoFlag = false;
+  const prev = document.getElementById('biz-photo-preview');
+  if (prev) prev.src = 'assets/crest-logo.png';
+  const rmBtn = document.getElementById('biz-remove-photo-btn');
+  if (rmBtn) rmBtn.style.display = 'none';
+  const cancelBtn = document.getElementById('biz-cancel-edit-btn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  renderMyBusinessesPreview();
+}
+
+function deleteBusinessListing(bizId) {
+  if (!currentMember) return;
+  if (!confirm('Are you sure you want to remove this business listing from the directory?')) return;
+
+  const list = getMemberBusinesses(currentMember).filter(b => b.biz_id !== bizId);
+  currentMember.businesses = list;
+  currentMember.business = list[0] || null;
+
+  const idx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
+  if (idx >= 0) ALL_MEMBERS[idx] = Object.assign({}, ALL_MEMBERS[idx], currentMember);
+
+  const fd = new FormData();
+  fd.append('api_action', 'delete_business');
+  fd.append('id', currentMember.id);
+  fd.append('biz_id', bizId);
+
+  postMembersApi(fd).then(res => {
+    if (res && !res.success) { alert(res.message || 'Unable to delete business.'); return; }
+    if (res && res.success && res.member) currentMember = res.member;
+    if (res && res.success && res.all_members) ALL_MEMBERS = res.all_members;
+    saveLocalCaches();
+    cancelBusinessEdit();
+    populateDirectory(ALL_MEMBERS);
+  });
 }
 
 function saveBusinessInfo(e) {
   e.preventDefault();
   if (!currentMember) return;
+
+  const editBizId = (document.getElementById('biz-edit-id')?.value || '').trim();
+  const currentList = getMemberBusinesses(currentMember);
+  const existingIdx = editBizId ? currentList.findIndex(b => b.biz_id === editBizId) : -1;
+
+  if (existingIdx === -1 && currentList.length >= 2) {
+    alert('Limit reached: Each member can only list a maximum of 2 businesses. Please edit or delete an existing listing first.');
+    return;
+  }
+
   let rawWebsite = document.getElementById('biz-website').value.trim();
   if (rawWebsite && !/^https?:\/\//i.test(rawWebsite)) rawWebsite = 'https://' + rawWebsite;
+
+  const prevPhoto = existingIdx >= 0 ? (currentList[existingIdx].photo || '') : '';
+  const photo = selectedBizPhotoData || (removeBizPhotoFlag ? '' : prevPhoto);
+
   const biz = {
+    biz_id: existingIdx >= 0 ? currentList[existingIdx].biz_id : ('BIZ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
     name: document.getElementById('biz-name').value.trim(),
     category: document.getElementById('biz-category').value,
     phone: document.getElementById('biz-phone').value.trim(),
     email: document.getElementById('biz-email').value.trim(),
     website: rawWebsite,
     address: document.getElementById('biz-address').value.trim(),
-    desc: document.getElementById('biz-desc').value.trim()
+    desc: document.getElementById('biz-desc').value.trim(),
+    photo
   };
-  currentMember.business = biz;
+
+  if (existingIdx >= 0) currentList[existingIdx] = biz;
+  else currentList.push(biz);
+
+  currentMember.businesses = currentList.slice(0, 2);
+  currentMember.business = currentMember.businesses[0] || null;
+
   const idx = ALL_MEMBERS.findIndex(m => m.id === currentMember.id);
   if (idx >= 0) ALL_MEMBERS[idx] = Object.assign({}, ALL_MEMBERS[idx], currentMember);
   else ALL_MEMBERS.push(Object.assign({}, currentMember));
@@ -2155,6 +2596,7 @@ function saveBusinessInfo(e) {
   const fd = new FormData();
   fd.append('api_action', 'publish_business');
   fd.append('id', currentMember.id);
+  if (editBizId) fd.append('biz_id', editBizId);
   fd.append('biz_name', biz.name);
   fd.append('biz_category', biz.category);
   fd.append('biz_phone', biz.phone);
@@ -2162,13 +2604,15 @@ function saveBusinessInfo(e) {
   fd.append('biz_website', biz.website);
   fd.append('biz_address', biz.address);
   fd.append('biz_desc', biz.desc);
+  if (selectedBizPhotoData) fd.append('biz_photo_data', selectedBizPhotoData);
+  if (removeBizPhotoFlag) fd.append('remove_biz_photo', '1');
 
   postMembersApi(fd).then(res => {
     if (res && !res.success) { alert(res.message || 'Unable to publish business listing.'); return; }
     if (res && res.success && res.member) currentMember = res.member;
     if (res && res.success && res.all_members) ALL_MEMBERS = res.all_members;
     saveLocalCaches();
-    showActiveBusinessPreview(biz);
+    cancelBusinessEdit();
     const dirSearch = document.getElementById('directory-search');
     if (dirSearch) dirSearch.value = '';
     const dirBtns = document.querySelectorAll('#tab-directory .filter');
@@ -2496,7 +2940,7 @@ function populateDirectory(members) {
   container.innerHTML = '';
 
   const totalCount = ALL_MEMBERS.length;
-  const bizCount = ALL_MEMBERS.filter(m => m.business && m.business.name).length;
+  const bizCount = ALL_MEMBERS.filter(m => getMemberBusinesses(m).length > 0).length;
   const execCount = ALL_MEMBERS.filter(m => isExecRole(m.role)).length;
 
   document.getElementById('tab-dir-count').textContent = totalCount;
@@ -2514,41 +2958,47 @@ function populateDirectory(members) {
     return;
   }
 
-  members.forEach((m, index) => {
+  members.forEach((m) => {
     const card = document.createElement('div');
     card.className = 'member-card';
     const origin = [m.hometown, m.lga].filter(Boolean).join(', ') || 'Imo State';
-    const biz = m.business && m.business.name ? m.business : null;
-    const site = biz ? safeUrl(biz.website) : '';
+    const bizList = getMemberBusinesses(m);
+
+    const bizBoxesHtml = bizList.length > 0
+      ? bizList.map(biz => {
+          const site = safeUrl(biz.website);
+          return `
+            <div class="business-box">
+              ${biz.photo ? `<img src="${escapeHtml(biz.photo)}" alt="${escapeHtml(biz.name)}" class="biz-directory-thumb"/>` : ''}
+              <div style="font-weight:700; color:var(--green); font-size:13px; display:flex; justify-content:space-between; gap:6px;">
+                <span>💼 ${escapeHtml(biz.name)}</span>
+                <span style="font-size:11px; background:#e8f4ed; color:#1b5e20; padding:1px 6px; border-radius:4px;">${escapeHtml(biz.category)}</span>
+              </div>
+              <p style="margin:4px 0 6px; font-size:12px; color:#555;">${escapeHtml(biz.desc)}</p>
+              <div style="font-size:11.5px; color:#666;">
+                ${biz.phone ? `<span>📞 ${escapeHtml(biz.phone)}</span> · ` : ''}
+                ${biz.address ? `<span>📍 ${escapeHtml(biz.address)}</span>` : ''}
+                ${site ? `<br/><a href="${escapeHtml(site)}" target="_blank" rel="noopener" style="color:var(--green); font-weight:700; text-decoration:underline;">Visit Business Website ↗</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">No public business published yet.</div>`;
 
     card.innerHTML = `
       <div class="member-card-header">
         <img src="${escapeHtml(m.photo || 'assets/crest-logo.png')}" alt="${escapeHtml(m.name)}" class="member-card-avatar"/>
         <div>
           <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 2px; font-size:16px;">${escapeHtml(m.name)}</h4>
-          <div style="font-size:12px; color:var(--gold); font-weight:700;">${escapeHtml(m.role_label || 'Club Member')} • #${index + 1}</div>
+          <div style="font-size:12px; color:var(--gold); font-weight:700;">${escapeHtml(m.role_label || 'Club Member')}</div>
           <div style="font-size:11.5px; color:#556c60;">${escapeHtml(m.occupation || 'Member')} · ${escapeHtml(origin)}</div>
         </div>
       </div>
       <div style="font-size:12px; color:#556c60; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px;">
-        <span>🆔 ${escapeHtml(m.id)}</span>
         <span>✉️ ${escapeHtml(m.email)}</span>
         ${m.phone ? `<span>📞 ${escapeHtml(m.phone)}</span>` : ''}
       </div>
-      ${biz ? `
-        <div class="business-box">
-          <div style="font-weight:700; color:var(--green); font-size:13px; display:flex; justify-content:space-between; gap:6px;">
-            <span>💼 ${escapeHtml(biz.name)}</span>
-            <span style="font-size:11px; background:#e8f4ed; color:#1b5e20; padding:1px 6px; border-radius:4px;">${escapeHtml(biz.category)}</span>
-          </div>
-          <p style="margin:4px 0 6px; font-size:12px; color:#555;">${escapeHtml(biz.desc)}</p>
-          <div style="font-size:11.5px; color:#666;">
-            ${biz.phone ? `<span>📞 ${escapeHtml(biz.phone)}</span> · ` : ''}
-            ${biz.address ? `<span>📍 ${escapeHtml(biz.address)}</span>` : ''}
-            ${site ? `<br/><a href="${escapeHtml(site)}" target="_blank" rel="noopener" style="color:var(--green); font-weight:700; text-decoration:underline;">Visit Business Website ↗</a>` : ''}
-          </div>
-        </div>
-      ` : `<div style="font-size:11.5px; color:#999; font-style:italic; margin-top:auto;">No public business published yet.</div>`}
+      ${bizBoxesHtml}
     `;
     container.appendChild(card);
   });
@@ -2562,7 +3012,12 @@ function filterDirectory() {
     (m.occupation || '').toLowerCase().includes(q) ||
     (m.hometown || '').toLowerCase().includes(q) ||
     (m.lga || '').toLowerCase().includes(q) ||
-    (m.business && ((m.business.name || '').toLowerCase().includes(q) || (m.business.category || '').toLowerCase().includes(q) || (m.business.desc || '').toLowerCase().includes(q)))
+    getMemberBusinesses(m).some(b =>
+      (b.name || '').toLowerCase().includes(q) ||
+      (b.category || '').toLowerCase().includes(q) ||
+      (b.desc || '').toLowerCase().includes(q) ||
+      (b.address || '').toLowerCase().includes(q)
+    )
   );
   populateDirectory(filtered);
 }
@@ -2571,7 +3026,7 @@ function filterDirectoryCategory(cat, btn) {
   document.querySelectorAll('#tab-directory .filter').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if (cat === 'all') populateDirectory(ALL_MEMBERS);
-  else if (cat === 'business') populateDirectory(ALL_MEMBERS.filter(m => m.business && m.business.name));
+  else if (cat === 'business') populateDirectory(ALL_MEMBERS.filter(m => getMemberBusinesses(m).length > 0));
   else if (cat === 'executive') populateDirectory(ALL_MEMBERS.filter(m => isExecRole(m.role)));
 }
 
@@ -2605,7 +3060,7 @@ function renderExecutiveDashboard() {
   } else {
     ALL_MEMBERS.forEach(m => {
       const opt = document.createElement('option');
-      opt.value = m.id; opt.textContent = `${m.name} (${m.id})`;
+      opt.value = m.id; opt.textContent = `${m.name} (${m.email || 'Member'})`;
       mSel.appendChild(opt);
     });
   }
@@ -2633,7 +3088,7 @@ function renderExecutiveDashboard() {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${escapeHtml(tx.receipt_no)}</strong><br/><small>${escapeHtml((tx.created_at || '').split(' ')[0])}</small></td>
-        <td>${escapeHtml(tx.member_name)}<br/><small>${escapeHtml(tx.member_id)}</small></td>
+        <td>${escapeHtml(tx.member_name)}<br/><small>${escapeHtml(tx.member_email || '')}</small></td>
         <td>${escapeHtml(tx.obligation_title)}</td>
         <td>${escapeHtml(tx.method)}<br/><small>${escapeHtml(tx.reference)}${slipBtn}</small></td>
         <td><strong>$${Number(tx.amount).toFixed(2)}</strong></td>
@@ -2688,7 +3143,7 @@ function renderExecutiveDashboard() {
         .map(r => `<option value="${r}" ${(m.role || 'member') === r ? 'selected' : ''}>${r.replace('_', ' ').toUpperCase()}</option>`).join('');
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><strong>${escapeHtml(m.name)}</strong><br/><small>${escapeHtml(m.id)}</small></td>
+        <td><strong>${escapeHtml(m.name)}</strong><br/><small>${escapeHtml(m.occupation || 'Member')}</small></td>
         <td>${escapeHtml(m.email)}<br/><small>${escapeHtml([m.hometown, m.lga].filter(Boolean).join(', '))}</small></td>
         <td>Paid: <strong style="color:#107e3e;">$${f.totalPaid.toFixed(2)}</strong><br/>Due: <strong style="color:${f.balanceDue > 0 ? '#c92a2a' : '#107e3e'};">$${f.balanceDue.toFixed(2)}</strong></td>
         <td>
@@ -2821,7 +3276,8 @@ async function changeMemberRole(memberId, role) {
     ALL_MEMBERS = res.all_members;
   } else {
     const m = ALL_MEMBERS.find(x => x.id === memberId);
-    if (m) { m.role = role; m.role_label = role.replace('_', ' ').toUpperCase(); }
+    const rMap = { admin: 'Club Administrator', president: 'Club President', financial_secretary: 'Financial Secretary', treasurer: 'Treasurer', secretary: 'General Secretary', member: 'Club Member' };
+    if (m) { m.role = role; m.role_label = rMap[role] || 'Club Member'; }
   }
   saveLocalCaches();
   renderExecutiveDashboard();

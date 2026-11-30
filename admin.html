@@ -430,7 +430,10 @@
       </div>
       <div class="form-group">
         <label for="admin-password">Password</label>
-        <input type="password" id="admin-password" name="password" placeholder="••••••••••••" required/>
+        <div style="position:relative; display:flex; align-items:center;">
+          <input type="password" id="admin-password" name="password" placeholder="••••••••••••" style="padding-right:44px;" required/>
+          <button type="button" id="toggle-admin-pass-btn" aria-label="Show password" title="Show / Hide Password" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; border:none; font-size:18px; line-height:1; cursor:pointer; padding:5px 7px; border-radius:6px;">👁️</button>
+        </div>
       </div>
       <button type="submit" class="login-btn" id="login-btn">Log In to Admin Portal →</button>
     </form>
@@ -986,6 +989,16 @@ function checkAuthStatus() {
     dashboardSection.style.display = 'none';
   }
 }
+
+const adminPassInputEl = document.getElementById('admin-password');
+const toggleAdminPassBtn = document.getElementById('toggle-admin-pass-btn');
+toggleAdminPassBtn?.addEventListener('click', function() {
+  if (!adminPassInputEl) return;
+  const showing = adminPassInputEl.type === 'text';
+  adminPassInputEl.type = showing ? 'password' : 'text';
+  this.textContent = showing ? '👁️' : '🙈';
+  this.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+});
 
 // Login
 loginForm?.addEventListener('submit', function(e) {
