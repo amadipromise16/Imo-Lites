@@ -1,6 +1,6 @@
 <?php
 $page_title = "Stay Connected | Imolites in Diaspora Social Club USA";
-$meta_description = "Connect with Imolites in Diaspora Social Club USA across social media channels, event locations, and community gatherings.";
+$meta_description = "Connect with Imolites in Diaspora Social Club USA across social media channels, club updates, and community gatherings.";
 $active_page = 'connect';
 $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 
@@ -44,8 +44,8 @@ require __DIR__ . '/includes/header.php';
       </div>
 
       <div style="text-align:center; margin:16px 0 28px;">
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=3338+Broadway+Blvd+Garland+TX+75043" rel="noopener" target="_blank" class="location-pill" style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; background:#ffffff; border:1.5px solid #c7d8cb; border-radius:30px; color:#072e1e; font-size:13.5px; font-weight:700; text-decoration:none; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-          <span style="font-size:16px;">📍</span> Event Location: 3338 Broadway Blvd, Garland, TX 75043 ↗
+        <a href="news<?= $ext ?>" class="location-pill" style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; background:#ffffff; border:1.5px solid #c7d8cb; border-radius:30px; color:#072e1e; font-size:13.5px; font-weight:700; text-decoration:none; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+          <span style="font-size:16px;">📰</span> Imo State News &amp; Politics →
         </a>
       </div>
     </div>

@@ -13,6 +13,7 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
         <h4>Explore</h4>
         <a href="about<?= $ext ?>">Our Club &amp; Story</a>
         <a href="values<?= $ext ?>">Our Purpose &amp; Values</a>
+        <a href="news<?= $ext ?>">Imo State News &amp; Politics</a>
         <a href="event<?= $ext ?>">2026 Induction &amp; Gala</a>
         <a href="gallery<?= $ext ?>">Cultural Gallery</a>
         <a href="videos<?= $ext ?>">Video Library</a>
@@ -25,7 +26,6 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
         <a href="https://www.facebook.com/share/1KKe8uVxz8/?mibextid=wwXIfr" rel="noopener" target="_blank">Official Facebook ↗</a>
         <a href="https://www.tiktok.com/@imolitesusa1?_r=1&amp;_t=ZP-9BIUJp5vLWY" rel="noopener" target="_blank">TikTok @imolitesusa1 ↗</a>
         <a href="https://youtu.be/hvrJDQLKgBE?is=4Zr8S_kOlLJ7ViS8" rel="noopener" target="_blank">Official YouTube ↗</a>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=3338+Broadway+Blvd+Garland+TX+75043" rel="noopener" target="_blank">Event location ↗</a>
         <a href="admin<?= $ext ?>" style="color:var(--gold,#d4af37); font-weight:600;">🔒 Admin Portal</a>
       </div>
     </div>

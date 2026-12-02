@@ -187,8 +187,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 // Handle POST: upload new photo
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = trim($_POST['title'] ?? 'Community Celebration Snap');
-    if ($title === '') $title = 'Community Celebration Snap';
+    $title = trim($_POST['title'] ?? '');
+    if (strcasecmp($title, 'Community Celebration Snap') === 0) {
+        $title = '';
+    }
     
     $uploader = trim($_POST['uploader'] ?? 'Club Member');
     if ($uploader === '') $uploader = 'Club Member';

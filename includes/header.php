@@ -19,7 +19,7 @@ if (!isset($active_page)) {
   <meta content="<?= htmlspecialchars($meta_description, ENT_QUOTES, 'UTF-8') ?>" name="description"/>
   <title><?= $page_title ?></title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261130_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261202_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -34,6 +34,7 @@ if (!isset($active_page)) {
       <a class="<?= $active_page === 'home' ? 'active' : '' ?>" href="index<?= $ext ?>">Home</a>
       <a class="<?= $active_page === 'about' ? 'active' : '' ?>" href="about<?= $ext ?>">Our Club</a>
       <a class="<?= $active_page === 'values' ? 'active' : '' ?>" href="values<?= $ext ?>">Our Purpose</a>
+      <a class="<?= $active_page === 'news' ? 'active' : '' ?>" href="news<?= $ext ?>">Imo News</a>
       <a class="<?= $active_page === 'event' ? 'active' : '' ?>" href="event<?= $ext ?>">2026 Induction</a>
       <a class="<?= $active_page === 'videos' ? 'active' : '' ?>" href="videos<?= $ext ?>">Videos</a>
       <div class="nav-dropdown" data-dropdown="gallery">
@@ -125,23 +126,15 @@ if (!isset($active_page)) {
 
     if (dropBtn) {
       dropBtn.addEventListener('pointerenter', function(e) {
-        if (e.pointerType !== 'touch') {
+        if (e.pointerType === 'mouse' && window.innerWidth > 1050) {
           if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
           openDropdown(dd, false);
         }
       });
 
-      dropBtn.addEventListener('touchstart', function() {
-        if (!dd.classList.contains('open')) {
-          openDropdown(dd, true);
-        }
-      }, { passive: true });
-
       dropBtn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        var recent = Number(dd.dataset.justOpened || '0');
-        if (Date.now() - recent < 450) return;
         var willOpen = !dd.classList.contains('open');
         closeAllDropdowns(dd);
         dd.classList.toggle('open', willOpen);
@@ -149,19 +142,6 @@ if (!isset($active_page)) {
       });
     }
   });
-
-  // Allow moving finger over Gallery / Shop rows in mobile drawer to drop them open automatically
-  nav.addEventListener('touchmove', function(e) {
-    if (window.innerWidth <= 1050 && e.touches && e.touches.length) {
-      var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-      if (el) {
-        var dropBtn = el.closest('.nav-drop-btn');
-        if (dropBtn) {
-          openDropdown(dropBtn.closest('.nav-dropdown'), true);
-        }
-      }
-    }
-  }, { passive: true });
 
   nav.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', function() {

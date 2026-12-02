@@ -7,7 +7,7 @@
   <meta content="Imolites in Diaspora Social Club USA — progress and hospitality, Imo heritage, community and our November 14, 2026 induction and end-of-year celebration." name="description"/>
   <title>Imolites in Diaspora Social Club USA | Progress &amp; Hospitality</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261130_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261202_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -22,6 +22,7 @@
       <a class="active" href="index.html">Home</a>
       <a class="" href="about.html">Our Club</a>
       <a class="" href="values.html">Our Purpose</a>
+      <a class="" href="news.html">Imo News</a>
       <a class="" href="event.html">2026 Induction</a>
       <a class="" href="videos.html">Videos</a>
       <div class="nav-dropdown" data-dropdown="gallery">
@@ -55,122 +56,100 @@
     </nav>
   </div>
 </header>
-<script>
-(function() {
-  var btn = document.querySelector('.hamb');
-  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
-  if (!btn || !nav || btn.dataset.navBound) return;
-  btn.dataset.navBound = '1';
-
-  function closeAllDropdowns(except) {
-    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
-      if (dd !== except) {
-        dd.classList.remove('open');
-        var b = dd.querySelector('.nav-drop-btn');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  function openDropdown(dd, fromTouch) {
-    if (!dd) return;
-    closeAllDropdowns(dd);
-    if (!dd.classList.contains('open')) {
-      dd.classList.add('open');
-      if (fromTouch) dd.dataset.justOpened = String(Date.now());
-    }
-    var b = dd.querySelector('.nav-drop-btn');
-    if (b) b.setAttribute('aria-expanded', 'true');
-  }
-
-  btn.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    var isOpen = nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (!isOpen) closeAllDropdowns(null);
-  });
-
-  nav.querySelectorAll('.nav-dropdown').forEach(function(dd) {
-    var dropBtn = dd.querySelector('.nav-drop-btn');
-    var leaveTimer = null;
-
-    dd.addEventListener('mouseenter', function() {
-      if (window.innerWidth > 1050) {
-        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
-        openDropdown(dd, false);
-      }
-    });
-
-    dd.addEventListener('mouseleave', function() {
-      if (window.innerWidth > 1050) {
-        leaveTimer = setTimeout(function() {
-          dd.classList.remove('open');
-          if (dropBtn) dropBtn.setAttribute('aria-expanded', 'false');
-        }, 120);
-      }
-    });
-
-    if (dropBtn) {
-      dropBtn.addEventListener('pointerenter', function(e) {
-        if (e.pointerType !== 'touch') {
-          if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
-          openDropdown(dd, false);
-        }
-      });
-
-      dropBtn.addEventListener('touchstart', function() {
-        if (!dd.classList.contains('open')) {
-          openDropdown(dd, true);
-        }
-      }, { passive: true });
-
-      dropBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var recent = Number(dd.dataset.justOpened || '0');
-        if (Date.now() - recent < 450) return;
-        var willOpen = !dd.classList.contains('open');
-        closeAllDropdowns(dd);
-        dd.classList.toggle('open', willOpen);
-        dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      });
-    }
-  });
-
-  // Allow moving finger over Gallery / Shop rows in mobile drawer to drop them open automatically
-  nav.addEventListener('touchmove', function(e) {
-    if (window.innerWidth <= 1050 && e.touches && e.touches.length) {
-      var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-      if (el) {
-        var dropBtn = el.closest('.nav-drop-btn');
-        if (dropBtn) {
-          openDropdown(dropBtn.closest('.nav-dropdown'), true);
-        }
-      }
-    }
-  }, { passive: true });
-
-  nav.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', function() {
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      closeAllDropdowns(null);
-    });
-  });
-
-  document.addEventListener('click', function(e) {
-    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-    if (!nav.contains(e.target)) {
-      closeAllDropdowns(null);
-    }
-  });
-})();
-</script>
+<script>
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (!btn || !nav || btn.dataset.navBound) return;
+  btn.dataset.navBound = '1';
 
+  function closeAllDropdowns(except) {
+    nav.querySelectorAll('.nav-dropdown.open').forEach(function(dd) {
+      if (dd !== except) {
+        dd.classList.remove('open');
+        var b = dd.querySelector('.nav-drop-btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function openDropdown(dd, fromTouch) {
+    if (!dd) return;
+    closeAllDropdowns(dd);
+    if (!dd.classList.contains('open')) {
+      dd.classList.add('open');
+      if (fromTouch) dd.dataset.justOpened = String(Date.now());
+    }
+    var b = dd.querySelector('.nav-drop-btn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var isOpen = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (!isOpen) closeAllDropdowns(null);
+  });
+
+  nav.querySelectorAll('.nav-dropdown').forEach(function(dd) {
+    var dropBtn = dd.querySelector('.nav-drop-btn');
+    var leaveTimer = null;
+
+    dd.addEventListener('mouseenter', function() {
+      if (window.innerWidth > 1050) {
+        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+        openDropdown(dd, false);
+      }
+    });
+
+    dd.addEventListener('mouseleave', function() {
+      if (window.innerWidth > 1050) {
+        leaveTimer = setTimeout(function() {
+          dd.classList.remove('open');
+          if (dropBtn) dropBtn.setAttribute('aria-expanded', 'false');
+        }, 120);
+      }
+    });
+
+    if (dropBtn) {
+      dropBtn.addEventListener('pointerenter', function(e) {
+        if (e.pointerType === 'mouse' && window.innerWidth > 1050) {
+          if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+          openDropdown(dd, false);
+        }
+      });
+
+      dropBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var willOpen = !dd.classList.contains('open');
+        closeAllDropdowns(dd);
+        dd.classList.toggle('open', willOpen);
+        dropBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+  });
+
+  nav.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns(null);
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    if (!nav.contains(e.target)) {
+      closeAllDropdowns(null);
+    }
+  });
+})();
+</script>
 <main>
   <!-- Full-Width Hero Banner Section -->
   <section class="hero-banner-section">
@@ -222,18 +201,27 @@
           <div>
             <div class="eyebrow" style="font-size:11px">What Brings Us Together</div>
             <h3>Our Purpose</h3>
-            <p>Built upon the three pillars of Unity &amp; Fellowship, Heritage &amp; Culture, and Progress &amp; Hospitality across generations.</p>
+            <p>Built upon the Seven Pillars of Purpose — Unity, Heritage, Welfare, Economic Empowerment, Philanthropy, Legacy, and Excellence.</p>
           </div>
           <a class="card-link" href="values.html">Discover Our Purpose →</a>
         </div>
 
+        <div class="page-preview-card">
+          <div>
+            <div class="eyebrow" style="font-size:11px">Homeland Watch</div>
+            <h3>Imo State News &amp; Politics</h3>
+            <p>Your trusted source of truth tracking live Imo State headlines, government updates, politics, and 27 LGA stories.</p>
+          </div>
+          <a class="card-link" href="news.html">Read Imo News →</a>
+        </div>
+
         <div class="page-preview-card" style="border-color:var(--gold);background:#fffdf7">
           <div>
-            <div class="eyebrow" style="font-size:11px;color:#b58d34">November 14, 2026</div>
+            <div class="eyebrow" style="font-size:11px;color:#b58d34">Celebration Archive · 2026</div>
             <h3>2026 Induction</h3>
-            <p>Join us at C &amp; C Ballroom in Garland, Texas for an unforgettable evening celebrating our members, heritage, and progress.</p>
+            <p>Explore commemorative E-brochures, formal invitations, celebration highlights, and event gallery moments.</p>
           </div>
-          <a class="card-link btn-event" href="event.html">Induction Details &amp; Music →</a>
+          <a class="card-link btn-event" href="event.html">Induction Archive &amp; Brochures →</a>
         </div>
 
         <div class="page-preview-card">
@@ -272,7 +260,7 @@
       <div>
         <div class="eyebrow">Our Motto &amp; Spirit</div>
         <h2 class="title">A community that feels like home.</h2>
-        <p class="intro">We honor our traditions while creating opportunities for in next generation to know where they come from, and to build where they are going.</p>
+        <p class="intro">We honor our traditions while creating opportunities for the next generation to know where they come from, and to build where they are going.</p>
         <div style="margin-top:24px">
           <a class="btn" href="about.html">Learn More About Us</a>
         </div>
@@ -299,6 +287,7 @@
         <h4>Explore</h4>
         <a href="about.html">Our Club &amp; Story</a>
         <a href="values.html">Our Purpose &amp; Values</a>
+        <a href="news.html">Imo State News &amp; Politics</a>
         <a href="event.html">2026 Induction &amp; Gala</a>
         <a href="gallery.html">Cultural Gallery</a>
         <a href="videos.html">Video Library</a>
@@ -311,7 +300,6 @@
         <a href="https://www.facebook.com/share/1KKe8uVxz8/?mibextid=wwXIfr" rel="noopener" target="_blank">Official Facebook ↗</a>
         <a href="https://www.tiktok.com/@imolitesusa1?_r=1&amp;_t=ZP-9BIUJp5vLWY" rel="noopener" target="_blank">TikTok @imolitesusa1 ↗</a>
         <a href="https://youtu.be/hvrJDQLKgBE?is=4Zr8S_kOlLJ7ViS8" rel="noopener" target="_blank">Official YouTube ↗</a>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=3338+Broadway+Blvd+Garland+TX+75043" rel="noopener" target="_blank">Event location ↗</a>
         <a href="admin.html" style="color:var(--gold,#d4af37); font-weight:600;">🔒 Admin Portal</a>
       </div>
     </div>
@@ -333,8 +321,27 @@
 </div>
 
 <script>
-/* header nav bound in header */
-document.querySelector('#yr').textContent = new Date().getFullYear();
+(function() {
+  var btn = document.querySelector('.hamb');
+  var nav = document.getElementById('navlinks') || document.querySelector('.navlinks');
+  if (btn && nav && !btn.dataset.navBound) {
+    btn.dataset.navBound = '1';
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var isOpen = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    nav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+  var yr = document.querySelector('#yr');
+  if (yr) yr.textContent = new Date().getFullYear();
+})();
 
 // Induction Celebration Audio Controller
 (function() {

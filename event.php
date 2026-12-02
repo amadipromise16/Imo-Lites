@@ -51,10 +51,10 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <div class="actions" style="justify-content:flex-start">
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=C%26C+Ballroom+3338+Broadway+Blvd+Garland+TX+75043" rel="noopener" target="_blank">Get Directions ↗</a>
-          <a class="btn btn-outline" href="gallery<?= $ext ?>?category=induction">View Induction Album ↗</a>
+          <a class="btn" href="gallery<?= $ext ?>?category=induction">View Induction Album ↗</a>
+          <a class="btn btn-outline" href="https://youtu.be/hvrJDQLKgBE?is=4Zr8S_kOlLJ7ViS8" rel="noopener" target="_blank">Watch YouTube Recap ↗</a>
         </div>
-        <p class="event-note">Official invitation issued by the Executive Committee of Imolites in Diaspora Social Club USA.</p>
+        <p class="event-note">Commemorative archive published by the Executive Committee of Imolites in Diaspora Social Club USA.</p>
       </div>
     </div>
   </section>

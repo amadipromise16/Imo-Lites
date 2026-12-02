@@ -196,7 +196,7 @@ require __DIR__ . '/includes/header.php';
 
       <!-- Filter Bar -->
       <div aria-label="Filter gallery" class="filterbar" role="group">
-        <button class="filter active" data-filter="all">All Photos</button>
+        <button class="filter active" data-filter="all">General Gallery</button>
         <button class="filter" data-filter="executive">Executive Committee</button>
         <button class="filter" data-filter="trustees">Board of Trustees &amp; Founder</button>
         <button class="filter" data-filter="induction_committee">Induction Committee</button>
@@ -285,12 +285,19 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($display_items as $item): 
           $category = $item['category'] ?? 'community';
           $itemId = $item['id'] ?? '';
-          $isCommunity = ($category === 'community');
+          $isLoose = ($category === 'community' || $category === 'general');
+          $rawTitle = trim((string)($item['title'] ?? ''));
+          $isGenericSnap = ($rawTitle === '' || strcasecmp($rawTitle, 'Community Celebration Snap') === 0 || strcasecmp($rawTitle, 'Gallery Photo') === 0);
+          $hideBigTitle = $isLoose && $isGenericSnap;
+          $displaySubtitle = trim((string)($item['subtitle'] ?? ''));
+          if ($hideBigTitle && $displaySubtitle !== '') {
+              $displaySubtitle = preg_replace('/^Shared by Club Member on /i', 'Uploaded ', $displaySubtitle);
+          }
         ?>
-          <figure class="gallery-card" 
+          <figure class="gallery-card<?= $hideBigTitle ? ' loose-snap' : '' ?>" 
                   data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>" 
                   <?= $itemId ? 'data-id="' . htmlspecialchars($itemId, ENT_QUOTES, 'UTF-8') . '"' : '' ?>
-                  style="<?= $isCommunity ? 'display:block;' : 'display:none;' ?>">
+                  style="<?= $isLoose ? 'display:block;' : 'display:none;' ?>">
             
             <?php if (!empty($item['video'])): ?>
               <video controls playsinline poster="<?= htmlspecialchars($item['image'] ?? '', ENT_QUOTES, 'UTF-8') ?>" preload="metadata" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#000;">
@@ -298,19 +305,21 @@ require __DIR__ . '/includes/header.php';
                 Your browser does not support video playback.
               </video>
             <?php else: ?>
-              <img alt="<?= htmlspecialchars($item['alt'] ?? ($item['title'] ?? 'Imolites Gallery Photo'), ENT_QUOTES, 'UTF-8') ?>" loading="lazy" src="<?= htmlspecialchars($item['image'] ?? '', ENT_QUOTES, 'UTF-8') ?>" tabindex="0"/>
+              <img alt="<?= htmlspecialchars($item['alt'] ?? ($rawTitle ?: 'Imolites Gallery Photo'), ENT_QUOTES, 'UTF-8') ?>" loading="lazy" src="<?= htmlspecialchars($item['image'] ?? '', ENT_QUOTES, 'UTF-8') ?>" tabindex="0"/>
             <?php endif; ?>
             
+            <?php if (!$hideBigTitle || $displaySubtitle !== ''): ?>
             <figcaption>
-              <?php if (!empty($item['title'])): ?>
-                <b><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></b>
-                <?php if (!empty($item['subtitle'])): ?>
-                  <small><?= htmlspecialchars($item['subtitle'], ENT_QUOTES, 'UTF-8') ?></small>
-                <?php endif; ?>
-              <?php else: ?>
-                <?= htmlspecialchars($item['caption'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+              <?php if (!$hideBigTitle && $rawTitle !== ''): ?>
+                <b><?= htmlspecialchars($rawTitle, ENT_QUOTES, 'UTF-8') ?></b>
+              <?php endif; ?>
+              <?php if ($displaySubtitle !== ''): ?>
+                <small><?= htmlspecialchars($displaySubtitle, ENT_QUOTES, 'UTF-8') ?></small>
+              <?php elseif ($rawTitle === '' && !empty($item['caption'])): ?>
+                <?= htmlspecialchars($item['caption'], ENT_QUOTES, 'UTF-8') ?>
               <?php endif; ?>
             </figcaption>
+            <?php endif; ?>
 
             <?php if ($category === 'induction' && !empty($item['download_url'])): ?>
               <div style="padding:10px 14px 14px; display:flex; flex-direction:column; gap:8px; background:rgba(7,46,30,0.03); border-top:1px solid rgba(0,0,0,0.06);">
@@ -355,8 +364,12 @@ require __DIR__ . '/includes/header.php';
 
 <!-- Lightbox Modal -->
 <div aria-label="Image preview" aria-modal="true" class="lightbox" role="dialog">
-  <button aria-label="Close preview" class="close">&times;</button>
-  <img alt="Enlarged gallery artwork" src=""/>
+  <button aria-label="Back to gallery section" class="lb-back" id="lb-back-btn" type="button">← Back to Gallery</button>
+  <button aria-label="Close preview" class="close" type="button">&times;</button>
+  <button aria-label="Previous photo" class="lb-arrow lb-prev" id="lb-prev-btn" type="button">&#8249;</button>
+  <img alt="Enlarged gallery photo" src=""/>
+  <button aria-label="Next photo" class="lb-arrow lb-next" id="lb-next-btn" type="button">&#8250;</button>
+  <div class="lb-meta" id="lb-meta"></div>
 </div>
 
 <!-- Snap & Upload Modal -->
@@ -445,9 +458,9 @@ function updateGalleryDisplay() {
 
   cards.forEach(c => {
     const cat = c.dataset.category;
-    if (currentSection === 'all') {
-      // Leave only community photos in All Photos tab as instructed
-      c.style.display = (cat === 'community') ? 'block' : 'none';
+    if (currentSection === 'all' || currentSection === 'general') {
+      // Show all loose community/general photos under General Gallery
+      c.style.display = (cat === 'community' || cat === 'general') ? 'block' : 'none';
     } else if (currentSection === 'induction') {
       c.style.display = (cat === 'induction' || cat === 'events' || cat === 'brochure') ? 'block' : 'none';
     } else {
@@ -456,43 +469,116 @@ function updateGalleryDisplay() {
   });
 }
 
-function applyFilter(v) {
-  currentSection = v;
+function applyFilter(v, skipScroll) {
+  currentSection = (v === 'general') ? 'all' : (v || 'all');
   updateGalleryDisplay();
-  const grid = document.getElementById('gallery-grid');
-  if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try {
+    const nextUrl = new URL(window.location.href);
+    if (currentSection === 'all') nextUrl.searchParams.delete('category');
+    else nextUrl.searchParams.set('category', currentSection);
+    nextUrl.hash = '';
+    window.history.replaceState({ section: currentSection }, '', nextUrl.toString());
+  } catch (e) {}
+  if (!skipScroll) {
+    const grid = document.getElementById('gallery-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 buttons.forEach(btn => {
-  btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+  btn.addEventListener('click', () => applyFilter(btn.dataset.filter, false));
 });
 
 // Check URL query parameters & hash
 const urlParams = new URLSearchParams(window.location.search);
 const urlFilter = urlParams.get('category') || urlParams.get('section') || urlParams.get('tab') || (window.location.hash ? window.location.hash.replace('#', '') : null);
 if (urlFilter) {
-  applyFilter(urlFilter);
+  applyFilter(urlFilter, false);
 } else {
-  applyFilter('all');
+  applyFilter('all', true);
 }
 
 const lightbox = document.querySelector('.lightbox');
 const lbImg = lightbox.querySelector('img');
+const lbMeta = document.getElementById('lb-meta');
+const lbPrevBtn = document.getElementById('lb-prev-btn');
+const lbNextBtn = document.getElementById('lb-next-btn');
+const lbBackBtn = document.getElementById('lb-back-btn');
+
+let activeLbImages = [];
+let activeLbIndex = 0;
+
+function getVisibleGalleryImages() {
+  return [...document.querySelectorAll('.gallery-card img')].filter(img => {
+    const card = img.closest('.gallery-card');
+    return card && card.style.display !== 'none';
+  });
+}
+
+function renderLightboxImage() {
+  if (!activeLbImages.length) return;
+  const img = activeLbImages[activeLbIndex];
+  if (!img) return;
+  lbImg.src = img.src;
+  lbImg.alt = img.alt || 'Gallery Photo';
+  const showNav = activeLbImages.length > 1;
+  if (lbPrevBtn) lbPrevBtn.style.display = showNav ? 'flex' : 'none';
+  if (lbNextBtn) lbNextBtn.style.display = showNav ? 'flex' : 'none';
+  if (lbMeta) {
+    const titleEl = img.closest('.gallery-card')?.querySelector('figcaption b');
+    const titleTxt = titleEl ? titleEl.textContent.trim() : '';
+    const countTxt = `Photo ${activeLbIndex + 1} of ${activeLbImages.length}`;
+    lbMeta.textContent = titleTxt ? `${titleTxt} · ${countTxt}` : countTxt;
+  }
+}
+
+function openLightboxAt(imgEl) {
+  activeLbImages = getVisibleGalleryImages();
+  const idx = activeLbImages.indexOf(imgEl);
+  activeLbIndex = idx >= 0 ? idx : 0;
+  if (!activeLbImages.length) {
+    activeLbImages = [imgEl];
+    activeLbIndex = 0;
+  }
+  renderLightboxImage();
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  try {
+    if (!window.history.state || !window.history.state.imolitesLightbox) {
+      window.history.pushState({ imolitesLightbox: true, section: currentSection }, '', window.location.href);
+    }
+  } catch (e) {}
+}
+
+function showAdjacentPhoto(delta) {
+  if (!activeLbImages.length) return;
+  activeLbIndex = (activeLbIndex + delta + activeLbImages.length) % activeLbImages.length;
+  renderLightboxImage();
+}
+
+function closeLightbox(fromPopState) {
+  if (!lightbox.classList.contains('open')) return;
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+  updateGalleryDisplay();
+  if (!fromPopState) {
+    try {
+      if (window.history.state && window.history.state.imolitesLightbox) {
+        window.history.back();
+      }
+    } catch (e) {}
+  }
+}
 
 function setupLightboxEvents() {
   document.querySelectorAll('.gallery-card img').forEach(img => {
     if (!img.dataset.hasLb) {
       img.dataset.hasLb = 'true';
-      img.addEventListener('click', () => {
-        lbImg.src = img.src;
-        lbImg.alt = img.alt;
-        lightbox.classList.add('open');
-      });
+      img.addEventListener('click', () => openLightboxAt(img));
       img.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          lbImg.src = img.src;
-          lbImg.alt = img.alt;
-          lightbox.classList.add('open');
+          e.preventDefault();
+          openLightboxAt(img);
         }
       });
     }
@@ -500,14 +586,39 @@ function setupLightboxEvents() {
 }
 setupLightboxEvents();
 
+lbPrevBtn?.addEventListener('click', (e) => { e.stopPropagation(); showAdjacentPhoto(-1); });
+lbNextBtn?.addEventListener('click', (e) => { e.stopPropagation(); showAdjacentPhoto(1); });
+lbBackBtn?.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(false); });
 lightbox.addEventListener('click', (e) => {
   if (e.target === lightbox || e.target.classList.contains('close')) {
-    lightbox.classList.remove('open');
+    closeLightbox(false);
   }
 });
+window.addEventListener('popstate', () => {
+  if (lightbox.classList.contains('open')) {
+    closeLightbox(true);
+  }
+});
+
+// Touch swipe next/prev in lightbox
+let lbTouchStartX = 0;
+lightbox.addEventListener('touchstart', (e) => {
+  if (e.touches && e.touches.length) lbTouchStartX = e.touches[0].clientX;
+}, { passive: true });
+lightbox.addEventListener('touchend', (e) => {
+  if (!lightbox.classList.contains('open') || !e.changedTouches || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - lbTouchStartX;
+  if (dx > 45) showAdjacentPhoto(-1);
+  else if (dx < -45) showAdjacentPhoto(1);
+}, { passive: true });
+
 document.addEventListener('keydown', (e) => {
+  if (lightbox.classList.contains('open')) {
+    if (e.key === 'ArrowRight') { showAdjacentPhoto(1); return; }
+    if (e.key === 'ArrowLeft') { showAdjacentPhoto(-1); return; }
+  }
   if (e.key === 'Escape') {
-    lightbox.classList.remove('open');
+    closeLightbox(false);
     closeUploadModal();
     closeSuccessModal();
   }
@@ -782,31 +893,46 @@ function prependPhotoToGallery(photo) {
   if (photo.id) figure.dataset.id = photo.id;
 
   // Handle visibility
-  if (currentSection === 'all') {
-    figure.style.display = (cat === 'community') ? 'block' : 'none';
+  if (currentSection === 'all' || currentSection === 'general') {
+    figure.style.display = (cat === 'community' || cat === 'general') ? 'block' : 'none';
   } else if (currentSection === 'induction') {
     figure.style.display = (cat === 'induction' || cat === 'events' || cat === 'brochure') ? 'block' : 'none';
   } else {
     figure.style.display = (cat === currentSection) ? 'block' : 'none';
   }
 
+  const rawTitle = (photo.title || '').trim();
+  const isLoose = (cat === 'community' || cat === 'general');
+  const isGenericSnap = (!rawTitle || /^community celebration snap$/i.test(rawTitle) || /^gallery photo$/i.test(rawTitle));
+  const hideBigTitle = isLoose && isGenericSnap;
+  if (hideBigTitle) figure.classList.add('loose-snap');
+
   const img = document.createElement('img');
   img.src = photo.image;
-  img.alt = photo.title || 'Gallery Photo';
+  img.alt = rawTitle || 'Imolites Gallery Photo';
   img.loading = 'lazy';
   img.tabIndex = 0;
   figure.appendChild(img);
 
-  const figcaption = document.createElement('figcaption');
-  const b = document.createElement('b');
-  b.textContent = photo.title || 'Gallery Photo';
-  figcaption.appendChild(b);
+  let subText = photo.subtitle || ('Added ' + new Date(photo.timestamp || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+  if (hideBigTitle) {
+    subText = subText.replace(/^Shared by Club Member on /i, 'Uploaded ');
+  }
 
-  const small = document.createElement('small');
-  small.textContent = photo.subtitle || ('Added on ' + new Date(photo.timestamp || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
-  figcaption.appendChild(small);
-
-  figure.appendChild(figcaption);
+  if (!hideBigTitle || subText) {
+    const figcaption = document.createElement('figcaption');
+    if (!hideBigTitle && rawTitle) {
+      const b = document.createElement('b');
+      b.textContent = rawTitle;
+      figcaption.appendChild(b);
+    }
+    if (subText) {
+      const small = document.createElement('small');
+      small.textContent = subText;
+      figcaption.appendChild(small);
+    }
+    figure.appendChild(figcaption);
+  }
 
   galleryGrid.insertBefore(figure, galleryGrid.firstChild);
   setupLightboxEvents();
@@ -919,7 +1045,7 @@ photoUploadForm.addEventListener('submit', async function(e) {
   uploadSubmitBtn.disabled = true;
   uploadSubmitBtn.textContent = 'Publishing photo to global gallery...';
 
-  const titleVal = document.getElementById('photo-title').value.trim() || 'Community Celebration Snap';
+  const titleVal = document.getElementById('photo-title').value.trim();
   const uploaderVal = document.getElementById('photo-uploader').value.trim() || 'Club Member';
   const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const photoId = 'snap_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);

@@ -58,18 +58,27 @@ require __DIR__ . '/includes/header.php';
           <div>
             <div class="eyebrow" style="font-size:11px">What Brings Us Together</div>
             <h3>Our Purpose</h3>
-            <p>Built upon the three pillars of Unity &amp; Fellowship, Heritage &amp; Culture, and Progress &amp; Hospitality across generations.</p>
+            <p>Built upon the Seven Pillars of Purpose — Unity, Heritage, Welfare, Economic Empowerment, Philanthropy, Legacy, and Excellence.</p>
           </div>
           <a class="card-link" href="values<?= $ext ?>">Discover Our Purpose →</a>
         </div>
 
+        <div class="page-preview-card">
+          <div>
+            <div class="eyebrow" style="font-size:11px">Homeland Watch</div>
+            <h3>Imo State News &amp; Politics</h3>
+            <p>Your trusted source of truth tracking live Imo State headlines, government updates, politics, and 27 LGA stories.</p>
+          </div>
+          <a class="card-link" href="news<?= $ext ?>">Read Imo News →</a>
+        </div>
+
         <div class="page-preview-card" style="border-color:var(--gold);background:#fffdf7">
           <div>
-            <div class="eyebrow" style="font-size:11px;color:#b58d34">November 14, 2026</div>
+            <div class="eyebrow" style="font-size:11px;color:#b58d34">Celebration Archive · 2026</div>
             <h3>2026 Induction</h3>
-            <p>Join us at C &amp; C Ballroom in Garland, Texas for an unforgettable evening celebrating our members, heritage, and progress.</p>
+            <p>Explore commemorative E-brochures, formal invitations, celebration highlights, and event gallery moments.</p>
           </div>
-          <a class="card-link btn-event" href="event<?= $ext ?>">Induction Details &amp; Music →</a>
+          <a class="card-link btn-event" href="event<?= $ext ?>">Induction Archive &amp; Brochures →</a>
         </div>
 
         <div class="page-preview-card">
@@ -108,7 +117,7 @@ require __DIR__ . '/includes/header.php';
       <div>
         <div class="eyebrow">Our Motto &amp; Spirit</div>
         <h2 class="title">A community that feels like home.</h2>
-        <p class="intro">We honor our traditions while creating opportunities for in next generation to know where they come from, and to build where they are going.</p>
+        <p class="intro">We honor our traditions while creating opportunities for the next generation to know where they come from, and to build where they are going.</p>
         <div style="margin-top:24px">
           <a class="btn" href="about<?= $ext ?>">Learn More About Us</a>
         </div>
