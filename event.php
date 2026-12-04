@@ -5,7 +5,7 @@ $active_page = 'event';
 $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
 
 require_once __DIR__ . '/data/gallery_data.php';
-$all_items = get_gallery_items();
+$all_items = get_all_gallery_items();
 $induction_items = array_values(array_filter($all_items, function($item) {
     return isset($item['category']) && ($item['category'] === 'induction' || $item['category'] === 'events');
 }));

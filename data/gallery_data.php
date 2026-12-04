@@ -366,5 +366,12 @@ function get_all_gallery_items() {
     return $result;
 }
 
+/**
+ * Alias for get_all_gallery_items() kept for callers expecting get_gallery_items().
+ */
+function get_gallery_items() {
+    return get_all_gallery_items();
+}
+
 // Global variable export for backwards compatibility
 $gallery_items = get_base_gallery_items();

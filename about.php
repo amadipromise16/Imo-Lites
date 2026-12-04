@@ -57,25 +57,25 @@ require __DIR__ . '/includes/header.php';
       <!-- Visual Thematic Cards Grid -->
       <div class="narrative-grid">
         <article class="narrative-card">
-          <h3>🤝 A Community Built on Fellowship</h3>
+          <h3>A Community Built on Fellowship</h3>
           <p>At Imolites, membership represents belonging, responsibility and mutual support. We celebrate one another's achievements, stand together during life's challenges and cultivate meaningful relationships that extend beyond our monthly gatherings.</p>
           <p>Through fellowship, cultural celebrations, community outreach and professional networking, we create an environment where members and their families can thrive socially, professionally and economically.</p>
         </article>
 
         <article class="narrative-card gold-top">
-          <h3>🥁 Preserving Our Heritage</h3>
+          <h3>Preserving Our Heritage</h3>
           <p>Living abroad should never mean losing our identity. We are committed to preserving the language, traditions, customs and cultural values that define us as Imolites.</p>
           <p>We recognize our responsibility to educate our children about their ancestral roots, instill pride in their heritage and ensure that future generations remain connected to Imo State, regardless of where life takes them.</p>
         </article>
 
         <article class="narrative-card gold-top">
-          <h3>⚖️ Leadership, Integrity &amp; Accountability</h3>
+          <h3>Leadership, Integrity &amp; Accountability</h3>
           <p>Guided by our constitution, established leadership structure and collective responsibilities, Imolites in Diaspora Social Club USA embraces transparency, discipline, mutual respect and responsible governance.</p>
           <p>We believe that a strong organization is built through active participation, personal accountability and a shared commitment to the greater good.</p>
         </article>
 
         <article class="narrative-card">
-          <h3>🌍 Connecting the Diaspora to Our Homeland</h3>
+          <h3>Connecting the Diaspora to Our Homeland</h3>
           <p>Our commitment extends beyond the borders of the United States. Through community engagement, charitable outreach and meaningful partnerships, we seek to positively impact lives in Imo State and the communities in which we reside.</p>
           <p>We carry our heritage with dignity, represent our people with honor and pursue progress with purpose. We are 27 Local Government Areas. One shared heritage. One united people.</p>
         </article>

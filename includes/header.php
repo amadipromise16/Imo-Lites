@@ -19,7 +19,7 @@ if (!isset($active_page)) {
   <meta content="<?= htmlspecialchars($meta_description, ENT_QUOTES, 'UTF-8') ?>" name="description"/>
   <title><?= $page_title ?></title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261203_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261204_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -32,7 +32,15 @@ if (!isset($active_page)) {
     <button aria-expanded="false" aria-label="Open navigation" class="hamb">☰</button>
     <nav class="navlinks" id="navlinks">
       <a class="<?= $active_page === 'home' ? 'active' : '' ?>" href="index<?= $ext ?>">Home</a>
-      <a class="<?= $active_page === 'about' ? 'active' : '' ?>" href="about<?= $ext ?>">Our Club</a>
+      <div class="nav-dropdown" data-dropdown="club">
+        <button type="button" class="nav-drop-btn <?= ($active_page === 'about' || $active_page === 'directory') ? 'active' : '' ?>" aria-expanded="false" aria-haspopup="true">
+          <span>Our Club</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="about<?= $ext ?>">About Our Club</a>
+          <a href="members<?= $ext ?>?tab=directory">Members Directory</a>
+        </div>
+      </div>
       <a class="<?= $active_page === 'values' ? 'active' : '' ?>" href="values<?= $ext ?>">Our Purpose</a>
       <a class="<?= $active_page === 'news' ? 'active' : '' ?>" href="news<?= $ext ?>">Imo News</a>
       <a class="<?= $active_page === 'event' ? 'active' : '' ?>" href="event<?= $ext ?>">2026 Induction</a>
@@ -62,8 +70,8 @@ if (!isset($active_page)) {
           <a href="shop<?= $ext ?>?category=accessories">👑 Accessories &amp; Keepsakes</a>
         </div>
       </div>
-      <a class="<?= $active_page === 'members' ? 'active' : '' ?>" href="members<?= $ext ?>">Members</a>
       <a class="<?= $active_page === 'connect' ? 'active' : '' ?>" href="connect<?= $ext ?>">Connect</a>
+      <a class="<?= $active_page === 'members' ? 'active' : '' ?>" href="members<?= $ext ?>">Members</a>
       <a class="navcta" href="event<?= $ext ?>">Event Details</a>
     </nav>
   </div>

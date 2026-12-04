@@ -7,7 +7,7 @@
   <meta content="United by Heritage. Driven by Purpose. Explore the Mission, Vision, Seven Pillars, Humanitarian Service, and Promise of Imolites in Diaspora Social Club USA." name="description"/>
   <title>Our Purpose, Mission & Seven Pillars | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261203_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261204_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -20,7 +20,15 @@
     <button aria-expanded="false" aria-label="Open navigation" class="hamb">☰</button>
     <nav class="navlinks" id="navlinks">
       <a class="" href="index.html">Home</a>
-      <a class="" href="about.html">Our Club</a>
+      <div class="nav-dropdown" data-dropdown="club">
+        <button type="button" class="nav-drop-btn " aria-expanded="false" aria-haspopup="true">
+          <span>Our Club</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="about.html">About Our Club</a>
+          <a href="members.html?tab=directory">Members Directory</a>
+        </div>
+      </div>
       <a class="active" href="values.html">Our Purpose</a>
       <a class="" href="news.html">Imo News</a>
       <a class="" href="event.html">2026 Induction</a>
@@ -50,8 +58,8 @@
           <a href="shop.html?category=accessories">👑 Accessories &amp; Keepsakes</a>
         </div>
       </div>
-      <a class="" href="members.html">Members</a>
       <a class="" href="connect.html">Connect</a>
+      <a class="" href="members.html">Members</a>
       <a class="navcta" href="event.html">Event Details</a>
     </nav>
   </div>
@@ -150,6 +158,7 @@
   });
 })();
 </script>
+
 <main>
   <section class="pagehead">
     <div class="wrap">
@@ -174,12 +183,12 @@
       <div class="narrative-grid">
         <div class="narrative-card">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">01 · Why We Exist</div>
-          <h3>🎯 Our Mission</h3>
+          <h3>Our Mission</h3>
           <p>To foster unity, fellowship, cultural preservation, mutual welfare, professional collaboration and community development among Imolites in the United States, while maintaining a meaningful connection to our ancestral homeland of Imo State, Nigeria.</p>
         </div>
         <div class="narrative-card gold-top">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">02 · Where We Are Going</div>
-          <h3>🌟 Our Vision</h3>
+          <h3>Our Vision</h3>
           <p>To become a premier diaspora social and cultural organization recognized for exceptional leadership, strong membership engagement, cultural excellence, economic empowerment and meaningful community impact across the United States and Nigeria.</p>
         </div>
       </div>
@@ -289,7 +298,7 @@
       <div class="narrative-grid" style="margin-bottom:34px;">
         <div class="narrative-card">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Compassion In Action</div>
-          <h3>❤️ Our Commitment to Service</h3>
+          <h3>Our Commitment to Service</h3>
           <p>We believe that true progress is measured by our ability to uplift others. Our outreach to the <strong>School for the Deaf in Ofekata, Orodo, Imo State</strong>, where we provided food items and financial assistance, reflects our commitment to turning compassion into meaningful action.</p>
           <p>Through collective efforts and responsible partnerships, we aspire to support education, empower communities and improve the lives of vulnerable individuals.</p>
           <div style="margin-top:16px;">
@@ -299,7 +308,7 @@
 
         <div class="narrative-card gold-top">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Solemn Bond</div>
-          <h3>📜 Our Promise</h3>
+          <h3>Our Promise</h3>
           <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:15.5px; color:#072e1e; font-weight:600;">
             <li>✦ To celebrate together.</li>
             <li>✦ To stand by one another.</li>
@@ -358,6 +367,7 @@
         <a href="videos.html">Video Library</a>
         <a href="shop.html">Official Swag Store</a>
         <a href="members.html">Members Back Office</a>
+      <a href="members.html?tab=directory">Members Directory</a>
       </div>
       <div>
         <h4>Get connected</h4>

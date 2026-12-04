@@ -31,12 +31,12 @@ require __DIR__ . '/includes/header.php';
       <div class="narrative-grid">
         <div class="narrative-card">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">01 · Why We Exist</div>
-          <h3>🎯 Our Mission</h3>
+          <h3>Our Mission</h3>
           <p>To foster unity, fellowship, cultural preservation, mutual welfare, professional collaboration and community development among Imolites in the United States, while maintaining a meaningful connection to our ancestral homeland of Imo State, Nigeria.</p>
         </div>
         <div class="narrative-card gold-top">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">02 · Where We Are Going</div>
-          <h3>🌟 Our Vision</h3>
+          <h3>Our Vision</h3>
           <p>To become a premier diaspora social and cultural organization recognized for exceptional leadership, strong membership engagement, cultural excellence, economic empowerment and meaningful community impact across the United States and Nigeria.</p>
         </div>
       </div>
@@ -146,7 +146,7 @@ require __DIR__ . '/includes/header.php';
       <div class="narrative-grid" style="margin-bottom:34px;">
         <div class="narrative-card">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Compassion In Action</div>
-          <h3>❤️ Our Commitment to Service</h3>
+          <h3>Our Commitment to Service</h3>
           <p>We believe that true progress is measured by our ability to uplift others. Our outreach to the <strong>School for the Deaf in Ofekata, Orodo, Imo State</strong>, where we provided food items and financial assistance, reflects our commitment to turning compassion into meaningful action.</p>
           <p>Through collective efforts and responsible partnerships, we aspire to support education, empower communities and improve the lives of vulnerable individuals.</p>
           <div style="margin-top:16px;">
@@ -156,7 +156,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="narrative-card gold-top">
           <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Solemn Bond</div>
-          <h3>📜 Our Promise</h3>
+          <h3>Our Promise</h3>
           <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:15.5px; color:#072e1e; font-weight:600;">
             <li>✦ To celebrate together.</li>
             <li>✦ To stand by one another.</li>

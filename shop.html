@@ -7,7 +7,7 @@
   <meta content="Shop official Imolites in Diaspora Social Club USA swag — embroidered club polos, varsity jackets, official caps, ceramic mugs, and travel accessories." name="description"/>
   <title>Official Swag Store | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261203_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261204_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -20,7 +20,15 @@
     <button aria-expanded="false" aria-label="Open navigation" class="hamb">☰</button>
     <nav class="navlinks" id="navlinks">
       <a class="" href="index.html">Home</a>
-      <a class="" href="about.html">Our Club</a>
+      <div class="nav-dropdown" data-dropdown="club">
+        <button type="button" class="nav-drop-btn " aria-expanded="false" aria-haspopup="true">
+          <span>Our Club</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="about.html">About Our Club</a>
+          <a href="members.html?tab=directory">Members Directory</a>
+        </div>
+      </div>
       <a class="" href="values.html">Our Purpose</a>
       <a class="" href="news.html">Imo News</a>
       <a class="" href="event.html">2026 Induction</a>
@@ -50,8 +58,8 @@
           <a href="shop.html?category=accessories">👑 Accessories &amp; Keepsakes</a>
         </div>
       </div>
-      <a class="" href="members.html">Members</a>
       <a class="" href="connect.html">Connect</a>
+      <a class="" href="members.html">Members</a>
       <a class="navcta" href="event.html">Event Details</a>
     </nav>
   </div>
@@ -150,6 +158,7 @@
   });
 })();
 </script>
+
 <main>
   <section class="pagehead" style="background: radial-gradient(circle at 50% 20%, #0d4a34 0%, #032417 80%); color:#ffffff; padding: 50px 0 35px; text-align:center;">
     <div class="wrap">
@@ -172,168 +181,169 @@
 
       <!-- Swag Products Grid -->
       <div class="shop-grid" id="swag-grid">
-        <!-- 1. Men's Polo -->
-        <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_man_polo.webp" alt="Official Imolites Embroidered Club Polo (Men's)" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
-            <span class="shop-card-badge">Official Issue</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Official Imolites Embroidered Club Polo (Men's)</h3>
-            <p class="shop-card-desc">Premium 100% breathable pique cotton polo in deep emerald green, featuring the official Imolites gold-threaded embroidered crest on the chest, gold collar tipping, and ribbed sleeve cuffs.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 S, M, L, XL, 2XL, 3XL</span>
-              <span class="shop-pill">🎨 Forest Green</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$45.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-man-polo"
-                data-name="Official Imolites Embroidered Club Polo (Men's)"
-                data-price="45.00"
-                data-sizes='["S", "M", "L", "XL", "2XL", "3XL"]'
-                data-colors='["Forest Green"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
+                  <div class="shop-card" data-category="apparel">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_man_polo.webp" alt="Official Imolites Embroidered Club Polo (Men&#039;s)" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">Official Issue</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Official Imolites Embroidered Club Polo (Men&#039;s)</h3>
+              <p class="shop-card-desc">Premium 100% breathable pique cotton polo in deep emerald green, featuring the official Imolites gold-threaded embroidered crest on the chest, gold collar tipping, and ribbed sleeve cuffs.</p>
 
-        <!-- 2. Varsity Bomber Jacket -->
-        <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_varsity_jacket.webp" alt="Imolites Heritage Varsity Bomber Jacket" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
-            <span class="shop-card-badge">Premium Regalia</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Imolites Heritage Varsity Bomber Jacket</h3>
-            <p class="shop-card-desc">Premium wool-blend varsity jacket in dark green with genuine leather sleeves, custom striped ribbing, embroidered club crest on the chest, and heritage flags on the sleeves.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 S, M, L, XL, 2XL, 3XL</span>
-              <span class="shop-pill">🎨 Emerald &amp; Black Leather</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$85.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-varsity-jacket"
-                data-name="Imolites Heritage Varsity Bomber Jacket"
-                data-price="85.00"
-                data-sizes='["S", "M", "L", "XL", "2XL", "3XL"]'
-                data-colors='["Emerald & Black Leather"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 S, M, L, XL, 2XL, 3XL</span>
+                                                  <span class="shop-pill">🎨 Forest Green</span>
+                              </div>
 
-        <!-- 3. Embroidered Cap -->
-        <div class="shop-card" data-category="accessories">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_embroidered_cap.webp" alt="Official Imolites 3D Embroidered Club Cap" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
-            <span class="shop-card-badge">Best Seller</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Official Imolites 3D Embroidered Club Cap</h3>
-            <p class="shop-card-desc">Structured 6-panel twill cap in forest green featuring 3D raised embroidery of the official Imolites crest with gold brim piping and brass buckle adjustment strap.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 One Size Fits All (Adjustable)</span>
-              <span class="shop-pill">🎨 Forest Green &amp; Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$30.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-embroidered-cap"
-                data-name="Official Imolites 3D Embroidered Club Cap"
-                data-price="30.00"
-                data-sizes='["One Size Fits All (Adjustable)"]'
-                data-colors='["Forest Green & Gold"]'>
-                Order Swag 🛍️
-              </button>
+              <div class="shop-card-footer">
+                <span class="shop-price">$45.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-man-polo"
+                  data-name="Official Imolites Embroidered Club Polo (Men&#039;s)"
+                  data-price="45.00"
+                  data-sizes='[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;2XL&quot;,&quot;3XL&quot;]'
+                  data-colors='[&quot;Forest Green&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+                  <div class="shop-card" data-category="apparel">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_varsity_jacket.webp" alt="Imolites Heritage Varsity Bomber Jacket" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">Premium Regalia</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Imolites Heritage Varsity Bomber Jacket</h3>
+              <p class="shop-card-desc">Premium wool-blend varsity jacket in dark green with genuine leather sleeves, custom striped ribbing, embroidered club crest on the chest, and heritage flags on the sleeves.</p>
 
-        <!-- 4. Women's Polo -->
-        <div class="shop-card" data-category="apparel">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_lady_polo.webp" alt="Official Imolites Embroidered Club Polo (Women's)" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
-            <span class="shop-card-badge">New Arrival</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Official Imolites Embroidered Club Polo (Women's)</h3>
-            <p class="shop-card-desc">Tailored women's silhouette polo crafted from soft stretch-pique cotton in pure white, accented with green and gold collar trim and the official Imolites embroidered crest.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 XS, S, M, L, XL, 2XL</span>
-              <span class="shop-pill">🎨 Pure White &amp; Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$45.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-lady-polo"
-                data-name="Official Imolites Embroidered Club Polo (Women's)"
-                data-price="45.00"
-                data-sizes='["XS", "S", "M", "L", "XL", "2XL"]'
-                data-colors='["Pure White & Gold"]'>
-                Order Swag 🛍️
-              </button>
-            </div>
-          </div>
-        </div>
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 S, M, L, XL, 2XL, 3XL</span>
+                                                  <span class="shop-pill">🎨 Emerald &amp; Black Leather</span>
+                              </div>
 
-        <!-- 5. Ceramic Mug -->
-        <div class="shop-card" data-category="accessories">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_ceramic_mug.webp" alt="Executive Ceramic Club Coffee Mug" class="shop-card-img" style="object-fit:contain; width:80%; height:80%;" loading="lazy"/>
-            <span class="shop-card-badge">Keepsake</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Executive Ceramic Club Coffee Mug</h3>
-            <p class="shop-card-desc">Heavyweight 15 oz ceramic mug in gloss emerald green with metallic 24k gold electroplated rim and handle, featuring the high-definition Imolites emblem.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 15 oz Large</span>
-              <span class="shop-pill">🎨 Emerald &amp; Gold</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$20.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-ceramic-mug"
-                data-name="Executive Ceramic Club Coffee Mug"
-                data-price="20.00"
-                data-sizes='["15 oz Large"]'
-                data-colors='["Emerald & Gold"]'>
-                Order Swag 🛍️
-              </button>
+              <div class="shop-card-footer">
+                <span class="shop-price">$85.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-varsity-jacket"
+                  data-name="Imolites Heritage Varsity Bomber Jacket"
+                  data-price="85.00"
+                  data-sizes='[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;2XL&quot;,&quot;3XL&quot;]'
+                  data-colors='[&quot;Emerald &amp; Black Leather&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+                  <div class="shop-card" data-category="accessories">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_embroidered_cap.webp" alt="Official Imolites 3D Embroidered Club Cap" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">Best Seller</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Official Imolites 3D Embroidered Club Cap</h3>
+              <p class="shop-card-desc">Structured 6-panel twill cap in forest green featuring 3D raised embroidery of the official Imolites crest with gold brim piping and brass buckle adjustment strap.</p>
 
-        <!-- 6. Leather Travel Tag -->
-        <div class="shop-card" data-category="accessories">
-          <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
-            <img src="assets/swag_leather_tag.webp" alt="Handcrafted Leather Travel Tag & Purse Pouch" class="shop-card-img" style="object-fit:contain; width:85%; height:85%;" loading="lazy"/>
-            <span class="shop-card-badge">Travel Regalia</span>
-          </div>
-          <div class="shop-card-body">
-            <h3 class="shop-card-title">Handcrafted Leather Travel Tag &amp; Purse Pouch</h3>
-            <p class="shop-card-desc">Luxury stitched green leather luggage tag and travel purse pouch with antique brass buckle and embossed gold-inlaid Imolites diaspora crest.</p>
-            <div class="shop-card-meta">
-              <span class="shop-pill">📏 Standard Luggage Tag</span>
-              <span class="shop-pill">🎨 Hand-Stitched Green Leather</span>
-            </div>
-            <div class="shop-card-footer">
-              <span class="shop-price">$25.00</span>
-              <button type="button" class="shop-order-btn" 
-                data-id="swag-leather-tag"
-                data-name="Handcrafted Leather Travel Tag &amp; Purse Pouch"
-                data-price="25.00"
-                data-sizes='["Standard Luggage Tag"]'
-                data-colors='["Hand-Stitched Green Leather"]'>
-                Order Swag 🛍️
-              </button>
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 One Size Fits All (Adjustable)</span>
+                                                  <span class="shop-pill">🎨 Forest Green &amp; Gold</span>
+                              </div>
+
+              <div class="shop-card-footer">
+                <span class="shop-price">$30.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-embroidered-cap"
+                  data-name="Official Imolites 3D Embroidered Club Cap"
+                  data-price="30.00"
+                  data-sizes='[&quot;One Size Fits All (Adjustable)&quot;]'
+                  data-colors='[&quot;Forest Green &amp; Gold&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+                  <div class="shop-card" data-category="apparel">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_lady_polo.webp" alt="Official Imolites Embroidered Club Polo (Women&#039;s)" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">New Arrival</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Official Imolites Embroidered Club Polo (Women&#039;s)</h3>
+              <p class="shop-card-desc">Tailored women&#039;s silhouette polo crafted from soft stretch-pique cotton in pure white, accented with green and gold collar trim and the official Imolites embroidered crest.</p>
+
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 XS, S, M, L, XL, 2XL</span>
+                                                  <span class="shop-pill">🎨 Pure White &amp; Gold</span>
+                              </div>
+
+              <div class="shop-card-footer">
+                <span class="shop-price">$45.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-lady-polo"
+                  data-name="Official Imolites Embroidered Club Polo (Women&#039;s)"
+                  data-price="45.00"
+                  data-sizes='[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;2XL&quot;]'
+                  data-colors='[&quot;Pure White &amp; Gold&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
+            </div>
+          </div>
+                  <div class="shop-card" data-category="accessories">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_ceramic_mug.webp" alt="Executive Ceramic Club Coffee Mug" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">Keepsake</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Executive Ceramic Club Coffee Mug</h3>
+              <p class="shop-card-desc">Heavyweight 15 oz ceramic mug in gloss emerald green with metallic 24k gold electroplated rim and handle, featuring the high-definition Imolites emblem.</p>
+
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 15 oz Large</span>
+                                                  <span class="shop-pill">🎨 Emerald &amp; Gold</span>
+                              </div>
+
+              <div class="shop-card-footer">
+                <span class="shop-price">$20.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-ceramic-mug"
+                  data-name="Executive Ceramic Club Coffee Mug"
+                  data-price="20.00"
+                  data-sizes='[&quot;15 oz Large&quot;]'
+                  data-colors='[&quot;Emerald &amp; Gold&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
+            </div>
+          </div>
+                  <div class="shop-card" data-category="accessories">
+            <div class="shop-card-img-wrap" style="height:250px; background:#f4efe4; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/swag_leather_tag.webp" alt="Handcrafted Leather Travel Tag &amp; Purse Pouch" class="shop-card-img" style="object-fit:cover; width:100%; height:100%;" loading="lazy"/>
+                              <span class="shop-card-badge">Travel Regalia</span>
+                          </div>
+            <div class="shop-card-body">
+              <h3 class="shop-card-title">Handcrafted Leather Travel Tag &amp; Purse Pouch</h3>
+              <p class="shop-card-desc">Luxury stitched green leather luggage tag and travel purse pouch with antique brass buckle and embossed gold-inlaid Imolites diaspora crest.</p>
+
+              <div class="shop-card-meta">
+                                  <span class="shop-pill">📏 Standard Luggage Tag</span>
+                                                  <span class="shop-pill">🎨 Hand-Stitched Green Leather</span>
+                              </div>
+
+              <div class="shop-card-footer">
+                <span class="shop-price">$25.00</span>
+                <button type="button" class="shop-order-btn"
+                  data-id="swag-leather-tag"
+                  data-name="Handcrafted Leather Travel Tag &amp; Purse Pouch"
+                  data-price="25.00"
+                  data-sizes='[&quot;Standard Luggage Tag&quot;]'
+                  data-colors='[&quot;Hand-Stitched Green Leather&quot;]'>
+                  Order Swag 🛍️
+                </button>
+              </div>
+            </div>
+          </div>
+              </div>
     </div>
   </section>
 </main>
@@ -343,7 +353,6 @@
   <div class="modal-card">
     <button type="button" class="modal-close-btn" id="modal-close">&times;</button>
     <div style="text-align:center; margin-bottom:20px;">
-      <span style="font-size:32px;">🛍️</span>
       <h3 id="modal-item-name" style="font-family:'Playfair Display',serif; color:var(--green); margin:6px 0 2px;">Order Official Swag</h3>
       <p id="modal-item-price" style="font-weight:800; color:var(--gold); font-size:18px; margin:0;">$0.00</p>
     </div>
@@ -395,23 +404,126 @@
       </div>
 
       <div style="background:#f9f8f4; border:1px solid #e2ddd3; border-radius:8px; padding:12px; margin-bottom:18px; font-size:13px;">
-        <div style="font-weight:700; color:var(--green); margin-bottom:4px;">💳 Official Club Payment Details:</div>
-        <div><strong>Zelle:</strong> payments@imolites.org</div>
-        <div><strong>CashApp:</strong> $ImolitesUSA</div>
-        <div style="font-size:12px; color:#666; margin-top:4px;">Include your name and item in the payment memo.</div>
+        <div style="font-weight:700; color:var(--green); margin-bottom:4px;">Official Order &amp; Payment Verification</div>
+        <div style="font-size:12.5px; color:#555; line-height:1.5;">Online payment details are temporarily unavailable while handles are being verified. Submit your order request below and the Club Secretariat / Financial Secretary will confirm stock and share verified payment instructions directly.</div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="submit" class="btn" style="background:#25D366; color:#ffffff; border:none; padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
-          📱 Complete Order on WhatsApp
-        </button>
-        <button type="button" onclick="confirmDirectOrder()" class="btn" style="background:var(--green); color:#ffffff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
-          ✅ Submit &amp; Pay via Zelle / CashApp
+        <button type="submit" class="btn" style="background:var(--green); color:#ffffff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
+          Submit Order Request
         </button>
       </div>
     </form>
   </div>
 </div>
+
+<script>
+// Filter Swag items using exact gallery-style filter + URL query support
+function applyShopFilter(filter, shouldScroll) {
+  const f = (filter || 'all').toLowerCase();
+  document.querySelectorAll('.filterbar .filter').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-filter') === f);
+  });
+  document.querySelectorAll('.shop-card').forEach(card => {
+    if (f === 'all' || card.getAttribute('data-category') === f) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  if (shouldScroll) {
+    const grid = document.getElementById('swag-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+document.querySelectorAll('.filterbar .filter').forEach(btn => {
+  btn.addEventListener('click', function() {
+    applyShopFilter(this.getAttribute('data-filter'), false);
+  });
+});
+
+(function() {
+  const shopParams = new URLSearchParams(window.location.search);
+  const urlCat = shopParams.get('category') || shopParams.get('section') || (window.location.hash ? window.location.hash.replace('#', '') : null);
+  if (urlCat) {
+    applyShopFilter(urlCat, true);
+  }
+})();
+
+// Order Modal Handler
+const modal = document.getElementById('order-modal');
+let currentItem = {};
+
+document.querySelectorAll('.shop-order-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    currentItem = {
+      id: this.getAttribute('data-id'),
+      name: this.getAttribute('data-name'),
+      price: this.getAttribute('data-price'),
+      sizes: JSON.parse(this.getAttribute('data-sizes') || '[]'),
+      colors: JSON.parse(this.getAttribute('data-colors') || '[]')
+    };
+
+    document.getElementById('modal-item-name').textContent = currentItem.name;
+    document.getElementById('modal-item-price').textContent = '$' + currentItem.price;
+
+    const sizeSelect = document.getElementById('order-size');
+    sizeSelect.innerHTML = '';
+    currentItem.sizes.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      sizeSelect.appendChild(opt);
+    });
+
+    const colorSelect = document.getElementById('order-color');
+    colorSelect.innerHTML = '';
+    currentItem.colors.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      colorSelect.appendChild(opt);
+    });
+
+    modal.classList.add('active');
+  });
+});
+
+document.getElementById('modal-close').addEventListener('click', () => {
+  modal.classList.remove('active');
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) modal.classList.remove('active');
+});
+
+function handleOrderSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById('order-name').value.trim();
+  const phone = document.getElementById('order-phone').value.trim();
+  const size = document.getElementById('order-size').value;
+  const color = document.getElementById('order-color').value;
+  const qty = document.getElementById('order-qty').value || 1;
+  const delivery = document.getElementById('order-delivery').value;
+  const total = (parseFloat(currentItem.price) * parseInt(qty, 10)).toFixed(2);
+
+  alert(
+    `Thank you, ${name}!\n\nYour order request has been noted:\n` +
+    `• Item: ${qty}x ${currentItem.name} (${size}, ${color})\n` +
+    `• Estimated Total: $${total} (${delivery})\n\n` +
+    `For security, payment handles have been taken offline for verification. The Club Secretariat / Financial Secretary will contact you (${phone || 'via your listed contact'}) directly with verified payment instructions.`
+  );
+  modal.classList.remove('active');
+}
+
+function confirmDirectOrder() {
+  const form = document.getElementById('order-form');
+  if (form && typeof form.requestSubmit === 'function') {
+    form.requestSubmit();
+  }
+}
+</script>
 
 <footer class="footer">
   <div class="wrap">
@@ -431,6 +543,7 @@
         <a href="videos.html">Video Library</a>
         <a href="shop.html">Official Swag Store</a>
         <a href="members.html">Members Back Office</a>
+      <a href="members.html?tab=directory">Members Directory</a>
       </div>
       <div>
         <h4>Get connected</h4>

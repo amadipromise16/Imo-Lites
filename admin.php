@@ -70,6 +70,7 @@ if ($is_logged_in) {
     }
 }
 ?>
+<?php if (!isset($ext)) { $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html'; } ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,7 +79,7 @@ if ($is_logged_in) {
   <meta content="#032417" name="theme-color"/>
   <title><?= $page_title ?></title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261111c" rel="stylesheet"/>
+  <link href="style.css?v=20261204_v1" rel="stylesheet"/>
   <style>
 
     .admin-container {
@@ -511,7 +512,7 @@ if ($is_logged_in) {
         <button type="submit" class="login-btn" id="login-btn">Log In to Admin Portal →</button>
       </form>
       <div style="margin-top:20px; font-size:13px;">
-        <a href="gallery.php" style="color:#072e1e; font-weight:600;">← Back to Cultural Gallery</a>
+        <a href="gallery<?= $ext ?>" style="color:#072e1e; font-weight:600;">← Back to Cultural Gallery</a>
       </div>
     </div>
   <?php else: ?>
@@ -522,7 +523,7 @@ if ($is_logged_in) {
         <p>Logged in as <strong><?= htmlspecialchars($admin_email, ENT_QUOTES, 'UTF-8') ?></strong> · Full gallery control, photo edits, and moderation</p>
       </div>
       <div class="admin-nav-actions">
-        <a class="btn btn-outline" href="gallery.php" style="border-color:var(--gold); color:#ffffff; font-size:13px; padding:9px 16px;">View Live Gallery ↗</a>
+        <a class="btn btn-outline" href="gallery<?= $ext ?>" style="border-color:var(--gold); color:#ffffff; font-size:13px; padding:9px 16px;">View Live Gallery ↗</a>
         <button type="button" class="btn-admin-logout" id="logout-btn">Log Out</button>
       </div>
     </div>
@@ -593,7 +594,7 @@ if ($is_logged_in) {
             This custom QR code is beautifully designed in the shape of our official club crest medallion for event organizers to print and place on banquet tables. When guests point their phone camera, it instantly opens the official club website (https://imolites.org) with complete access to club history, brochures, gala videos, and galleries. (Removed from public website pages per instructions).
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="print-table-qr.php" target="_blank" class="btn" style="background:#d4af37; color:#042115; font-weight:bold; font-size:13.5px; padding:9px 18px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+            <a href="print-table-qr<?= $ext ?>" target="_blank" class="btn" style="background:#d4af37; color:#042115; font-weight:bold; font-size:13.5px; padding:9px 18px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
               🖨️ Open Print-Ready Table Stand Cards (PDF/Print)
             </a>
             <a href="assets/imolites-logo-qr-code.png" download="imolites-logo-qr-code.png" class="btn btn-outline" style="border:1.5px solid #d4af37; color:#f3e0aa; font-size:13.5px; padding:9px 18px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
@@ -605,7 +606,7 @@ if ($is_logged_in) {
           </div>
         </div>
         <div style="text-align:center; min-width:140px;">
-          <a href="print-table-qr.php" target="_blank" style="text-decoration:none; display:block;">
+          <a href="print-table-qr<?= $ext ?>" target="_blank" style="text-decoration:none; display:block;">
             <div style="background:#ffffff; padding:8px; border-radius:50%; border:3px solid var(--gold); display:inline-block; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
               <img src="assets/imolites-logo-qr-code.png" alt="Logo QR Code Preview" style="width:130px; height:130px; display:block; border-radius:50%; object-fit:cover;"/>
             </div>

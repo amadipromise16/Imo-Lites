@@ -4,10 +4,10 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#032417" name="theme-color"/>
-  <meta content="Visual Imo State news and politics link-preview stream — pictures, video reports, Owerri, Orlu & Okigwe stories from The Sun Nigeria, Channels TV, Vanguard, Punch & Daily Post." name="description"/>
+  <meta content="Visual Imo State news and politics link-preview stream — pictures, video reports, Owerri, Orlu &amp; Okigwe stories from The Sun Nigeria, Channels TV, Vanguard, Punch &amp; Daily Post." name="description"/>
   <title>Imo State News & Politics | Imolites in Diaspora Social Club USA</title>
   <link rel="icon" href="assets/crest-logo.png?v=2" type="image/png"/>
-  <link href="style.css?v=20261203_v1" rel="stylesheet"/>
+  <link href="style.css?v=20261204_v1" rel="stylesheet"/>
 </head>
 <body>
 <div class="topline">Our roots unite us. Progress moves us forward.</div>
@@ -20,7 +20,15 @@
     <button aria-expanded="false" aria-label="Open navigation" class="hamb">☰</button>
     <nav class="navlinks" id="navlinks">
       <a class="" href="index.html">Home</a>
-      <a class="" href="about.html">Our Club</a>
+      <div class="nav-dropdown" data-dropdown="club">
+        <button type="button" class="nav-drop-btn " aria-expanded="false" aria-haspopup="true">
+          <span>Our Club</span><span class="nav-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-submenu" role="menu">
+          <a href="about.html">About Our Club</a>
+          <a href="members.html?tab=directory">Members Directory</a>
+        </div>
+      </div>
       <a class="" href="values.html">Our Purpose</a>
       <a class="active" href="news.html">Imo News</a>
       <a class="" href="event.html">2026 Induction</a>
@@ -50,8 +58,8 @@
           <a href="shop.html?category=accessories">👑 Accessories &amp; Keepsakes</a>
         </div>
       </div>
-      <a class="" href="members.html">Members</a>
       <a class="" href="connect.html">Connect</a>
+      <a class="" href="members.html">Members</a>
       <a class="navcta" href="event.html">Event Details</a>
     </nav>
   </div>
@@ -150,6 +158,7 @@
   });
 })();
 </script>
+
 <main style="background:#f7f5ed; min-height:85vh;">
   <section class="pagehead">
     <div class="wrap">
@@ -553,6 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <a href="videos.html">Video Library</a>
         <a href="shop.html">Official Swag Store</a>
         <a href="members.html">Members Back Office</a>
+      <a href="members.html?tab=directory">Members Directory</a>
       </div>
       <div>
         <h4>Get connected</h4>

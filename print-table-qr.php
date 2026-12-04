@@ -3,6 +3,7 @@ header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: 0");
 ?>
+<?php if (!isset($ext)) { $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html'; } ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -293,7 +294,7 @@ header("Expires: 0");
       <button class="btn btn-primary" onclick="window.print()">🖨️ Print Cards</button>
       <a class="btn btn-outline" href="assets/imolites-logo-qr-code.png?v=20261114_v2" download="imolites-logo-qr-code.png">📥 PNG (300 DPI)</a>
       <a class="btn btn-outline" href="assets/imolites-logo-qr-code.svg?v=20261114_v2" download="imolites-logo-qr-code.svg">SVG</a>
-      <a class="btn btn-outline" href="admin.php">← Admin</a>
+      <a class="btn btn-outline" href="admin<?= $ext ?>">← Admin</a>
     </div>
   </div>
 

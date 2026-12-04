@@ -19,6 +19,7 @@ $ext = (!isset($static_export) || !$static_export) ? '.php' : '.html';
         <a href="videos<?= $ext ?>">Video Library</a>
         <a href="shop<?= $ext ?>">Official Swag Store</a>
         <a href="members<?= $ext ?>">Members Back Office</a>
+      <a href="members<?= $ext ?>?tab=directory">Members Directory</a>
       </div>
       <div>
         <h4>Get connected</h4>

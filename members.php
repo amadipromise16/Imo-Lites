@@ -152,7 +152,7 @@ function try_send_portal_email($to_email, $subject, $body) {
     if (!filter_var($to_email, FILTER_VALIDATE_EMAIL)) return false;
     $headers = "MIME-Version: 1.0\r\n" .
                "From: Imolites in Diaspora Social Club USA <noreply@imolites.org>\r\n" .
-               "Reply-To: payments@imolites.org\r\n" .
+               "Reply-To: noreply@imolites.org\r\n" .
                "X-Mailer: Imolites-BackOffice-PHP/" . phpversion() . "\r\n" .
                "Content-Type: text/plain; charset=UTF-8\r\n";
     $sent = @mail($to_email, $subject, $body, $headers, '-f noreply@imolites.org');
@@ -687,10 +687,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_action'])) {
             $saved_proof = save_sanitized_image($proof_data, 'slips', 'slip_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $member_id));
         }
 
-        // Digital card gateway auto-confirms; manual offline claims & slips enter verification queue
-        $instant_methods = ['Credit / Debit Card', 'PayPal', 'Venmo'];
-        $is_instant = in_array($method, $instant_methods, true) && !empty($reference);
-        $status = $is_instant ? 'Paid' : 'Pending Verification';
+        // Manual claims & submitted payment slips always enter the treasury verification queue
+        $status = 'Pending Verification';
 
         $receipt_no = 'IMO-REC-' . date('Y') . '-' . str_pad(count($transactions) + 1, 4, '0', STR_PAD_LEFT);
         $tx = [
@@ -997,6 +995,10 @@ require __DIR__ . '/includes/header.php';
         <img src="assets/crest-logo.png" alt="Crest" style="width:72px; height:72px; margin:0 auto 14px;"/>
         <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Imolites USA · Members-Only Portal</div>
         <h1 style="font-family:'Playfair Display',serif; color:var(--green); font-size:26px; margin:0 0 16px;">Members Back Office</h1>
+
+        <div id="directory-auth-notice" style="display:none; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px; text-align:left;">
+          <strong>Members Directory Access:</strong> Please sign in below with your verified member account (or create an account) to view the Imolites Members &amp; Business Directory.
+        </div>
 
         <!-- Auth Tabs (Sign In / Create Account) -->
         <div style="display:flex; border-radius:8px; background:#f4efe4; padding:4px; margin-bottom:24px;">
@@ -1477,30 +1479,22 @@ require __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <!-- Supported Payment Channels -->
+            <!-- Payment Verification Notice -->
             <div class="portal-panel">
-              <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Digital &amp; Offline Methods</div>
-              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Supported Payment Platforms</h4>
+              <div class="eyebrow" style="color:var(--gold); margin-bottom:4px;">Treasury &amp; Verification Policy</div>
+              <h4 style="font-family:'Playfair Display',serif; color:var(--green); margin:0 0 12px;">Verified Payment Instructions</h4>
 
               <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
-                <strong style="color:var(--green);">💳 Credit / Debit Cards</strong>
-                <div style="color:#555;">Visa, Mastercard, Amex — instant online checkout with automated receipt.</div>
+                <strong style="color:var(--green);">Security Notice</strong>
+                <div style="color:#555; line-height:1.5;">Direct digital handles and bank routing details are intentionally omitted from the public portal until verified by the Executive Board.</div>
               </div>
               <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
-                <strong style="color:var(--green);">🅿️ PayPal</strong>
-                <div>Handle: <strong>treasurer@imolites.org</strong> · <a href="https://paypal.me/ImolitesUSA" target="_blank" rel="noopener" style="text-decoration:underline; color:var(--green);">paypal.me/ImolitesUSA ↗</a></div>
-              </div>
-              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
-                <strong style="color:var(--green);">📱 Venmo</strong>
-                <div>Handle: <strong>@ImolitesUSA</strong> · <a href="https://venmo.com/ImolitesUSA" target="_blank" rel="noopener" style="text-decoration:underline; color:var(--green);">venmo.com/ImolitesUSA ↗</a></div>
-              </div>
-              <div style="margin-bottom:10px; padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
-                <strong style="color:var(--green);">🔹 Zelle &amp; CashApp</strong>
-                <div>Zelle: <strong>payments@imolites.org</strong> | CashApp: <strong>$ImolitesUSA</strong></div>
+                <strong style="color:var(--green);">How to Settle Dues &amp; Levies</strong>
+                <div style="color:#555; line-height:1.5;">Confirm the active official payment destination directly with the Financial Secretary or Club Treasurer before sending funds.</div>
               </div>
               <div style="padding:10px; background:#f4efe4; border-radius:8px; font-size:12.5px;">
-                <strong style="color:var(--green);">🏦 Cash / Check / Bank Transfer</strong>
-                <div>Payable to <strong>Imolites in Diaspora Social Club USA</strong> (Chase Routing: 111000614). Submit slip in Pay modal or give to Financial Secretary.</div>
+                <strong style="color:var(--green);">Record Your Payment Slip</strong>
+                <div style="color:#555; line-height:1.5;">After making a verified transfer, check, or cash settlement to <strong>Imolites in Diaspora Social Club USA</strong>, submit your reference and receipt in the Pay modal for treasury verification.</div>
               </div>
             </div>
           </div>
@@ -1793,12 +1787,12 @@ require __DIR__ . '/includes/header.php';
       </div>
 
       <div style="margin-bottom:14px;" id="pay-proof-wrap">
-        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px; color:var(--green);">Upload Payment Receipt / Transfer Slip (Optional for Card/PayPal)</label>
+        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px; color:var(--green);">Upload Payment Receipt / Transfer Slip</label>
         <input type="file" id="pay-proof-input" accept="image/*" style="font-size:13px; width:100%;"/>
       </div>
 
       <button type="submit" class="btn" id="pay-submit-btn" style="width:100%; background:linear-gradient(135deg, #0d4a34 0%, #032417 100%); color:#fff; border:1px solid var(--gold); padding:13px; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
-        ✅ Complete Payment &amp; Generate Receipt
+        Submit Payment Record for Verification
       </button>
     </form>
   </div>
@@ -2011,6 +2005,11 @@ function compressMemberPhoto(file, maxSize = 600, quality = 0.82) {
 
 // Check Session on Load
 document.addEventListener('DOMContentLoaded', () => {
+  const urlTab = new URLSearchParams(window.location.search).get('tab');
+  if (urlTab === 'directory') {
+    const dirNotice = document.getElementById('directory-auth-notice');
+    if (dirNotice) dirNotice.style.display = 'block';
+  }
   if (!currentMember && IS_STATIC_FALLBACK) {
     try {
       const saved = localStorage.getItem('imolites_logged_in_member') || sessionStorage.getItem('imolites_logged_in_member');
@@ -2285,6 +2284,12 @@ function showDashboard() {
     renderExecutiveDashboard();
   } else {
     execTabBtn.style.display = 'none';
+  }
+
+  const urlTab = new URLSearchParams(window.location.search).get('tab');
+  if (urlTab === 'directory') {
+    const dirBtn = document.getElementById('tab-btn-directory');
+    if (dirBtn) switchPortalTab('directory', dirBtn);
   }
 }
 
@@ -2777,48 +2782,11 @@ function renderPayMethodDetails() {
   const m = selectedPayMethod;
   const amt = Number(document.getElementById('pay-amount').value || 0).toFixed(2);
 
-  if (m === 'Credit / Debit Card') {
-    box.innerHTML = `
-      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:10px;">💳 Instant Credit / Debit Card Checkout ($${amt})</div>
-      <div style="margin-bottom:8px;">
-        <input type="text" id="card-holder" placeholder="Cardholder Full Name" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
-      </div>
-      <div style="margin-bottom:8px;">
-        <input type="text" id="card-number" maxlength="19" placeholder="Card Number (e.g. 4242 •••• •••• 4242)" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
-      </div>
-      <div class="portal-form-row">
-        <input type="text" id="card-exp" maxlength="7" placeholder="MM / YY" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
-        <input type="text" id="card-cvc" maxlength="4" placeholder="CVC" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>
-      </div>`;
-    btn.textContent = '💳 Pay Now & Generate Instant Receipt';
-  } else if (m === 'PayPal') {
-    box.innerHTML = `
-      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">🅿️ PayPal Digital Payment</div>
-      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Send <strong>$${amt}</strong> to <strong>treasurer@imolites.org</strong> or click below to launch PayPal.me, then paste your confirmation ID:</p>
-      <a href="https://paypal.me/ImolitesUSA/${amt}" target="_blank" rel="noopener" class="btn" style="display:inline-block; background:#003087; color:#fff; font-size:12px; padding:7px 14px; border-radius:6px; margin-bottom:10px;">Open PayPal ($${amt}) ↗</a>
-      <input type="text" id="pay-ref-input" placeholder="Enter PayPal Transaction ID / Confirmation #" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
-    btn.textContent = '🅿️ Confirm PayPal Payment & Issue Receipt';
-  } else if (m === 'Venmo') {
-    box.innerHTML = `
-      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">📱 Venmo Digital Payment</div>
-      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Send <strong>$${amt}</strong> to Venmo <strong>@ImolitesUSA</strong>, then enter your Venmo confirmation reference:</p>
-      <a href="https://venmo.com/ImolitesUSA" target="_blank" rel="noopener" class="btn" style="display:inline-block; background:#008CFF; color:#fff; font-size:12px; padding:7px 14px; border-radius:6px; margin-bottom:10px;">Open Venmo (@ImolitesUSA) ↗</a>
-      <input type="text" id="pay-ref-input" placeholder="Enter Venmo Transaction Reference" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
-    btn.textContent = '📱 Confirm Venmo Payment & Issue Receipt';
-  } else if (m === 'Zelle' || m === 'CashApp') {
-    const dest = m === 'Zelle' ? 'payments@imolites.org' : '$ImolitesUSA';
-    box.innerHTML = `
-      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">Send via ${m}</div>
-      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Transfer <strong>$${amt}</strong> to <strong>${dest}</strong> (Memo: your name) and enter confirmation # or upload your transfer slip below:</p>
-      <input type="text" id="pay-ref-input" placeholder="Transfer Confirmation / Memo Reference" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
-    btn.textContent = `📤 Submit ${m} Payment for Verification`;
-  } else {
-    box.innerHTML = `
-      <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">Offline / Manual ${m} Payment Submission</div>
-      <p style="font-size:12.5px; color:#555; margin:0 0 8px;">Enter your Check #, Bank Wire Reference, or Cash Receipt details. Treasury will verify and credit your account:</p>
-      <input type="text" id="pay-ref-input" placeholder="e.g. Check #1084 / Chase Wire Ref / Cash to FinSec" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
-    btn.textContent = `📤 Submit ${m} Record for Verification`;
-  }
+  box.innerHTML = `
+    <div style="font-weight:700; color:var(--green); font-size:13px; margin-bottom:6px;">${m} Payment Record ($${amt})</div>
+    <p style="font-size:12.5px; color:#555; margin:0 0 8px;">For security, public payment handles are disabled. Please obtain verified club <strong>${m}</strong> payment details directly from the Financial Secretary or Club Treasurer before sending funds, then enter your transaction reference or receipt details below:</p>
+    <input type="text" id="pay-ref-input" placeholder="Enter Confirmation #, Check #, Wire Ref, or Cash Receipt Note" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;" required/>`;
+  btn.textContent = `Submit ${m} Record for Verification`;
 }
 
 async function submitMemberPayment(e) {
@@ -2839,14 +2807,7 @@ async function submitMemberPayment(e) {
   const amount = parseFloat(document.getElementById('pay-amount').value || '0');
   if (amount <= 0) { alert('Please enter a valid payment amount.'); return; }
 
-  let ref = '';
-  if (selectedPayMethod === 'Credit / Debit Card') {
-    const rawNum = (document.getElementById('card-number')?.value || '').replace(/\D/g, '');
-    const last4 = rawNum.slice(-4) || '0000';
-    ref = 'Card ending ' + last4;
-  } else {
-    ref = document.getElementById('pay-ref-input')?.value.trim() || selectedPayMethod;
-  }
+  const ref = document.getElementById('pay-ref-input')?.value.trim() || selectedPayMethod;
 
   let proofData = '';
   const slipFile = document.getElementById('pay-proof-input').files?.[0];
@@ -2876,8 +2837,7 @@ async function submitMemberPayment(e) {
   } else if (res && !res.success) {
     alert(res.message); return;
   } else {
-    const isInstant = ['Credit / Debit Card', 'PayPal', 'Venmo'].includes(selectedPayMethod) && ref;
-    const status = isInstant ? 'Paid' : 'Pending Verification';
+    const status = 'Pending Verification';
     createdTx = {
       tx_id: 'TXN-' + Date.now(),
       receipt_no: 'IMO-REC-2026-' + String(TRANSACTIONS.length + 1).padStart(4, '0'),

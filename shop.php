@@ -80,7 +80,6 @@ require __DIR__ . '/includes/header.php';
   <div class="modal-card">
     <button type="button" class="modal-close-btn" id="modal-close">&times;</button>
     <div style="text-align:center; margin-bottom:20px;">
-      <span style="font-size:32px;">🛍️</span>
       <h3 id="modal-item-name" style="font-family:'Playfair Display',serif; color:var(--green); margin:6px 0 2px;">Order Official Swag</h3>
       <p id="modal-item-price" style="font-weight:800; color:var(--gold); font-size:18px; margin:0;">$0.00</p>
     </div>
@@ -132,18 +131,13 @@ require __DIR__ . '/includes/header.php';
       </div>
 
       <div style="background:#f9f8f4; border:1px solid #e2ddd3; border-radius:8px; padding:12px; margin-bottom:18px; font-size:13px;">
-        <div style="font-weight:700; color:var(--green); margin-bottom:4px;">💳 Official Club Payment Details:</div>
-        <div><strong>Zelle:</strong> payments@imolites.org</div>
-        <div><strong>CashApp:</strong> $ImolitesUSA</div>
-        <div style="font-size:12px; color:#666; margin-top:4px;">Include your name and item in the payment memo.</div>
+        <div style="font-weight:700; color:var(--green); margin-bottom:4px;">Official Order &amp; Payment Verification</div>
+        <div style="font-size:12.5px; color:#555; line-height:1.5;">Online payment details are temporarily unavailable while handles are being verified. Submit your order request below and the Club Secretariat / Financial Secretary will confirm stock and share verified payment instructions directly.</div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="submit" class="btn" style="background:#25D366; color:#ffffff; border:none; padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
-          📱 Complete Order on WhatsApp
-        </button>
-        <button type="button" onclick="confirmDirectOrder()" class="btn" style="background:var(--green); color:#ffffff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
-          ✅ Submit &amp; Pay via Zelle / CashApp
+        <button type="submit" class="btn" style="background:var(--green); color:#ffffff; border:1px solid var(--gold); padding:12px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;">
+          Submit Order Request
         </button>
       </div>
     </form>
@@ -233,43 +227,28 @@ modal.addEventListener('click', (e) => {
 
 function handleOrderSubmit(e) {
   e.preventDefault();
-  const name = document.getElementById('order-name').value;
-  const phone = document.getElementById('order-phone').value;
+  const name = document.getElementById('order-name').value.trim();
+  const phone = document.getElementById('order-phone').value.trim();
   const size = document.getElementById('order-size').value;
   const color = document.getElementById('order-color').value;
-  const qty = document.getElementById('order-qty').value;
+  const qty = document.getElementById('order-qty').value || 1;
   const delivery = document.getElementById('order-delivery').value;
-  const address = document.getElementById('order-address').value;
+  const total = (parseFloat(currentItem.price) * parseInt(qty, 10)).toFixed(2);
 
-  const total = (parseFloat(currentItem.price) * parseInt(qty)).toFixed(2);
-
-  const text = `Hello Imolites Club Secretariat! 👋\nI would like to order Official Club Swag:\n\n` +
-    `📦 *Item:* ${currentItem.name}\n` +
-    `📏 *Size:* ${size}\n` +
-    `🎨 *Color:* ${color}\n` +
-    `🔢 *Quantity:* ${qty}\n` +
-    `💵 *Total Amount:* $${total}\n\n` +
-    `👤 *Buyer Name:* ${name}\n` +
-    `📞 *Phone:* ${phone}\n` +
-    `🚚 *Delivery:* ${delivery}\n` +
-    `📍 *Address:* ${address}\n\n` +
-    `I am ready to complete payment via Zelle/CashApp. Thank you!`;
-
-  const waUrl = 'https://wa.me/12145550101?text=' + encodeURIComponent(text);
-  window.open(waUrl, '_blank');
+  alert(
+    `Thank you, ${name}!\n\nYour order request has been noted:\n` +
+    `• Item: ${qty}x ${currentItem.name} (${size}, ${color})\n` +
+    `• Estimated Total: $${total} (${delivery})\n\n` +
+    `For security, payment handles have been taken offline for verification. The Club Secretariat / Financial Secretary will contact you (${phone || 'via your listed contact'}) directly with verified payment instructions.`
+  );
   modal.classList.remove('active');
 }
 
 function confirmDirectOrder() {
-  const name = document.getElementById('order-name').value;
-  if (!name) {
-    alert('Please enter your full name before confirming.');
-    return;
+  const form = document.getElementById('order-form');
+  if (form && typeof form.requestSubmit === 'function') {
+    form.requestSubmit();
   }
-  const qty = document.getElementById('order-qty').value || 1;
-  const total = (parseFloat(currentItem.price) * parseInt(qty)).toFixed(2);
-  alert(`Thank you, ${name}! Your order for ${qty}x ${currentItem.name} ($${total}) has been recorded.\n\nPlease send your payment to Zelle: payments@imolites.org or CashApp: $ImolitesUSA with your name in the memo.`);
-  modal.classList.remove('active');
 }
 </script>
 
